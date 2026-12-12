@@ -124,6 +124,20 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
     <button id="play" class="pri" style="height:46px">Jogar</button>
     <button id="cfg1" style="height:46px">Configurações</button>
   </div>
+  <button id="mpToggle" style="height:42px;width:100%;margin-top:8px">Multiplayer online</button>
+  <div id="mpPanel" hidden style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <p class="mut" style="margin-bottom:8px">Crie uma sala e mande o código para seu amigo, ou digite o código que ele enviou.</p>
+    <button id="mpHost" class="pri" style="height:42px;width:100%">Criar sala</button>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="mpJoinCode" type="text" maxlength="80" placeholder="Código da sala" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
+      <button id="mpJoin" style="height:40px">Entrar</button>
+    </div>
+    <div id="mpRoomRow" hidden style="display:flex;gap:6px;margin-top:8px">
+      <input id="mpRoomCode" type="text" readonly aria-label="Código da sua sala" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
+      <button id="mpCopy" style="height:40px">Copiar</button>
+    </div>
+    <p id="mpStatus" class="mut" role="status" aria-live="polite" style="margin-top:8px"></p>
+  </div>
   <button id="reset" style="height:40px;width:100%;margin-top:8px">Apagar progresso</button>
   <button id="fsb" style="height:40px;width:100%;margin-top:8px">Tela cheia</button>
 </div>
@@ -153,6 +167,7 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
   </div>
   <p id="jobline" class="mut" style="margin:0 0 6px;min-height:20px"></p>
   <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:340/460;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
+    <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5"><button id="mpHudCopy" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Copiar código da sala</button></div>
     <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div></div>
     <div id="shm" hidden style="position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(10,12,18,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px">
       <div id="shmN" style="font-size:16px;font-weight:600"></div>
@@ -215,6 +230,7 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2585,11 +2601,150 @@ ACT.gpsclr=()=>{gps=null;gpsB.visible=false;toast('GPS limpo');refresh()};
 ACT.givekid=d=>{const id=d.id,sl=kidSlot(id);if(sl===null)return;S.owned=S.owned.filter(x=>x!==id);S.fam['kidBike'+sl]=id;S.fam['kidOn'+sl]=false;save();toast('Você deu a moto para o filho');refresh()};
 ACT.setname=()=>{const v=(($('pname')||{}).value||'').trim().slice(0,20);S.name=v||'Jogador';save();toast('Nome salvo: '+S.name);refresh()};
 
+const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0};
+function mpStatus(message){$('mpStatus').textContent=message}
+function mpRemovePlayer(id){
+  const p=MULTI.players.get(id);
+  if(!p)return;
+  sc.remove(p.root);
+  p.root.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()});
+  });
+  MULTI.players.delete(id);
+}
+function mpSetPlayer(id,data){
+  if(!data||typeof data!=='object'||!Number.isFinite(data.x)||!Number.isFinite(data.z)||!Number.isFinite(data.h))return;
+  if(Math.abs(data.x)>5000||Math.abs(data.z)>5000)return;
+  const city=CITIES.some(c=>c.id===data.city)?data.city:'loc';
+  const name=typeof data.name==='string'?data.name.slice(0,20):'Jogador';
+  const mode=data.mode==='foot'||data.mode==='veh'?data.mode:'hidden';
+  const vehicle=mode==='veh'&&VEH.some(v=>v.id===data.vehicle)?data.vehicle:'b1';
+  const key=mode==='veh'?'veh:'+vehicle:mode;
+  let p=MULTI.players.get(id);
+  if(!p||p.key!==key){
+    if(p)mpRemovePlayer(id);
+    let root;
+    if(mode==='veh'){
+      root=makeVeh(vdef(vehicle)).root;
+      root.rotation.order='YXZ';
+    }else{
+      root=makePerson({shirt:'#2878c8',pants:'#202a38',shoe:'#111214',skin:'#C98F66',hat:'player'}).g;
+    }
+    const tag=label(name,'#18202b',8,true);tag.position.set(0,mode==='veh'?3:2.7,0);root.add(tag);
+    p={root,tag,key,mode,targetX:data.x,targetZ:data.z,targetH:data.h,city,name};
+    MULTI.players.set(id,p);sc.add(root);
+  }
+  p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
+  if(p.name!==name){p.name=name;setLabel(p.tag,name,'#18202b')}
+  p.tag.position.y=mode==='veh'?3:2.7;
+}
+function mpAttach(conn){
+  const id=conn.peer;
+  const old=MULTI.connections.get(id);
+  MULTI.connections.set(id,conn);
+  if(old&&old!==conn)old.close();
+  conn.on('data',data=>mpSetPlayer(id,data));
+  conn.on('open',()=>{
+    mpStatus('Conectado! Seu amigo já pode aparecer na cidade.');
+    mpSend();
+  });
+  conn.on('close',()=>{
+    if(MULTI.connections.get(id)===conn){
+      MULTI.connections.delete(id);
+      mpRemovePlayer(id);
+      mpStatus('Seu amigo saiu da sala.');
+    }
+  });
+  conn.on('error',()=>mpStatus('A conexão caiu. Verifique a internet e tente novamente.'));
+}
+function mpStart(mode,room){
+  if(typeof Peer!=='function'){mpStatus('Não carregou o serviço de conexão. Atualize a página e tente de novo.');return}
+  if(MULTI.peer&&!MULTI.peer.destroyed){mpStatus('Você já está tentando conectar. Aguarde um momento.');return}
+  mpStatus(mode==='host'?'Criando sala...':'Conectando à sala...');
+  $('mpHost').disabled=true;$('mpJoin').disabled=true;
+  const peer=new Peer();
+  MULTI.peer=peer;
+  const peerTimer=setTimeout(()=>{
+    if(MULTI.peer!==peer)return;
+    mpStatus('A conexão demorou demais. Confira a internet e tente novamente.');
+    peer.destroy();MULTI.peer=null;
+    $('mpHost').disabled=false;$('mpJoin').disabled=false;
+  },15000);
+  peer.on('open',id=>{
+    clearTimeout(peerTimer);
+    peer.on('connection',mpAttach);
+    if(mode==='host'){
+      $('mpRoomCode').value=id;$('mpRoomRow').hidden=false;
+      $('mpHud').hidden=false;$('mpHudCopy').textContent='Sala: '+id+' · Copiar';
+      mpStatus('Sala criada. Mande o código para seu amigo.');
+      startGame();
+    }else{
+      const conn=peer.connect(room,{reliable:true});
+      mpAttach(conn);
+      const connectTimer=setTimeout(()=>{
+        if(MULTI.peer!==peer||conn.open)return;
+        mpStatus('Não consegui entrar nessa sala. Confira o código e a internet.');
+        peer.destroy();MULTI.peer=null;
+        $('mpHost').disabled=false;$('mpJoin').disabled=false;
+      },15000);
+      conn.on('open',()=>{
+        clearTimeout(connectTimer);
+        mpStatus('Entrou na sala! Abrindo a cidade...');
+        startGame();
+      });
+    }
+    $('mpHost').disabled=false;$('mpJoin').disabled=false;
+  });
+  peer.on('error',err=>{
+    clearTimeout(peerTimer);
+    const messages={
+      'peer-unavailable':'Não encontrei essa sala. Confira o código com seu amigo.',
+      'network':'A internet caiu. Confira a conexão e tente novamente.',
+      'server-error':'O serviço gratuito está indisponível agora. Tente novamente mais tarde.',
+      'socket-error':'Não consegui conectar ao serviço. Confira a internet.'
+    };
+    mpStatus(messages[err&&err.type]||'Não foi possível conectar. Confira a internet e tente novamente.');
+    $('mpHost').disabled=false;$('mpJoin').disabled=false;
+    if(MULTI.peer===peer){peer.destroy();MULTI.peer=null}
+  });
+}
+function mpSend(){
+  if(!MULTI.connections.size)return;
+  const visible=mode==='foot'||mode==='veh';
+  const state={
+    x:mode==='veh'&&pv?pv.x:pl.x,
+    z:mode==='veh'&&pv?pv.z:pl.z,
+    h:mode==='veh'&&pv?pv.h:pl.h,
+    mode:visible?mode:'hidden',
+    vehicle:mode==='veh'&&pv?pv.def.id:'',
+    city:S.city||'loc',
+    name:(S.name||'Jogador').slice(0,20)
+  };
+  for(const [id,conn] of MULTI.connections){
+    if(!conn.open)continue;
+    try{conn.send(state)}
+    catch(e){mpStatus('A conexão caiu. Verifique a internet e tente novamente.');conn.close();MULTI.connections.delete(id)}
+  }
+}
+function mpTick(dt){
+  MULTI.sendT+=dt;
+  if(MULTI.sendT>=.1){MULTI.sendT=0;mpSend()}
+  const city=S.city||'loc';
+  for(const p of MULTI.players.values()){
+    p.root.visible=p.mode!=='hidden'&&p.city===city;
+    if(!p.root.visible)continue;
+    p.root.position.x+=(p.targetX-p.root.position.x)*Math.min(1,dt*12);
+    p.root.position.z+=(p.targetZ-p.root.position.z)*Math.min(1,dt*12);
+    p.root.rotation.y+=angd(p.targetH,p.root.rotation.y)*Math.min(1,dt*12);
+  }
+}
+
 function frame(t){
   if(!running)return;
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(!mdOpen)step(dt);
-  updCam(dt);audioUpd();updFlames(dt);
+  mpTick(dt);updCam(dt);audioUpd();updFlames(dt);
   if(mode==='cabin'&&CAB){gr.render(CAB,CABCAM)}else if(mode==='shop'&&SHOW){gr.render(SHOW,SHCAM)}else if(mode==='home'&&IN){gr.render(IN,CAM2)}else{gr.render(sc,cam);drawHud()}
   raf=requestAnimationFrame(frame);
 }
@@ -2603,6 +2758,32 @@ function startGame(){
   if(!S.intro){S.intro=1;save();view('mis')}
 }
 $('play').onclick=startGame;
+$('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden};
+$('mpHost').onclick=()=>mpStart('host');
+$('mpJoin').onclick=()=>{
+  const code=$('mpJoinCode').value.trim();
+  if(!code){mpStatus('Digite o código que seu amigo enviou.');return}
+  mpStart('guest',code);
+};
+$('mpJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').click()});
+$('mpCopy').onclick=()=>{
+  mpCopyCode($('mpRoomCode').value);
+};
+$('mpHudCopy').onclick=()=>mpCopyCode($('mpRoomCode').value);
+function mpCopyCode(code){
+  const field=$('mpRoomCode');field.value=code;
+  if(!$('menu').hidden){field.focus();field.select()}
+  const copied=()=>{
+    mpStatus('Código copiado! Envie para seu amigo.');
+    if(!$('mpHud').hidden){
+      $('mpHudCopy').textContent='Copiado!';
+      setTimeout(()=>{$('mpHudCopy').textContent='Sala: '+code+' · Copiar'},1800);
+    }
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(copied).catch(()=>mpStatus('Código selecionado. Toque e segure para copiar.'));
+  }else mpStatus('Código selecionado. Toque e segure para copiar.');
+}
 function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return false;try{const p=f.call(d);if(p&&p.catch)p.catch(()=>{});return true}catch(e){return false}}
 document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull()},{once:true});
 $('fsb').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;const no=()=>toast('O visualizador bloqueou a tela cheia. Abra o link num navegador.');if(!f)return no();try{const p=f.call(d);if(p&&p.catch)p.catch(no)}catch(e){no()}};
