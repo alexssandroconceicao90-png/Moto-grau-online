@@ -60,28 +60,29 @@ body{padding-block:6px}
 #menu>.grid2{grid-column:2;grid-row:5}
 #reset{grid-column:2;grid-row:6;margin-top:0!important}
 #fsb{grid-column:2;grid-row:7;margin-top:0!important}
-#game{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto 1fr;gap:4px 12px;align-items:center}
-#game>.top{grid-column:1/-1;grid-row:1;margin:0;font-size:13px}
-#game>#jobline{grid-column:1/-1;grid-row:2;margin:0;font-size:12px;min-height:0;text-align:center}
-#game>#wrap{grid-column:2;grid-row:3;height:calc(100vh - 62px);width:auto;max-width:none;margin:0}
-#game>:nth-child(4){grid-column:3;grid-row:3;align-self:start;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#game>:nth-child(5){grid-column:1;grid-row:3;margin:0!important;align-self:center;grid-template-columns:1fr!important}
-#game>:nth-child(6){grid-column:3;grid-row:3;margin:0!important;align-self:end}
-#game>:nth-child(6)>div{grid-template-columns:1fr 1fr}
 }
-html.pt #game:not([hidden]){position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;background:var(--bg);box-sizing:border-box;padding:6px 14px;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto 1fr;gap:4px 12px;align-items:center;max-width:none}
-html.pt body{overflow:hidden}
-:fullscreen body,:-webkit-full-screen body{background:#000}
-:fullscreen #game:not([hidden]),:-webkit-full-screen #game:not([hidden]){padding:6px 10px;margin:0;max-width:none}
-:fullscreen #wrap,:-webkit-full-screen #wrap{height:calc(100dvh - 104px);max-width:100%;border-radius:0}
-:fullscreen #game:not([hidden])>.top,:-webkit-full-screen #game:not([hidden])>.top{margin-bottom:0}
-html.pt #game:not([hidden])>.top{grid-column:1/-1;grid-row:1;margin:0;font-size:13px}
-html.pt #game:not([hidden])>#jobline{grid-column:1/-1;grid-row:2;margin:0;font-size:12px;min-height:0;text-align:center}
-html.pt #game:not([hidden])>#wrap{grid-column:2;grid-row:3;height:calc(100vw - 62px);width:auto;max-width:none;margin:0}
-html.pt #game:not([hidden])>:nth-child(4){grid-column:3;grid-row:3;align-self:start;margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html.pt #game:not([hidden])>:nth-child(5){grid-column:3;grid-row:3;margin:0!important;align-self:center;justify-self:center;display:flex!important;flex-direction:column-reverse!important;gap:10px;grid-template-columns:1fr!important}
-html.pt #game:not([hidden])>:nth-child(6){grid-column:1;grid-row:3;margin:0!important;align-self:center;justify-self:center}
-html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
+/* ===== Jogo sempre deitado em 16:9 ===== */
+html.jogando body{overflow:hidden}
+#game:not([hidden]){position:fixed;left:0;top:0;width:var(--gw,100vw);height:var(--gh,100vh);margin:0;padding:0;max-width:none;overflow:hidden;background:#000;z-index:50}
+html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:rotate(90deg)}
+#game>#wrap{position:absolute!important;left:50%;top:50%;width:min(var(--gw),var(--gh) * 16 / 9);height:min(var(--gh),var(--gw) * 9 / 16);margin:0!important;transform:none;translate:none;margin-left:calc(min(var(--gw),var(--gh) * 16 / 9) / -2)!important;margin-top:calc(min(var(--gh),var(--gw) * 9 / 16) / -2)!important;border:0!important;border-radius:0!important}
+#game>.top{position:absolute;left:8px;top:8px;z-index:3;margin:0;gap:10px;justify-content:flex-start;background:rgba(10,12,18,.66);color:#fff;border-radius:10px;padding:3px 10px;font-size:13px;white-space:nowrap}
+#game>#jobline{position:absolute;left:8px;top:38px;z-index:3;margin:0!important;min-height:0!important;max-width:262px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}
+#game>#bar{position:absolute;left:8px;top:60px;z-index:3;width:250px;margin:0!important;gap:4px!important}
+#game>#bar button{height:32px!important;font-size:12px;padding:0}
+#game>#chips{position:absolute;left:8px;top:96px;z-index:3;width:250px;margin:0!important;gap:4px!important}
+#game #chips button{font-size:11px!important;padding:0 2px!important;overflow:hidden}
+#game>#ctl{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex!important;justify-content:space-between;align-items:flex-end;margin:0!important;pointer-events:none}
+#ctl>*{pointer-events:auto}
+#ctl>.grid2{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:6px;width:270px}
+#ctl>.grid2>button{flex:0 0 86px;height:44px!important;font-size:12px;padding:0 4px}
+#ctl>.grid2>#act{flex-basis:178px}
+#ctl button:not(.pri):not(.on),#bar button:not(.pri):not(.on),#chips button:not(.pri):not(.on){background:rgba(14,16,24,.66);color:#fff}
+#game #mpHud{top:40px!important;left:50%!important;transform:translateX(-50%);white-space:nowrap}
+#game #dash{top:calc(37% + 8px)!important}
+#game #toasts{left:30%;right:24%;top:76px}
+.inhome #jobline{display:none}
+#game.inhome #hm{padding:40px 110px 8px 265px}
 #hm{position:absolute;inset:0;pointer-events:none;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #hm button{pointer-events:auto;font:inherit;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;padding:6px 8px;cursor:pointer}
 #hm .hmt{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -166,7 +167,7 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
     <span style="display:flex;align-items:center;gap:6px"><span class="mut">Vida</span><span style="width:60px;height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:inline-block"><span id="hpb" style="display:block;height:100%;width:100%;background:var(--ok)"></span></span></span>
   </div>
   <p id="jobline" class="mut" style="margin:0 0 6px;min-height:20px"></p>
-  <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:340/460;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
+  <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
     <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5"><button id="mpHudCopy" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Copiar código da sala</button></div>
     <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div></div>
     <div id="shm" hidden style="position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(10,12,18,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px">
@@ -176,9 +177,9 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
     </div>
     <div id="cabh" hidden style="position:absolute;top:8px;left:8px;right:8px;z-index:4;background:rgba(10,12,18,.8);color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;pointer-events:none"><b id="cabT"></b><div id="cabS" style="opacity:.8;margin-top:2px"></div></div>
     <div id="xh" hidden style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 1px #0008;pointer-events:none;z-index:3"><i style="position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#ff4d4d"></i></div>
-    <canvas id="gc" width="340" height="460" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-    <canvas id="hc" width="340" height="460" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
-    <div id="trv" hidden style="position:absolute;inset:0;z-index:20"><canvas id="trvc" width="340" height="460" style="width:100%;height:100%;display:block"></canvas></div>
+    <canvas id="gc" width="640" height="360" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <canvas id="hc" width="640" height="360" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div id="trv" hidden style="position:absolute;inset:0;z-index:20"><canvas id="trvc" width="640" height="360" style="width:100%;height:100%;display:block"></canvas></div>
     <div id="hm" hidden>
       <div class="hmt"><b id="hmName">Casa</b><span id="hmClock">07:00</span><button id="hmSair" type="button">Sair</button></div>
       <div class="hmb">
@@ -198,7 +199,7 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
     <div id="md" hidden></div>
   </div>
   <div id="chips" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0"></div>
-  <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;margin-top:10px;align-items:center">
+  <div id="ctl" style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;margin-top:10px;align-items:center">
     <div>
       <div id="dp" style="display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center">
         <span></span><button data-k="u" aria-label="Acelerar" style="height:46px;padding:0;font-size:20px;touch-action:none">&uarr;</button><span></span>
@@ -221,7 +222,7 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
       <button id="shoot" style="height:46px;touch-action:none" hidden>Atirar</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px">
+  <div id="bar" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px">
     <button id="phone" style="height:42px">Celular</button>
     <button id="mapb" style="height:42px">Mapa</button>
     <button id="admb" style="height:42px">ADM</button>
@@ -250,7 +251,7 @@ let SHOW=null,SHCAM=null,SHV=[],SHI=0,SHKIND=null,SHLOOK={x:0};
 const GFXN={baixo:'Baixo',medio:'Médio',alto:'Alto'};
 function fallWater(o){o.x=SHORE.x;o.z=SHORE.z;if(o.v!=null)o.v=0;toast('Você caiu na água e voltou para a pista')}
 const fmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
-const W=340,Hh=460;
+const W=640,Hh=360;
 const KEY='motograu.v2';
 const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,money:5000,owned:['b1'],cur:'b1',houses:[],weapons:[],weapon:null,ammo:0,hp:100,job:null,pin:null,sound:true,ctrl:'arrows',cam:'fp',map:'big',sens:1,stunt:'grau'};
 try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
@@ -665,7 +666,7 @@ function menuAnim(){
 
 const gr=new T.WebGLRenderer({canvas:$('gc'),antialias:true});gr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));gr.setSize(W,Hh,false);
 const sc=new T.Scene();sc.background=skyTex();sc.fog=new T.Fog(0xDCE6EE,45,210);
-const cam=new T.PerspectiveCamera(78,W/Hh,.05,260);sc.add(cam);
+const cam=new T.PerspectiveCamera(62,W/Hh,.05,260);sc.add(cam);
 const HEMI=new T.HemisphereLight(0xdfeaff,0x6f8f4b,.85);sc.add(HEMI);
 const dl=new T.DirectionalLight(0xfff1d6,.9);dl.position.set(60,100,40);sc.add(dl);
 const gnd=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshStandardMaterial({color:0x6f8f4b,roughness:1,metalness:0}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.01;sc.add(gnd);
@@ -985,7 +986,7 @@ function drawTrv(){
   const x=cv.getContext('2d'),W2=cv.width,H2=cv.height,p=Math.min(1,TRV.t/TRV.dur),t=TRV.t;
   const sky=x.createLinearGradient(0,0,0,H2*.6);sky.addColorStop(0,'#0a0f2a');sky.addColorStop(1,'#2a3f6e');x.fillStyle=sky;x.fillRect(0,0,W2,H2);
   x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<40;i++){x.fillRect((i*73)%W2,(i*37)%(H2*.4),2,2)}
-  for(let L=0;L<2;L++){x.fillStyle=L?'#18264a':'#101a36';const sp=(t*(L?30:15))%48;for(let i=-1;i<12;i++){const bx=i*48-sp;const h=40+((i*37+L*19)%70)+L*20;x.fillRect(bx,H2*.6-h,40,h)}}
+  for(let L=0;L<2;L++){x.fillStyle=L?'#18264a':'#101a36';const sp=(t*(L?30:15))%48;for(let i=-1;i<15;i++){const bx=i*48-sp;const h=40+((i*37+L*19)%70)+L*20;x.fillRect(bx,H2*.6-h,40,h)}}
   const gr=x.createLinearGradient(0,H2*.6,0,H2);gr.addColorStop(0,'#1d222c');gr.addColorStop(1,'#0c0e13');x.fillStyle=gr;x.fillRect(0,H2*.6,W2,H2*.4);
   x.fillStyle='#f4e9b8';for(let i=0;i<14;i++){const k=((i/14+t*.5)%1);const y=H2*.6+(H2*.4)*k*k;const w=2+k*14;x.fillRect(W2/2-w/2,y,w,3+k*10)}
   const cx=W2/2,cy=H2*.8;
@@ -1426,7 +1427,7 @@ function findCtx(){
 }
 function updCam(dt){
   const sp=mode==='veh'?Math.abs(pv.v):0;
-  cam.fov=78+Math.min(10,sp*.18);cam.updateProjectionMatrix();
+  cam.fov=62+Math.min(9,sp*.16);cam.updateProjectionMatrix();
   if(mode==='veh'&&S.cam==='fp'){
     if(cam.parent!==pv.root)pv.root.add(cam);
     if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.7+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.62);pv.k.rd.visible=false}
@@ -1798,7 +1799,7 @@ function mapDyn(g,k,ox,oz,Sz,full){
   g.moveTo(px+fx*7,pz+fz*7);g.lineTo(px-fx*4-fz*4,pz-fz*4+fx*4);g.lineTo(px-fx*4+fz*4,pz-fz*4-fx*4);g.closePath();g.fill();g.stroke();
 }
 function drawMini(){
-  const Sz=S.map==='big'?150:100,R=S.map==='big'?95:70,px=PX(),pz=PZ();
+  const Sz=S.map==='big'?130:96,R=S.map==='big'?95:70,px=PX(),pz=PZ();
   hx.save();hx.translate(W-Sz-8,8);
   hx.beginPath();hx.arc(Sz/2,Sz/2,Sz/2,0,7);hx.clip();
   hx.fillStyle='#2a2d31';hx.fillRect(0,0,Sz,Sz);
@@ -2004,8 +2005,8 @@ const ACT={
 md.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f)f(b.dataset,b)});
 md.addEventListener('click',e=>{
   const f=$('fm');if(!f||e.target!==f)return;
-  const r=f.getBoundingClientRect();
-  const x=clamp((e.clientX-r.left)/r.width*400-200,-198,198),z=clamp((e.clientY-r.top)/r.height*400-200,-198,198);
+  const [u,v]=uvToque(e,f);
+  const x=clamp(u*400-200,-198,198),z=clamp(v*400-200,-198,198);
   gps={x,z};gpsB.position.set(x,0,z);gpsB.visible=true;
   const d=Math.round(dist(PX(),PZ(),x,z));toast('GPS marcado no mapa · '+d+' m');drawFull();
 });
@@ -2028,7 +2029,16 @@ function applySet(){
   $('dp').style.display=S.ctrl==='arrows'?'grid':'none';$('js').style.display=S.ctrl==='arrows'?'none':'block';
 }
 function show(w){['menu','cfg','game'].forEach(k=>{$(k).hidden=k!==w});orient()}
-function orient(){document.documentElement.classList.toggle('pt',innerHeight>innerWidth&&!$('game').hidden)}
+function orient(){
+  const h=document.documentElement,on=!$('game').hidden,up=innerHeight>innerWidth;
+  h.classList.toggle('pt',up&&on);h.classList.toggle('jogando',on);
+  h.style.setProperty('--gw',(up?innerHeight:innerWidth)+'px');h.style.setProperty('--gh',(up?innerWidth:innerHeight)+'px');
+}
+/* posição do toque dentro de um elemento (0 a 1), também com o jogo girado */
+function uvToque(e,el){
+  const r=el.getBoundingClientRect();
+  return document.documentElement.classList.contains('pt')?[(e.clientY-r.top)/r.height,(r.right-e.clientX)/r.width]:[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+}
 window.addEventListener('resize',orient);
 function toMenu(){
   running=false;cancelAnimationFrame(raf);save();
@@ -2370,8 +2380,8 @@ document.addEventListener('selectstart',e=>{const g=$('game');if(g&&!g.hidden)e.
 document.querySelectorAll('#hm [data-z]').forEach(b=>b.onclick=()=>{if(S.nd.sleep){toast('Acorde antes de andar');return}setZone(b.dataset.z)});
 $('wrap').addEventListener('click',e=>{
   if(mode!=='home'||HID===null||e.target.closest('button'))return;
-  const r=$('gc').getBoundingClientRect();
-  const nx=((e.clientX-r.left)/r.width)*2-1,ny=-((e.clientY-r.top)/r.height)*2+1;
+  const [u,v]=uvToque(e,$('gc'));
+  const nx=u*2-1,ny=-v*2+1;
   const ray=new T.Raycaster();ray.setFromCamera({x:nx,y:ny},CAM2);
   const hit=ray.intersectObjects(IMESH,false)[0];
   if(!hit||!hit.object||!hit.object.userData)return;
@@ -2795,7 +2805,7 @@ function startGame(){
   running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   if(!S.intro){S.intro=1;save();view('mis')}
 }
-$('play').onclick=startGame;
+$('play').onclick=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull();startGame()};
 $('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden};
 $('mpHost').onclick=()=>mpStart('host');
 $('mpJoin').onclick=()=>{
@@ -2822,7 +2832,8 @@ function mpCopyCode(code){
     navigator.clipboard.writeText(code).then(copied).catch(()=>mpStatus('Código selecionado. Toque e segure para copiar.'));
   }else mpStatus('Código selecionado. Toque e segure para copiar.');
 }
-function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return false;try{const p=f.call(d);if(p&&p.catch)p.catch(()=>{});return true}catch(e){return false}}
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return false;try{const p=f.call(d);if(p&&p.then)p.then(travaDeitado,()=>{});return true}catch(e){return false}}
+function travaDeitado(){try{const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull()},{once:true});
 $('fsb').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;const no=()=>toast('O visualizador bloqueou a tela cheia. Abra o link num navegador.');if(!f)return no();try{const p=f.call(d);if(p&&p.catch)p.catch(no)}catch(e){no()}};
 $('cfg1').onclick=()=>{applySet();show('cfg')};
