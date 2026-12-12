@@ -2618,6 +2618,7 @@ ACT.givekid=d=>{const id=d.id,sl=kidSlot(id);if(sl===null)return;S.owned=S.owned
 ACT.setname=()=>{const v=(($('pname')||{}).value||'').trim().slice(0,20);S.name=v||'Jogador';save();toast('Nome salvo: '+S.name);refresh()};
 
 const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',busy:false,joined:false,timer:0,retry:0,scan:null,scanTimer:0,room:'',pass:'',slot:0,target:''};
+const MP_SEND_INTERVAL=.05,MP_SMOOTHING=18;
 const MP_PREFIX='motograu-sala-',MP_SALAS=16,MP_MAX=8;
 function mpStatus(message){$('mpStatus').textContent=message}
 function mpNotice(message){mpStatus(message);if(!$('game').hidden)toast(message)}
@@ -2853,15 +2854,15 @@ function mpSend(){
 }
 function mpTick(dt){
   MULTI.sendT+=dt;
-  if(MULTI.sendT>=.1){MULTI.sendT=0;mpSend()}
+  if(MULTI.sendT>=MP_SEND_INTERVAL){MULTI.sendT=0;mpSend()}
   const city=S.city||'loc';
   for(const p of MULTI.players.values()){
     p.root.visible=p.mode!=='hidden'&&p.city===city;
     if(!p.root.visible)continue;
-    p.root.position.x+=(p.targetX-p.root.position.x)*Math.min(1,dt*12);
-    p.root.position.z+=(p.targetZ-p.root.position.z)*Math.min(1,dt*12);
-    p.root.position.y+=((p.targetY||0)-p.root.position.y)*Math.min(1,dt*12);
-    p.root.rotation.y+=angd(p.targetH,p.root.rotation.y)*Math.min(1,dt*12);
+    p.root.position.x+=(p.targetX-p.root.position.x)*Math.min(1,dt*MP_SMOOTHING);
+    p.root.position.z+=(p.targetZ-p.root.position.z)*Math.min(1,dt*MP_SMOOTHING);
+    p.root.position.y+=((p.targetY||0)-p.root.position.y)*Math.min(1,dt*MP_SMOOTHING);
+    p.root.rotation.y+=angd(p.targetH,p.root.rotation.y)*Math.min(1,dt*MP_SMOOTHING);
   }
 }
 
