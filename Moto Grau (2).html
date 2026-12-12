@@ -58,6 +58,7 @@ body{padding-block:6px}
 #pn{grid-column:2;grid-row:3;margin:0!important}
 #pd{grid-column:2;grid-row:4;margin:0 0 6px!important}
 #menu>.grid2{grid-column:2;grid-row:5}
+#menu>#mpToggle,#menu>#mpPanel{grid-column:1/-1}
 #reset{grid-column:2;grid-row:6;margin-top:0!important}
 #fsb{grid-column:2;grid-row:7;margin-top:0!important}
 }
@@ -126,17 +127,19 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
     <button id="cfg1" style="height:46px">Configurações</button>
   </div>
   <button id="mpToggle" style="height:42px;width:100%;margin-top:8px">Multiplayer online</button>
-  <div id="mpPanel" hidden style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
-    <p class="mut" style="margin-bottom:8px">Crie uma sala, mande o código de 6 números para seu amigo e volte para o jogo. Deixe o jogo aberto na tela enquanto ele entra.</p>
-    <button id="mpHost" class="pri" style="height:42px;width:100%">Criar sala</button>
-    <div style="display:flex;gap:6px;margin-top:8px">
-      <input id="mpJoinCode" type="text" maxlength="80" inputmode="numeric" placeholder="Código de 6 números" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
-      <button id="mpJoin" style="height:40px">Entrar</button>
+  <div id="mpPanel" style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
+    <p class="sec" style="margin-top:0">Salas abertas</p>
+    <div id="mpList"></div>
+    <div id="mpPassRow" hidden style="margin-top:8px">
+      <input id="mpPassIn" type="password" maxlength="20" placeholder="Senha da sala" autocomplete="off" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;box-sizing:border-box;width:70%">
+      <button id="mpPassOk" type="button" class="pri" style="height:40px;width:28%">Entrar</button>
     </div>
-    <div id="mpRoomRow" hidden style="display:flex;gap:6px;margin-top:8px">
-      <input id="mpRoomCode" type="text" readonly aria-label="Código da sua sala" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
-      <button id="mpCopy" style="height:40px">Copiar</button>
-    </div>
+    <button id="mpRefresh" type="button" style="height:36px;width:100%;margin-top:8px">Atualizar lista</button>
+    <p class="sec">Sua sala</p>
+    <input id="mpName" type="text" maxlength="20" placeholder="Nome da sala" autocomplete="off" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;box-sizing:border-box;width:100%">
+    <input id="mpPass" type="text" maxlength="20" placeholder="Senha (vazio = sala pública)" autocomplete="off" autocapitalize="off" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;box-sizing:border-box;width:100%;margin-top:6px">
+    <button id="mpHost" type="button" class="pri" style="height:42px;width:100%;margin-top:8px">Criar sala</button>
+    <button id="mpLeave" type="button" hidden style="height:36px;width:100%;margin-top:8px">Sair da sala</button>
     <p id="mpStatus" class="mut" role="status" aria-live="polite" style="margin-top:8px"></p>
   </div>
   <button id="reset" style="height:40px;width:100%;margin-top:8px">Apagar progresso</button>
@@ -168,7 +171,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
   </div>
   <p id="jobline" class="mut" style="margin:0 0 6px;min-height:20px"></p>
   <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
-    <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5"><button id="mpHudCopy" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Copiar código da sala</button></div>
+    <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5"><button id="mpHudInfo" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Sala</button></div>
     <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div></div>
     <div id="shm" hidden style="position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(10,12,18,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px">
       <div id="shmN" style="font-size:16px;font-weight:600"></div>
@@ -2611,16 +2614,20 @@ ACT.gpsclr=()=>{gps=null;gpsB.visible=false;toast('GPS limpo');refresh()};
 ACT.givekid=d=>{const id=d.id,sl=kidSlot(id);if(sl===null)return;S.owned=S.owned.filter(x=>x!==id);S.fam['kidBike'+sl]=id;S.fam['kidOn'+sl]=false;save();toast('Você deu a moto para o filho');refresh()};
 ACT.setname=()=>{const v=(($('pname')||{}).value||'').trim().slice(0,20);S.name=v||'Jogador';save();toast('Nome salvo: '+S.name);refresh()};
 
-const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',code:'',busy:false,timer:0,retry:0};
-const MP_PREFIX='motograu-alx-';
+const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',busy:false,joined:false,timer:0,retry:0,scan:null,scanTimer:0,room:'',pass:'',slot:0,target:''};
+const MP_PREFIX='motograu-sala-',MP_SALAS=16,MP_MAX=8;
 function mpStatus(message){$('mpStatus').textContent=message}
 function mpNotice(message){mpStatus(message);if(!$('game').hidden)toast(message)}
-function mpNewCode(){return String(Math.floor(100000+Math.random()*900000))}
-function mpReadCode(text){
-  const found=String(text||'').replace(/(\d)[\s.-]+(?=\d)/g,'$1').match(/(^|\D)(\d{6})(?!\d)/);
-  return found?found[2]:'';
+function mpText(value,fallback){return (typeof value==='string'?value.trim().slice(0,20):'')||fallback}
+function mpUi(){
+  const inRoom=!!MULTI.role;
+  $('mpHost').disabled=MULTI.busy;
+  $('mpHost').textContent=inRoom&&!MULTI.busy?'Voltar para o jogo':'Criar sala';
+  $('mpLeave').hidden=!inRoom;
+  const show=inRoom&&(MULTI.role==='host'?!MULTI.busy:MULTI.joined);
+  $('mpHud').hidden=!show;
+  if(show)$('mpHudInfo').textContent=(MULTI.pass?'🔒 ':'')+MULTI.room+(MULTI.role==='host'?' · '+(MULTI.connections.size+1)+'/'+MP_MAX:'');
 }
-function mpBusy(busy){MULTI.busy=busy;$('mpHost').disabled=busy;$('mpJoin').disabled=busy}
 function mpRemovePlayer(id){
   const p=MULTI.players.get(id);
   if(!p)return;
@@ -2659,108 +2666,173 @@ function mpSetPlayer(id,data){
   if(city===(S.city||'loc'))p.warned='';
   else if(p.warned!==city){p.warned=city;mpNotice(name+' está em '+CITIES.find(c=>c.id===city).n+'. Vão para a mesma cidade para se ver.')}
 }
-function mpAttach(conn){
-  const id=conn.peer;
-  const old=MULTI.connections.get(id);
-  MULTI.connections.set(id,conn);
-  if(old&&old!==conn)old.close();
-  conn.on('data',data=>mpSetPlayer(id,data));
-  conn.on('open',()=>{
-    mpNotice('Conectado! Seu amigo já pode aparecer na cidade.');
-    mpSend();
-  });
-  conn.on('close',()=>{
-    if(MULTI.connections.get(id)===conn){
-      MULTI.connections.delete(id);
-      mpRemovePlayer(id);
-      mpNotice('Seu amigo saiu da sala.');
+function mpSafeSend(conn,message){if(conn&&conn.open){try{conn.send(message)}catch(e){conn.close()}}}
+function mpRelay(from,message){for(const [id,conn] of MULTI.connections)if(id!==from)mpSafeSend(conn,message)}
+
+/* ----- dono da sala ----- */
+function mpAccept(conn){
+  const peer=MULTI.peer,id=conn.peer;
+  if(conn.metadata&&conn.metadata.probe){
+    conn.on('open',()=>mpSafeSend(conn,{t:'info',name:MULTI.room,locked:!!MULTI.pass,n:MULTI.connections.size+1}));
+    return;
+  }
+  let member=false;
+  const leave=()=>{
+    if(!member||MULTI.peer!==peer||MULTI.connections.get(id)!==conn)return;
+    MULTI.connections.delete(id);mpRemovePlayer(id);mpRelay(id,{t:'left',id});mpUi();mpNotice('Um jogador saiu da sala.');
+  };
+  const deny=reason=>{mpSafeSend(conn,{t:'denied',reason});setTimeout(()=>conn.close(),800)};
+  conn.on('data',data=>{
+    if(MULTI.peer!==peer||!data||typeof data!=='object')return;
+    if(data.t==='join'&&!member){
+      if(MULTI.pass&&data.pass!==MULTI.pass)return deny('Senha errada.');
+      if(MULTI.connections.size>=MP_MAX-1)return deny('A sala está cheia.');
+      member=true;MULTI.connections.set(id,conn);
+      mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
+    }else if(data.t==='state'&&member){
+      mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
     }
   });
-  conn.on('error',()=>mpNotice('A conexão caiu. Verifique a internet e tente novamente.'));
+  conn.on('close',leave);conn.on('error',leave);
 }
-function mpReset(){
-  clearTimeout(MULTI.timer);clearTimeout(MULTI.retry);
-  const peer=MULTI.peer;
-  MULTI.peer=null;MULTI.role='';MULTI.code='';
-  MULTI.connections.clear();
-  for(const id of [...MULTI.players.keys()])mpRemovePlayer(id);
-  if(peer&&!peer.destroyed)peer.destroy();
-  $('mpHud').hidden=true;$('mpRoomRow').hidden=true;
-  mpBusy(false);
-}
-/* O celular derruba a ligação quando o jogador troca de app; religa mantendo o mesmo código. */
+/* O celular derruba a ligação quando o jogador troca de app; religa na mesma sala. */
 function mpReconnect(){
   const peer=MULTI.peer;
   if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mpReconnect()});
-function mpStart(role,code){
-  if(typeof Peer!=='function'){mpStatus('Não carregou o serviço de conexão. Atualize a página e tente de novo.');return}
-  if(MULTI.busy){mpStatus('Já estou conectando. Aguarde um momento.');return}
-  if(role==='host'&&MULTI.role==='host'&&MULTI.peer&&!MULTI.peer.destroyed){mpReconnect();startGame();return}
-  mpReset();
-  MULTI.role=role;MULTI.code=role==='host'?mpNewCode():code;
-  mpStatus(role==='host'?'Criando sala...':'Conectando à sala...');
-  mpBusy(true);
-  const peer=role==='host'?new Peer(MP_PREFIX+MULTI.code):new Peer();
-  MULTI.peer=peer;
-  let opened=false,joined=false,attempts=0;
-  const fail=message=>{if(MULTI.peer!==peer)return;mpReset();mpNotice(message)};
-  const connect=()=>{
-    if(MULTI.peer!==peer||peer.destroyed||joined)return;
-    if(peer.disconnected){mpReconnect();MULTI.retry=setTimeout(connect,2000);return}
-    attempts++;
-    const conn=peer.connect(MP_PREFIX+MULTI.code,{reliable:true});
-    mpAttach(conn);
-    conn.on('open',()=>{
-      if(MULTI.peer!==peer)return;
-      joined=true;clearTimeout(MULTI.timer);mpBusy(false);
-      mpStatus('Entrou na sala! Abrindo a cidade...');
-      startGame();
-    });
-  };
-  MULTI.timer=setTimeout(()=>fail(role==='host'?'A conexão demorou demais. Confira a internet e tente novamente.':'Não consegui entrar. Seu amigo precisa estar com o jogo aberto na tela. Se continuar, tentem os dois no mesmo Wi-Fi.'),role==='host'?20000:60000);
-  peer.on('connection',mpAttach);
+function mpLeave(){
+  clearTimeout(MULTI.timer);clearTimeout(MULTI.retry);
+  const peer=MULTI.peer;
+  MULTI.peer=null;MULTI.role='';MULTI.busy=false;MULTI.joined=false;MULTI.room='';MULTI.pass='';MULTI.target='';
+  MULTI.connections.clear();
+  for(const id of [...MULTI.players.keys()])mpRemovePlayer(id);
+  if(peer&&!peer.destroyed)peer.destroy();
+  mpUi();
+}
+function mpFail(message){mpLeave();mpNotice(message)}
+function mpReady(){
+  if(typeof Peer==='function')return true;
+  mpStatus('Não carregou o serviço de conexão. Atualize a página e tente de novo.');return false;
+}
+function mpCreate(name,pass){
+  if(!mpReady()||MULTI.busy)return;
+  if(MULTI.role){mpReconnect();startGame();return}
+  mpStopList();
+  MULTI.role='host';MULTI.busy=true;MULTI.room=mpText(name,'Sala de '+(S.name||'Jogador')).slice(0,20);MULTI.pass=String(pass||'').trim().slice(0,20);
+  mpUi();mpStatus('Criando sala...');
+  MULTI.timer=setTimeout(()=>mpFail('A conexão demorou demais. Confira a internet e tente novamente.'),40000);
+  mpOpenSlot(1);
+}
+/* Cada sala aberta ocupa uma das vagas fixas; é assim que a lista as encontra. */
+function mpOpenSlot(slot){
+  if(slot>MP_SALAS)return mpFail('Todas as salas estão ocupadas agora. Entre em uma da lista.');
+  const peer=new Peer(MP_PREFIX+slot);
+  MULTI.peer=peer;MULTI.slot=slot;
+  let opened=false;
+  peer.on('connection',mpAccept);
   peer.on('open',()=>{
     if(MULTI.peer!==peer||opened)return;
-    opened=true;
-    if(role==='guest'){connect();return}
-    clearTimeout(MULTI.timer);mpBusy(false);
-    $('mpRoomCode').value=MULTI.code;$('mpRoomRow').hidden=false;
-    $('mpHud').hidden=false;$('mpHudCopy').textContent='Sala: '+MULTI.code+' · Copiar';
-    mpStatus('Sala criada. Mande o código para seu amigo.');
+    opened=true;clearTimeout(MULTI.timer);MULTI.busy=false;
+    mpUi();mpList();
+    mpStatus('Sala "'+MULTI.room+'" criada. Deixe o jogo aberto para os outros entrarem.');
     startGame();
   });
   peer.on('disconnected',()=>{
     if(MULTI.peer!==peer||peer.destroyed)return;
-    clearTimeout(MULTI.retry);
-    MULTI.retry=setTimeout(()=>{mpReconnect();if(role==='guest'&&opened&&!joined)connect()},2000);
+    clearTimeout(MULTI.retry);MULTI.retry=setTimeout(mpReconnect,2000);
   });
   peer.on('error',err=>{
     if(MULTI.peer!==peer)return;
-    const type=err&&err.type;
-    if(role==='host'){
-      if(!opened&&type==='unavailable-id'){mpReset();mpStart('host');return}
-      if(opened){if(peer.destroyed)fail('A sala caiu. Toque em Criar sala de novo.');return}
-    }else{
-      if(joined&&!peer.destroyed)return;
-      if(type==='peer-unavailable'){
-        if(attempts<4){mpStatus('Procurando a sala...');clearTimeout(MULTI.retry);MULTI.retry=setTimeout(connect,3000);return}
-        fail('Não encontrei essa sala. Confira o código e peça para seu amigo deixar o jogo aberto na tela.');return;
-      }
-    }
-    const messages={
-      'network':'A internet caiu. Confira a conexão e tente novamente.',
-      'server-error':'O serviço gratuito está indisponível agora. Tente novamente mais tarde.',
-      'socket-error':'Não consegui conectar ao serviço. Confira a internet.'
-    };
-    fail(messages[type]||'Não foi possível conectar. Confira a internet e tente novamente.');
+    if(!opened&&err&&err.type==='unavailable-id'){MULTI.peer=null;peer.destroy();mpOpenSlot(slot+1);return}
+    if(!opened||peer.destroyed)mpFail('Não consegui manter a sala. Confira a internet e crie de novo.');
   });
 }
+
+/* ----- entrar em uma sala ----- */
+function mpJoin(slot,name,pass){
+  if(!mpReady()||MULTI.busy)return;
+  mpStopList();mpLeave();
+  MULTI.role='guest';MULTI.busy=true;MULTI.room=name;MULTI.pass=String(pass||'').trim();
+  mpUi();mpStatus('Entrando em "'+name+'"...');
+  const peer=new Peer(),host=MP_PREFIX+slot;
+  MULTI.peer=peer;MULTI.target=host;
+  const gone=()=>{if(MULTI.peer===peer)mpFail(MULTI.joined?'A sala foi fechada.':'Não consegui entrar. O dono precisa estar com o jogo aberto na tela.')};
+  MULTI.timer=setTimeout(gone,20000);
+  peer.on('open',()=>{
+    if(MULTI.peer!==peer||MULTI.connections.has(host)||MULTI.joined)return;
+    const conn=peer.connect(host,{reliable:true});
+    conn.on('open',()=>mpSafeSend(conn,{t:'join',pass:MULTI.pass}));
+    conn.on('data',data=>{
+      if(MULTI.peer!==peer||!data||typeof data!=='object')return;
+      if(data.t==='ok'){
+        clearTimeout(MULTI.timer);MULTI.busy=false;MULTI.joined=true;MULTI.connections.set(host,conn);
+        mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
+      }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
+      else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
+      else if(MULTI.joined&&data.t==='left'){mpRemovePlayer(data.id);mpNotice('Um jogador saiu da sala.')}
+    });
+    conn.on('close',gone);conn.on('error',gone);
+  });
+  peer.on('error',err=>{if(MULTI.peer===peer&&(!MULTI.joined||peer.destroyed||(err&&err.type==='peer-unavailable')))gone()});
+}
+
+/* ----- lista de salas ----- */
+function mpStopList(){
+  clearTimeout(MULTI.scanTimer);
+  const scan=MULTI.scan;MULTI.scan=null;
+  if(scan&&!scan.destroyed)scan.destroy();
+  $('mpRefresh').disabled=false;$('mpRefresh').textContent='Atualizar lista';
+}
+function mpRow(slot,info){
+  const name=mpText(info.name,'Sala '+slot),row=document.createElement('div'),label=document.createElement('div'),btn=document.createElement('button');
+  row.className='r';
+  label.textContent=(info.locked?'🔒 ':'')+name+' · '+(Number(info.n)||1)+'/'+MP_MAX+(info.locked?' · privada':' · pública');
+  btn.textContent='Entrar';btn.className='sb';btn.type='button';
+  btn.onclick=()=>{
+    if(!info.locked){$('mpPassRow').hidden=true;mpJoin(slot,name,'');return}
+    $('mpPassRow').hidden=false;$('mpPassIn').value='';$('mpPassIn').focus();
+    mpStatus('Digite a senha de "'+name+'".');
+    $('mpPassOk').onclick=()=>{
+      const pass=$('mpPassIn').value.trim();
+      if(!pass){mpStatus('Digite a senha.');return}
+      $('mpPassRow').hidden=true;mpJoin(slot,name,pass);
+    };
+  };
+  row.append(label,btn);$('mpList').appendChild(row);
+}
+function mpList(){
+  if(!mpReady())return;
+  mpStopList();
+  $('mpList').textContent='';
+  if(MULTI.role)return;
+  const scan=new Peer();let found=0;
+  MULTI.scan=scan;
+  $('mpRefresh').disabled=true;$('mpRefresh').textContent='Procurando salas...';
+  scan.on('open',()=>{
+    if(MULTI.scan!==scan)return;
+    for(let slot=1;slot<=MP_SALAS;slot++){
+      const conn=scan.connect(MP_PREFIX+slot,{reliable:true,metadata:{probe:true}});
+      let seen=false;
+      conn.on('data',data=>{
+        if(MULTI.scan!==scan||seen||!data||data.t!=='info')return;
+        seen=true;found++;mpRow(slot,data);conn.close();
+      });
+    }
+  });
+  scan.on('error',()=>{}); /* vaga vazia gera erro, é esperado */
+  MULTI.scanTimer=setTimeout(()=>{
+    if(MULTI.scan!==scan)return;
+    mpStopList();
+    if(!found)$('mpList').textContent='Nenhuma sala aberta agora. Crie a sua!';
+  },8000);
+}
+
 function mpSend(){
   if(!MULTI.connections.size)return;
   const visible=mode==='foot'||mode==='veh';
   const state={
+    t:'state',
     x:mode==='veh'&&pv?pv.x:pl.x,
     z:mode==='veh'&&pv?pv.z:pl.z,
     h:mode==='veh'&&pv?pv.h:pl.h,
@@ -2806,32 +2878,16 @@ function startGame(){
   if(!S.intro){S.intro=1;save();view('mis')}
 }
 $('play').onclick=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull();startGame()};
-$('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden};
-$('mpHost').onclick=()=>mpStart('host');
-$('mpJoin').onclick=()=>{
-  const code=mpReadCode($('mpJoinCode').value);
-  if(!code){mpStatus('Digite os 6 números do código que seu amigo enviou.');return}
-  mpStart('guest',code);
+$('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden;if(!$('mpPanel').hidden&&!MULTI.role)mpList()};
+$('mpRefresh').onclick=mpList;
+$('mpHost').onclick=()=>{
+  S.roomName=$('mpName').value.trim().slice(0,20);S.roomPass=$('mpPass').value.trim().slice(0,20);save();
+  mpCreate(S.roomName,S.roomPass);
 };
-$('mpJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').click()});
-$('mpCopy').onclick=()=>{
-  mpCopyCode($('mpRoomCode').value);
-};
-$('mpHudCopy').onclick=()=>mpCopyCode($('mpRoomCode').value);
-function mpCopyCode(code){
-  const field=$('mpRoomCode');field.value=code;
-  if(!$('menu').hidden){field.focus();field.select()}
-  const copied=()=>{
-    mpStatus('Código copiado! Envie para seu amigo.');
-    if(!$('mpHud').hidden){
-      $('mpHudCopy').textContent='Copiado!';
-      setTimeout(()=>{$('mpHudCopy').textContent='Sala: '+code+' · Copiar'},1800);
-    }
-  };
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(copied).catch(()=>mpStatus('Código selecionado. Toque e segure para copiar.'));
-  }else mpStatus('Código selecionado. Toque e segure para copiar.');
-}
+$('mpLeave').onclick=()=>{mpLeave();mpStatus('Você saiu da sala.');mpList()};
+$('mpHudInfo').onclick=()=>toast('Para sair da sala, toque em Menu e depois em Sair da sala.');
+$('mpName').value=S.roomName||'';$('mpPass').value=S.roomPass||'';
+mpUi();mpList();
 function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return false;try{const p=f.call(d);if(p&&p.then)p.then(travaDeitado,()=>{});return true}catch(e){return false}}
 function travaDeitado(){try{const p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull()},{once:true});

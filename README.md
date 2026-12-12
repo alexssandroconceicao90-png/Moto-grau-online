@@ -3,10 +3,13 @@
 
 Jogo hospedado pelo GitHub Pages: <https://alexssandroconceicao90-png.github.io/Moto-grau-online/Moto%20Grau%20(2).html>
 
-## Multiplayer experimental
+## Multiplayer online (salas)
 
-1. Abra o jogo e toque em **Multiplayer online**.
-2. Uma pessoa toca em **Criar sala** e envia o código exibido no jogo.
-3. A outra pessoa digita esse código e toca em **Entrar**.
+1. Abra o jogo: as salas abertas aparecem no menu.
+2. Para criar uma, escolha o nome. Deixe a senha vazia para sala pública ou preencha para privada.
+3. Para entrar, toque em **Entrar** na sala (nas privadas, digite a senha).
 
-Os dois jogadores precisam de internet e devem estar na mesma cidade do jogo. O multiplayer mostra os jogadores e seus veículos; progresso, dinheiro, missões e compras continuam separados em cada celular. A conexão usa o serviço público gratuito do PeerJS e pode ficar indisponível temporariamente.
+- Cabem 8 jogadores por sala e até 16 salas abertas ao mesmo tempo.
+- A sala existe só enquanto o criador está com o jogo aberto.
+- Para se verem, os jogadores precisam estar na mesma cidade do jogo.
+- A conexão usa o serviço público gratuito do PeerJS e pode ficar indisponível temporariamente.
