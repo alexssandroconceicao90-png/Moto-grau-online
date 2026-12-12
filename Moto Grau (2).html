@@ -126,10 +126,10 @@ html.pt #game:not([hidden])>:nth-child(6)>div{grid-template-columns:1fr 1fr}
   </div>
   <button id="mpToggle" style="height:42px;width:100%;margin-top:8px">Multiplayer online</button>
   <div id="mpPanel" hidden style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)">
-    <p class="mut" style="margin-bottom:8px">Crie uma sala e mande o código para seu amigo, ou digite o código que ele enviou.</p>
+    <p class="mut" style="margin-bottom:8px">Crie uma sala, mande o código de 6 números para seu amigo e volte para o jogo. Deixe o jogo aberto na tela enquanto ele entra.</p>
     <button id="mpHost" class="pri" style="height:42px;width:100%">Criar sala</button>
     <div style="display:flex;gap:6px;margin-top:8px">
-      <input id="mpJoinCode" type="text" maxlength="80" placeholder="Código da sala" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
+      <input id="mpJoinCode" type="text" maxlength="80" inputmode="numeric" placeholder="Código de 6 números" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 10px;min-width:0;flex:1">
       <button id="mpJoin" style="height:40px">Entrar</button>
     </div>
     <div id="mpRoomRow" hidden style="display:flex;gap:6px;margin-top:8px">
@@ -2601,8 +2601,16 @@ ACT.gpsclr=()=>{gps=null;gpsB.visible=false;toast('GPS limpo');refresh()};
 ACT.givekid=d=>{const id=d.id,sl=kidSlot(id);if(sl===null)return;S.owned=S.owned.filter(x=>x!==id);S.fam['kidBike'+sl]=id;S.fam['kidOn'+sl]=false;save();toast('Você deu a moto para o filho');refresh()};
 ACT.setname=()=>{const v=(($('pname')||{}).value||'').trim().slice(0,20);S.name=v||'Jogador';save();toast('Nome salvo: '+S.name);refresh()};
 
-const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0};
+const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',code:'',busy:false,timer:0,retry:0};
+const MP_PREFIX='motograu-alx-';
 function mpStatus(message){$('mpStatus').textContent=message}
+function mpNotice(message){mpStatus(message);if(!$('game').hidden)toast(message)}
+function mpNewCode(){return String(Math.floor(100000+Math.random()*900000))}
+function mpReadCode(text){
+  const found=String(text||'').replace(/(\d)[\s.-]+(?=\d)/g,'$1').match(/(^|\D)(\d{6})(?!\d)/);
+  return found?found[2]:'';
+}
+function mpBusy(busy){MULTI.busy=busy;$('mpHost').disabled=busy;$('mpJoin').disabled=busy}
 function mpRemovePlayer(id){
   const p=MULTI.players.get(id);
   if(!p)return;
@@ -2638,6 +2646,8 @@ function mpSetPlayer(id,data){
   p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
   if(p.name!==name){p.name=name;setLabel(p.tag,name,'#18202b')}
   p.tag.position.y=mode==='veh'?3:2.7;
+  if(city===(S.city||'loc'))p.warned='';
+  else if(p.warned!==city){p.warned=city;mpNotice(name+' está em '+CITIES.find(c=>c.id===city).n+'. Vão para a mesma cidade para se ver.')}
 }
 function mpAttach(conn){
   const id=conn.peer;
@@ -2646,67 +2656,95 @@ function mpAttach(conn){
   if(old&&old!==conn)old.close();
   conn.on('data',data=>mpSetPlayer(id,data));
   conn.on('open',()=>{
-    mpStatus('Conectado! Seu amigo já pode aparecer na cidade.');
+    mpNotice('Conectado! Seu amigo já pode aparecer na cidade.');
     mpSend();
   });
   conn.on('close',()=>{
     if(MULTI.connections.get(id)===conn){
       MULTI.connections.delete(id);
       mpRemovePlayer(id);
-      mpStatus('Seu amigo saiu da sala.');
+      mpNotice('Seu amigo saiu da sala.');
     }
   });
-  conn.on('error',()=>mpStatus('A conexão caiu. Verifique a internet e tente novamente.'));
+  conn.on('error',()=>mpNotice('A conexão caiu. Verifique a internet e tente novamente.'));
 }
-function mpStart(mode,room){
+function mpReset(){
+  clearTimeout(MULTI.timer);clearTimeout(MULTI.retry);
+  const peer=MULTI.peer;
+  MULTI.peer=null;MULTI.role='';MULTI.code='';
+  MULTI.connections.clear();
+  for(const id of [...MULTI.players.keys()])mpRemovePlayer(id);
+  if(peer&&!peer.destroyed)peer.destroy();
+  $('mpHud').hidden=true;$('mpRoomRow').hidden=true;
+  mpBusy(false);
+}
+/* O celular derruba a ligação quando o jogador troca de app; religa mantendo o mesmo código. */
+function mpReconnect(){
+  const peer=MULTI.peer;
+  if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mpReconnect()});
+function mpStart(role,code){
   if(typeof Peer!=='function'){mpStatus('Não carregou o serviço de conexão. Atualize a página e tente de novo.');return}
-  if(MULTI.peer&&!MULTI.peer.destroyed){mpStatus('Você já está tentando conectar. Aguarde um momento.');return}
-  mpStatus(mode==='host'?'Criando sala...':'Conectando à sala...');
-  $('mpHost').disabled=true;$('mpJoin').disabled=true;
-  const peer=new Peer();
+  if(MULTI.busy){mpStatus('Já estou conectando. Aguarde um momento.');return}
+  if(role==='host'&&MULTI.role==='host'&&MULTI.peer&&!MULTI.peer.destroyed){mpReconnect();startGame();return}
+  mpReset();
+  MULTI.role=role;MULTI.code=role==='host'?mpNewCode():code;
+  mpStatus(role==='host'?'Criando sala...':'Conectando à sala...');
+  mpBusy(true);
+  const peer=role==='host'?new Peer(MP_PREFIX+MULTI.code):new Peer();
   MULTI.peer=peer;
-  const peerTimer=setTimeout(()=>{
-    if(MULTI.peer!==peer)return;
-    mpStatus('A conexão demorou demais. Confira a internet e tente novamente.');
-    peer.destroy();MULTI.peer=null;
-    $('mpHost').disabled=false;$('mpJoin').disabled=false;
-  },15000);
-  peer.on('open',id=>{
-    clearTimeout(peerTimer);
-    peer.on('connection',mpAttach);
-    if(mode==='host'){
-      $('mpRoomCode').value=id;$('mpRoomRow').hidden=false;
-      $('mpHud').hidden=false;$('mpHudCopy').textContent='Sala: '+id+' · Copiar';
-      mpStatus('Sala criada. Mande o código para seu amigo.');
+  let opened=false,joined=false,attempts=0;
+  const fail=message=>{if(MULTI.peer!==peer)return;mpReset();mpNotice(message)};
+  const connect=()=>{
+    if(MULTI.peer!==peer||peer.destroyed||joined)return;
+    if(peer.disconnected){mpReconnect();MULTI.retry=setTimeout(connect,2000);return}
+    attempts++;
+    const conn=peer.connect(MP_PREFIX+MULTI.code,{reliable:true});
+    mpAttach(conn);
+    conn.on('open',()=>{
+      if(MULTI.peer!==peer)return;
+      joined=true;clearTimeout(MULTI.timer);mpBusy(false);
+      mpStatus('Entrou na sala! Abrindo a cidade...');
       startGame();
-    }else{
-      const conn=peer.connect(room,{reliable:true});
-      mpAttach(conn);
-      const connectTimer=setTimeout(()=>{
-        if(MULTI.peer!==peer||conn.open)return;
-        mpStatus('Não consegui entrar nessa sala. Confira o código e a internet.');
-        peer.destroy();MULTI.peer=null;
-        $('mpHost').disabled=false;$('mpJoin').disabled=false;
-      },15000);
-      conn.on('open',()=>{
-        clearTimeout(connectTimer);
-        mpStatus('Entrou na sala! Abrindo a cidade...');
-        startGame();
-      });
-    }
-    $('mpHost').disabled=false;$('mpJoin').disabled=false;
+    });
+  };
+  MULTI.timer=setTimeout(()=>fail(role==='host'?'A conexão demorou demais. Confira a internet e tente novamente.':'Não consegui entrar. Seu amigo precisa estar com o jogo aberto na tela. Se continuar, tentem os dois no mesmo Wi-Fi.'),role==='host'?20000:60000);
+  peer.on('connection',mpAttach);
+  peer.on('open',()=>{
+    if(MULTI.peer!==peer||opened)return;
+    opened=true;
+    if(role==='guest'){connect();return}
+    clearTimeout(MULTI.timer);mpBusy(false);
+    $('mpRoomCode').value=MULTI.code;$('mpRoomRow').hidden=false;
+    $('mpHud').hidden=false;$('mpHudCopy').textContent='Sala: '+MULTI.code+' · Copiar';
+    mpStatus('Sala criada. Mande o código para seu amigo.');
+    startGame();
+  });
+  peer.on('disconnected',()=>{
+    if(MULTI.peer!==peer||peer.destroyed)return;
+    clearTimeout(MULTI.retry);
+    MULTI.retry=setTimeout(()=>{mpReconnect();if(role==='guest'&&opened&&!joined)connect()},2000);
   });
   peer.on('error',err=>{
-    clearTimeout(peerTimer);
+    if(MULTI.peer!==peer)return;
+    const type=err&&err.type;
+    if(role==='host'){
+      if(!opened&&type==='unavailable-id'){mpReset();mpStart('host');return}
+      if(opened){if(peer.destroyed)fail('A sala caiu. Toque em Criar sala de novo.');return}
+    }else{
+      if(joined&&!peer.destroyed)return;
+      if(type==='peer-unavailable'){
+        if(attempts<4){mpStatus('Procurando a sala...');clearTimeout(MULTI.retry);MULTI.retry=setTimeout(connect,3000);return}
+        fail('Não encontrei essa sala. Confira o código e peça para seu amigo deixar o jogo aberto na tela.');return;
+      }
+    }
     const messages={
-      'peer-unavailable':'Não encontrei essa sala. Confira o código com seu amigo.',
       'network':'A internet caiu. Confira a conexão e tente novamente.',
       'server-error':'O serviço gratuito está indisponível agora. Tente novamente mais tarde.',
       'socket-error':'Não consegui conectar ao serviço. Confira a internet.'
     };
-    mpStatus(messages[err&&err.type]||'Não foi possível conectar. Confira a internet e tente novamente.');
-    $('mpHost').disabled=false;$('mpJoin').disabled=false;
-    if(MULTI.peer===peer){peer.destroy();MULTI.peer=null}
+    fail(messages[type]||'Não foi possível conectar. Confira a internet e tente novamente.');
   });
 }
 function mpSend(){
@@ -2761,8 +2799,8 @@ $('play').onclick=startGame;
 $('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden};
 $('mpHost').onclick=()=>mpStart('host');
 $('mpJoin').onclick=()=>{
-  const code=$('mpJoinCode').value.trim();
-  if(!code){mpStatus('Digite o código que seu amigo enviou.');return}
+  const code=mpReadCode($('mpJoinCode').value);
+  if(!code){mpStatus('Digite os 6 números do código que seu amigo enviou.');return}
   mpStart('guest',code);
 };
 $('mpJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').click()});
