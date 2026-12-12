@@ -1126,7 +1126,7 @@ function updPlane(dt,sx,sy){
   const tk=clamp(pv.v/20,0,1)*(onG?.6:1);
   pv.h-=sx*d.turn*tk*dt;
   pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;
-  const r=pv.root;r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;r.rotation.z=-sx*.35*tk;r.rotation.x=onG?0:-clamp(pv.vs,-6,6)*.04;
+  const r=pv.root;r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;r.rotation.z=-sx*.35*tk;r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;
   shadow.position.set(pv.x,.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;
 }
 function updTrack(dt){
@@ -1430,7 +1430,10 @@ function findCtx(){
 }
 function updCam(dt){
   const sp=mode==='veh'?Math.abs(pv.v):0;
-  cam.fov=62+Math.min(9,sp*.16);cam.updateProjectionMatrix();
+  cam.fov=62+Math.min(9,sp*.16);
+  /* no alto, enxerga mais longe para o chão não sumir na neblina */
+  const alt=mode==='veh'&&pv.kind==='plane'?(pv.alt||0):0,fundo=S.gfx==='baixo'?150:S.gfx==='alto'?210:190;
+  cam.far=260+alt*2;sc.fog.near=45+alt;sc.fog.far=fundo+alt*1.6;cam.updateProjectionMatrix();
   if(mode==='veh'&&S.cam==='fp'){
     if(cam.parent!==pv.root)pv.root.add(cam);
     if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.7+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.62);pv.k.rd.visible=false}
@@ -1441,12 +1444,12 @@ function updCam(dt){
   if(cam.parent!==sc)sc.add(cam);
   if(mode==='veh'&&pv.kind==='bike')pv.k.rd.visible=true;
   const t=mode==='veh'?pv:pl,foot=mode==='foot';
-  const dd=foot?4.5-1.9*AIMK:(pv.kind==='bike'?5.6:7.5),hh=foot?2.3-.5*AIMK:(pv.kind==='bike'?2.4:3.2);
+  const dd=foot?4.5-1.9*AIMK:(pv.kind==='bike'?5.6:pv.kind==='plane'?13:7.5),hh=foot?2.3-.5*AIMK:(pv.kind==='bike'?2.4:pv.kind==='plane'?4.6:3.2);
   camH+=angd(t.h,camH)*Math.min(1,dt*(foot&&AIMK>.5?14:5));
-  cam.position.set(t.x+Math.sin(camH)*dd,hh,t.z+Math.cos(camH)*dd);
+  cam.position.set(t.x+Math.sin(camH)*dd,alt+hh,t.z+Math.cos(camH)*dd);
   const rx=Math.cos(camH)*.7*AIMK,rz=-Math.sin(camH)*.7*AIMK;
   cam.position.x+=rx;cam.position.z+=rz;
-  cam.lookAt(t.x+rx,1.2,t.z+rz);
+  cam.lookAt(t.x+rx,alt+1.2,t.z+rz);
 }
 let AC=null,eo,ef,eg;
 let AIM=false,AIMK=0,AIMP=0;
@@ -2660,7 +2663,7 @@ function mpSetPlayer(id,data){
     p={root,tag,key,mode,targetX:data.x,targetZ:data.z,targetH:data.h,city,name};
     MULTI.players.set(id,p);sc.add(root);
   }
-  p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
+  p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;p.targetY=Number.isFinite(data.y)?Math.max(0,Math.min(400,data.y)):0;
   if(p.name!==name){p.name=name;setLabel(p.tag,name,'#18202b')}
   p.tag.position.y=mode==='veh'?3:2.7;
   if(city===(S.city||'loc'))p.warned='';
@@ -2833,6 +2836,7 @@ function mpSend(){
   const visible=mode==='foot'||mode==='veh';
   const state={
     t:'state',
+    y:mode==='veh'&&pv?pv.alt||0:0,
     x:mode==='veh'&&pv?pv.x:pl.x,
     z:mode==='veh'&&pv?pv.z:pl.z,
     h:mode==='veh'&&pv?pv.h:pl.h,
@@ -2856,6 +2860,7 @@ function mpTick(dt){
     if(!p.root.visible)continue;
     p.root.position.x+=(p.targetX-p.root.position.x)*Math.min(1,dt*12);
     p.root.position.z+=(p.targetZ-p.root.position.z)*Math.min(1,dt*12);
+    p.root.position.y+=((p.targetY||0)-p.root.position.y)*Math.min(1,dt*12);
     p.root.rotation.y+=angd(p.targetH,p.root.rotation.y)*Math.min(1,dt*12);
   }
 }
