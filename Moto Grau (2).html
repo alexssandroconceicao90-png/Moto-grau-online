@@ -2737,12 +2737,14 @@ function mpSetPlayer(id,data){
       person=makePerson({shirt:'#2878c8',pants:'#202a38',shoe:'#111214',skin:'#C98F66',hat:'player'});root=person.g;
     }
     const tag=label(name,'#18202b',8,true);tag.position.set(0,mode==='veh'?3:2.7,0);root.add(tag);
-    p={root,tag,key,mode,vehicle,person,vehicleModel,targetX:data.x,targetZ:data.z,targetH:data.h,targetWalk:0,walkPhase:0,city,name};
+    p={root,tag,key,mode,vehicle,person,vehicleModel,targetX:data.x,targetZ:data.z,targetH:data.h,targetWalk:0,walkPhase:0,walkRun:false,sitting:false,city,name};
     MULTI.players.set(id,p);sc.add(root);
   }
   p.mode=mode;p.vehicle=vehicle;p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
   p.targetY=Number.isFinite(data.y)?Math.max(0,Math.min(400,data.y)):0;
   p.targetWalk=Number.isFinite(data.walk)?clamp(data.walk,0,.7):0;
+  p.walkRun=data.run===true;
+  p.sitting=data.sitting===true||typeof data.rideWith==='string'&&!!data.rideWith;
   p.rideWith=typeof data.rideWith==='string'?data.rideWith.slice(0,128):'';
   p.rideSeat=Number.isInteger(data.rideSeat)?clamp(data.rideSeat,0,2):-1;
   p.targetSpeed=Number.isFinite(data.speed)?clamp(data.speed,-100,100):0;
@@ -2930,6 +2932,8 @@ function mpSend(){
     mode:visible?mode:'hidden',
     vehicle:mode==='veh'&&pv?pv.def.id:'',
     walk:(mode==='foot'&&!MULTI.rideWith) ? .7*Math.min(1,Math.abs(pl.spd||0)/5.5) : 0,
+    run:mode==='foot'&&RUN,
+    sitting:!!MULTI.rideWith,
     rideWith:MULTI.rideWith||'',
     rideSeat:MULTI.rideWith?MULTI.rideSeat:-1,
     speed:mode==='veh'&&pv?pv.v:0,
@@ -2962,17 +2966,22 @@ function mpTick(dt){
     }
     p.root.rotation.x+=(p.targetPitch-p.root.rotation.x)*Math.min(1,dt*MP_SMOOTHING);
     p.root.rotation.z+=(p.targetRoll-p.root.rotation.z)*Math.min(1,dt*MP_SMOOTHING);
+    p.walkPhase+=dt*(Math.abs(p.targetSpeed||0)>1?12:0);
     if(p.vehicleModel&&p.vehicleModel.k){
       const k=p.vehicleModel.k;
       k.fw.rotation.x-=p.targetSpeed*dt/k.wr;k.rw.rotation.x-=p.targetSpeed*dt/k.wr;
       k.st.rotation.y=-p.targetSteer*.35;
       poseBike(k,k.st.rotation.y,p.targetPose||null,p.targetPose==='pe' ? .2 : 0);
+      k.rd.rotation.y=Math.sin(p.walkPhase||0)*.12;
     }else if(p.mode==='veh'&&p.root.userData.wh){
       p.root.userData.wh.forEach(w=>{w.rotation.x-=p.targetSpeed*dt/.34});
     }
     if(p.person){
-      if(p.rideWith)sitPose(p.person);
-      else{p.walkPhase+=dt*(p.targetWalk>.02?10:0);animPerson(p.person,p.walkPhase,p.targetWalk)}
+      if(p.sitting||p.rideWith)sitPose(p.person);
+      else{
+        p.walkPhase+=dt*(p.targetWalk>.02?(p.walkRun?14:10):0);
+        animPerson(p.person,p.walkPhase,p.targetWalk);
+      }
     }
   }
   for(const p of MULTI.players.values()){
