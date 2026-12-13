@@ -256,7 +256,8 @@ function fallWater(o){o.x=SHORE.x;o.z=SHORE.z;if(o.v!=null)o.v=0;toast('Você ca
 const fmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
 const W=640,Hh=360;
 const KEY='motograu.v2';
-const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,money:5000,owned:['b1'],cur:'b1',houses:[],weapons:[],weapon:null,ammo:0,hp:100,job:null,pin:null,sound:true,ctrl:'arrows',cam:'fp',map:'big',sens:1,stunt:'grau'};
+const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,helmet:0,vest:0,money:5000,owned:['b1'],cur:'b1',houses:[],weapons:[],weapon:null,ammo:0,hp:100,job:null,pin:null,sound:true,ctrl:'arrows',cam:'fp',map:'big',sens:1,stunt:'grau'};
+const ARMOR_HITS=5,ARMOR_PRICES={helmet:1800,vest:2800};
 try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -514,6 +515,18 @@ function makePerson(o){
   const ph=bx(g,.07,.12,.02,'#111111',.34,1.5,-.2,'#4a90ff');ph.visible=false;
   return {g,legs,arms,ph};
 }
+function armorCharge(type){return clamp(Number(S[type])||0,0,ARMOR_HITS)}
+function setArmorVisual(root,helmet,vest){
+  let g=root.userData.armorVisual;
+  if(!g){
+    g=new T.Group();root.userData.armorVisual=g;root.add(g);
+    const hm=new T.Mesh(new T.SphereGeometry(.21,14,8,0,Math.PI*2,0,Math.PI/2),mat('#26313b'));
+    hm.position.y=1.72;g.add(hm);
+    bx(g,.59,.42,.34,'#36443e',0,1.12,-.01);
+    bx(g,.12,.32,.36,'#27332e',-.24,1.1,-.01);bx(g,.12,.32,.36,'#27332e',.24,1.1,-.01);
+  }
+  g.children.forEach(o=>{o.visible=o===g.children[0]?!!helmet:!!vest});
+}
 const MIS=[
 {t:'Chegada na cidade',intro:'Vitinho, um contato da rua: "Chegou agora? Passa na Central de empregos, pega um serviço e junta uma grana antes que o aluguel venza."',steps:[{k:'goto',p:'emp',l:'Vá até a Central de empregos'},{k:'job',l:'Aceite um emprego'},{k:'money',v:1500,l:'Junte R$ 1.500'}],reward:2000,end:'Vitinho: "Nada mal. Agora bora arrumar um carro."'},
 {t:'Carro novo',intro:'Vitinho: "Andar a pé nessa cidade é sofrimento. Compra um carro na concessionária."',steps:[{k:'car',l:'Compre um carro'}],reward:1000,end:'Vitinho: "Esse aí tem cara de quem sabe o caminho."'},
@@ -628,8 +641,8 @@ function updShots(dt){
   if(!src)return;
   shotT=stars>=4?1:1.6;
   gunshot(src.x,src.z);
-  if(mode==='veh'){vhurt(pv.kind==='bike'?9:6);hurt(3)}else hurt(7);
-  if(Math.random()<.5)toast('Tiro da PM!');
+  if(mode==='veh')vhurt(pv.kind==='bike'?9:6);
+  playerHit(Math.random()<.25?'head':'body','Tiro da PM');
 }
 let SPK=null,spkI=0,scrG=null;
 function emitSpark(){
@@ -850,7 +863,7 @@ function carTarget(o){
 for(let i=0;i<12;i++)mkTraffic(false);
 for(let i=0;i<4;i++)mkTraffic(true);
 
-const plP=makePerson({shirt:'#1a1a1c',pants:'#2a2c30',shoe:'#111214',skin:'#C98F66',hat:'player',acc:true});sc.add(plP.g);
+const plP=makePerson({shirt:'#1a1a1c',pants:'#2a2c30',shoe:'#111214',skin:'#C98F66',hat:'player',acc:true});sc.add(plP.g);setArmorVisual(plP.g,armorCharge('helmet')>0,armorCharge('vest')>0);
 const POIC=Object.fromEntries(POI_DEF.map(p=>[p.id,p]));
 const poi=id=>POIS.find(p=>p.id===id);
 const gpsB=beam(0xFFD84A,1.4,40);gpsB.visible=false;sc.add(gpsB);
@@ -1041,6 +1054,18 @@ function crime(sev,why,x,z){
 }
 function hurt(d){
   d*=S.armor?.5:1;S.hp-=d;if(S.hp<=0){faint()}
+}
+function playerHit(region,source){
+  const type=region==='head'?'helmet':'vest',charge=armorCharge(type);
+  if(charge>0){
+    S[type]=charge-1;
+    setArmorVisual(plP.g,armorCharge('helmet')>0,armorCharge('vest')>0);
+    save();
+    toast((type==='helmet'?'Capacete':'Colete')+' bloqueou o tiro · '+S[type]+'/'+ARMOR_HITS+' impactos restantes');
+    return;
+  }
+  hurt(region==='head'?20:8);
+  if(source)toast(source+(region==='head'?' na cabeça!':''));
 }
 function faint(){
   const fee=Math.min(S.money,500);S.money-=fee;S.hp=100;setStars(0);
@@ -1506,7 +1531,10 @@ function updGun(dt){
   if(!show){e.was=false}
 }
 function aimTargetValid(n){
-  return !!n&&n.stun<=0&&n.person&&n.person.g.visible&&dist(pl.x,pl.z,n.person.g.position.x,n.person.g.position.z)<=(WEAP[S.weapon]||WEAP.pistola).range;
+  if(!n)return false;
+  if(n.kind==='npc')return n.target.stun<=0&&n.target.person&&n.target.person.g.visible&&dist(pl.x,pl.z,n.target.person.g.position.x,n.target.person.g.position.z)<=(WEAP[S.weapon]||WEAP.pistola).range;
+  const p=MULTI.players.get(n.id);
+  return !!p&&p.mode==='foot'&&p.city===(S.city||'loc')&&p.root.visible&&dist(pl.x,pl.z,p.root.position.x,p.root.position.z)<=(WEAP[S.weapon]||WEAP.pistola).range;
 }
 function findAimTarget(){
   const w=WEAP[S.weapon]||WEAP.pistola,fx=-Math.sin(pl.h),fz=-Math.cos(pl.h);
@@ -1518,7 +1546,16 @@ function findAimTarget(){
     const forward=(dx*fx+dz*fz)/d;
     if(forward<.35)continue;
     const candidate=d+(1-forward)*w.range*.7;
-    if(candidate<score){score=candidate;best=n}
+    if(candidate<score){score=candidate;best={kind:'npc',target:n}}
+  }
+  for(const [id,p] of MULTI.players){
+    if(p.mode!=='foot'||p.city!==(S.city||'loc')||!p.root.visible)continue;
+    const dx=p.root.position.x-pl.x,dz=p.root.position.z-pl.z,d=Math.hypot(dx,dz);
+    if(d<1||d>w.range)continue;
+    const forward=(dx*fx+dz*fz)/d;
+    if(forward<.35)continue;
+    const candidate=d+(1-forward)*w.range*.7;
+    if(candidate<score){score=candidate;best={kind:'player',id}}
   }
   return best;
 }
@@ -1526,11 +1563,12 @@ function updAim(dt){
   if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
   if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();
   if(!AIM_TARGET)return;
-  const p=AIM_TARGET.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
+  const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
+  const dx=target.x-pl.x,dz=target.z-pl.z,d=Math.hypot(dx,dz);
   const heading=Math.atan2(-dx,-dz);
   pl.h+=angd(heading,pl.h)*Math.min(1,dt*10);
   plP.g.rotation.y=pl.h;
-  AIMP=clamp(Math.atan2(p.y+1.1-1.2,d),-.6,.6);
+  AIMP=clamp(Math.atan2(target.y+(AIM_TARGET.kind==='npc'?1.1:1.65)-1.2,d),-.6,.6);
 }
 function updAimMarker(){
   const marker=$('xh');
@@ -1540,7 +1578,8 @@ function updAimMarker(){
     marker.style.borderColor='rgba(255,255,255,.9)';
     return;
   }
-  const p=AIM_TARGET.person.g.position.clone();p.y+=1.1;p.project(cam);
+  const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
+  const p=target.clone();p.y+=AIM_TARGET.kind==='npc'?1.1:1.65;p.project(cam);
   const rect=$('wrap').getBoundingClientRect();
   marker.style.left=((p.x*.5+.5)*rect.width)+'px';
   marker.style.top=((-p.y*.5+.5)*rect.height)+'px';
@@ -1682,24 +1721,38 @@ function doShoot(){
   if(S.ammo<=0){toast('Sem munição');shootCD=.6;return}
   const w=WEAP[S.weapon];S.ammo--;shootCD=w.cd;beep(180,.08);gunshot(pl.x,pl.z);gunFire();
   let heading=pl.h,fx=-Math.sin(heading),fz=-Math.cos(heading);
-  let best=null,bd=w.range;
+  let best=null,playerTarget=null,hitRegion='',bd=w.range;
   let P=AIMK>.5?AIMP:0;
   if(AIM&&aimTargetValid(AIM_TARGET)){
-    best=AIM_TARGET;
-    const p=best.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z;
+    const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
+    const dx=target.x-pl.x,dz=target.z-pl.z;
     bd=Math.hypot(dx,dz);heading=Math.atan2(-dx,-dz);
     fx=-Math.sin(heading);fz=-Math.cos(heading);
-    P=Math.atan2(p.y+1.1-1.2,bd);
+    if(AIM_TARGET.kind==='npc'){best=AIM_TARGET.target;P=Math.atan2(target.y+1.1-1.2,bd)}
+    else{playerTarget=AIM_TARGET.id;hitRegion='head';P=Math.atan2(target.y+1.65-1.2,bd)}
   }else{
     for(const n of NPC){
       if(n.stun>0)continue;const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
       if(d>w.range||d<.5)continue;
       const al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>0&&la<.45+al*Math.tan(w.spread*(AIMK>.5?.35:1))&&Math.abs(1.2+al*Math.tan(P)-1.1)<.9&&al<bd){best=n;bd=al}
     }
+    for(const [id,p] of MULTI.players){
+      if(p.mode!=='foot'||p.city!==(S.city||'loc')||!p.root.visible)continue;
+      const q=p.root.position,dx=q.x-pl.x,dz=q.z-pl.z,d=Math.hypot(dx,dz);
+      if(d>w.range||d<.5)continue;
+      const al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);
+      if(al<=0||al>=bd||la>=.45+al*Math.tan(w.spread*(AIMK>.5?.35:1)))continue;
+      const shotY=1.2+al*Math.tan(P);
+      const head=Math.abs(shotY-(q.y+1.65))<.32;
+      const body=shotY>=q.y+.72&&shotY<=q.y+1.45;
+      if(!head&&!body)continue;
+      best=null;playerTarget=id;hitRegion=head?'head':'body';bd=al;
+    }
   }
-  const len=best?bd:w.range;
+  const len=best||playerTarget?bd:w.range;
   tracer.visible=true;tracer.scale.z=len;tracer.position.set(pl.x+fx*len/2,1.2+Math.tan(P)*len/2,pl.z+fz*len/2);tracer.rotation.order='YXZ';tracer.rotation.set(-P,heading,0);tracer.userData.t=.07;
-  if(best){best.stun=9;if(best===AIM_TARGET)AIM_TARGET=null;crime(best.role==='police'?3:2,'Tiro em uma pessoa',pl.x,pl.z)}
+  if(playerTarget){mpSendHit(playerTarget,hitRegion);AIM_TARGET=null;crime(2,'Disparo em outro jogador',pl.x,pl.z)}
+  else if(best){best.stun=9;if(AIM_TARGET&&AIM_TARGET.kind==='npc'&&best===AIM_TARGET.target)AIM_TARGET=null;crime(best.role==='police'?3:2,'Tiro em uma pessoa',pl.x,pl.z)}
   else crime(1,'Disparo de arma',pl.x,pl.z);
 }
 function step(dt){
@@ -1895,7 +1948,11 @@ V.imo=()=>{
 V.shop=()=>V.con();
 V.shirt=()=>({t:'Loja de roupas',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+HOUT.map((c,i)=>{const own=outOwn().includes(i),worn=(S.outfit||0)===i;return row('<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+c+';vertical-align:middle;margin-right:6px"></span><b>Conjunto '+HOUTN[i]+'</b><br><span class="mut">'+(worn?'Vestindo':own?'Seu':'À venda')+'</span>',own?(worn?'<span class="mut">Vestindo</span>':bt('Vestir','wearout',{i})):bt(fmt(oprice(OUTP)),'buyout',{i}))}).join('')});
 V.ofi=()=>({t:'Oficina',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+row('<b>Nitro</b><br><span class="mut">+35% de velocidade ao acelerar</span>',S.nitro?'<span class="mut">Instalado</span>':bt(fmt(oprice(4000)),'upg_n'))+row('<b>Blindagem</b><br><span class="mut">Recebe metade do dano</span>',S.armor?'<span class="mut">Instalada</span>':bt(fmt(oprice(6000)),'upg_a'))+row('<b>Escape cromado</b><br><span class="mut">Chamas maiores e 1.2x na influência</span>',S.exhaust==='cromado'?'<span class="mut">Instalado</span>':bt(fmt(oprice(2500)),'upg_e'))+row('<b>Conserto do veículo</b><br><span class="mut">'+(pv?(pv.broken?'Quebrado':'Vida: '+Math.round(pv.hpv==null?100:pv.hpv)+'%'):'Sem veículo')+'</span>',(pv&&(pv.broken||(pv.hpv==null?100:pv.hpv)<100))?bt(fmt(oprice(400)),'repair'):'<span class="mut">Tudo certo</span>')});
-V.mer=()=>({t:'Mercado negro',h:'<p class="mut">Fica longe da cidade. Dinheiro sujo: '+fmt(S.dirty)+' · C4 no bolso: '+S.c4+'</p>'+row('<b>C4</b><br><span class="mut">Use perto de um caixa eletrônico da cidade para assaltar</span>',bt(fmt(1500),'buyc4'))+WEAPS_MERC().map(w=>row('<b>'+w.n+'</b><br><span class="mut">Sem nota · 40% mais barata · +20 de munição</span>',S.weapons.includes(w.id)?'<span class="mut">Já tem</span>':bt(fmt(w.mp),'mbuy',{id:w.id}))).join('')+row('<b>Vender dinheiro sujo</b><br><span class="mut">Você recebe 60% do valor</span>',S.dirty>0?bt('Vender','launder'):'<span class="mut">Nada pra vender</span>')});
+V.mer=()=>({t:'Mercado negro',h:'<p class="mut">Fica longe da cidade. Dinheiro sujo: '+fmt(S.dirty)+' · C4 no bolso: '+S.c4+'</p>'+row('<b>C4</b><br><span class="mut">Use perto de um caixa eletrônico da cidade para assaltar</span>',bt(fmt(1500),'buyc4'))+WEAPS_MERC().map(w=>row('<b>'+w.n+'</b><br><span class="mut">Sem nota · 40% mais barata · +20 de munição</span>',S.weapons.includes(w.id)?'<span class="mut">Já tem</span>':bt(fmt(w.mp),'mbuy',{id:w.id}))).join('')+armorShopRow('helmet','Capacete')+armorShopRow('vest','Colete')+row('<b>Vender dinheiro sujo</b><br><span class="mut">Você recebe 60% do valor</span>',S.dirty>0?bt('Vender','launder'):'<span class="mut">Nada pra vender</span>')});
+function armorShopRow(type,name){
+  const left=armorCharge(type),action=left>=ARMOR_HITS?'<span class="mut">Proteção completa</span>':bt((left?'Repor':'Comprar')+' · '+fmt(ARMOR_PRICES[type]),'marmor',{id:type});
+  return row('<b>'+name+'</b><br><span class="mut">'+left+'/'+ARMOR_HITS+' impactos restantes · bloqueia tiros na '+(type==='helmet'?'cabeça':'corpo')+'</span>',action);
+}
 function WEAPS_MERC(){return Object.entries(WEAP).map(([id,w])=>({id,n:w.n,mp:Math.round(w.price*.6/50)*50}))}
 V.house=id=>{
   const h=H[id];let b='';
@@ -2802,6 +2859,8 @@ function mpSetPlayer(id,data){
   p.targetPitch=Number.isFinite(data.pitch)?clamp(data.pitch,-1.5,1.5):0;
   p.targetRoll=Number.isFinite(data.roll)?clamp(data.roll,-1.5,1.5):0;
   p.targetPose=data.pose==='maos'||data.pose==='pe'?data.pose:'';
+  p.helmet=!!data.helmet;p.vest=!!data.vest;
+  if(p.person)setArmorVisual(p.root,p.helmet,p.vest);
   if(p.name!==name){p.name=name;setLabel(p.tag,name,'#18202b')}
   p.tag.position.y=mode==='veh'?3:2.7;
   if(city===(S.city||'loc'))p.warned='';
@@ -2832,6 +2891,10 @@ function mpAccept(conn){
       mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
     }else if(data.t==='state'&&member){
       mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
+    }else if(data.t==='hit'&&member&&(data.region==='head'||data.region==='body')&&typeof data.target==='string'){
+      const shooter=MULTI.players.get(id),name=shooter?shooter.name:'Amigo';
+      if(data.target===peer.id)playerHit(data.region,name);
+      else if(MULTI.connections.has(data.target))mpSafeSend(MULTI.connections.get(data.target),{t:'hit',region:data.region,name});
     }
   });
   conn.on('close',leave);conn.on('error',leave);
@@ -2912,6 +2975,7 @@ function mpJoin(slot,name,pass){
         mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
       }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
       else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
+      else if(MULTI.joined&&data.t==='hit'&&(data.region==='head'||data.region==='body'))playerHit(data.region,typeof data.name==='string'?data.name.slice(0,20):'Amigo');
       else if(MULTI.joined&&data.t==='left'){mpRemovePlayer(data.id);mpNotice('Um jogador saiu da sala.')}
     });
     conn.on('close',gone);conn.on('error',gone);
@@ -2991,6 +3055,8 @@ function mpSend(){
     pitch:mode==='veh'&&pv?pv.root.rotation.x:0,
     roll:mode==='veh'&&pv?pv.root.rotation.z:0,
     pose:mode==='veh'&&pv&&pv.kind==='bike'&&holding&&(S.stunt==='maos'||S.stunt==='pe')?S.stunt:'',
+    helmet:armorCharge('helmet')>0,
+    vest:armorCharge('vest')>0,
     city:S.city||'loc',
     name:(S.name||'Jogador').slice(0,20)
   };
@@ -2999,6 +3065,15 @@ function mpSend(){
     try{conn.send(state)}
     catch(e){mpStatus('A conexão caiu. Verifique a internet e tente novamente.');conn.close();MULTI.connections.delete(id)}
   }
+}
+function mpSendHit(target,region){
+  if(!MULTI.role||!MULTI.peer||!target||(region!=='head'&&region!=='body'))return;
+  if(MULTI.role==='host'){
+    const conn=MULTI.connections.get(target);
+    if(conn)mpSafeSend(conn,{t:'hit',region,name:(S.name||'Jogador').slice(0,20)});
+    return;
+  }
+  mpSafeSend(MULTI.connections.get(MULTI.target),{t:'hit',target,region});
 }
 function mpTick(dt){
   mpUpdateLocalRide();
@@ -3096,6 +3171,16 @@ $('reset').onclick=()=>{
   setTimeout(()=>{$('reset').textContent='Apagar progresso'},3500);
 };
 ACT.mbuy=d=>{const w=WEAP[d.id];if(!w)return;const mp=Math.round(w.price*.6/50)*50;if(S.money<mp)return toast('Dinheiro insuficiente');if(S.weapons.includes(d.id))return toast('Você já tem essa arma');S.money-=mp;S.weapons.push(d.id);S.weapon=d.id;S.ammo+=20;save();refresh();toast('Arma comprada no mercado negro')};
+ACT.marmor=d=>{
+  const type=d.id;
+  if(type!=='helmet'&&type!=='vest')return;
+  if(armorCharge(type)>=ARMOR_HITS)return toast('Essa proteção já está completa');
+  const price=ARMOR_PRICES[type];
+  if(S.money<price)return toast('Dinheiro insuficiente');
+  S.money-=price;S[type]=ARMOR_HITS;
+  setArmorVisual(plP.g,armorCharge('helmet')>0,armorCharge('vest')>0);
+  save();refresh();toast((type==='helmet'?'Capacete':'Colete')+' equipado: bloqueia '+ARMOR_HITS+' tiros');
+};
 $('shm').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f)f(b.dataset,b)});
 $('run').addEventListener('pointerdown',()=>{RUN=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('run').addEventListener(ev,()=>{RUN=false}));
 $('aim').onclick=()=>{AIM=!AIM;AIM_TARGET=null;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
