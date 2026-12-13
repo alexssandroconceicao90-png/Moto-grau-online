@@ -768,7 +768,7 @@ function lootNpc(n){
 function updShots(dt){
   shotT-=dt;if(shotT>0||stars<2||!running||mdOpen)return;
   const px=PX(),pz=PZ();let src=null;
-  for(const c of CARS){if(c.police&&c.pursue&&dist(c.m.position.x,c.m.position.z,px,pz)<38){src=c.m.position;break}}
+  for(const c of CARS){if(c.police&&c.pursue&&!c.desceu&&mode==='veh'&&Math.abs(pv.v)>=8&&dist(c.m.position.x,c.m.position.z,px,pz)<38){src=c.m.position;break}}
   if(!src)for(const n of NPC){if(n.role==='police'&&n.stun<=0&&dist(n.person.g.position.x,n.person.g.position.z,px,pz)<22){src=n.person.g.position;break}}
   if(!src)return;
   shotT=stars>=4?1:1.6;
@@ -1015,9 +1015,9 @@ let running=false,mdOpen=false,time=0,last=0,raf=0,holding=false,cutting=false,s
 const K={l:0,r:0,u:0,d:0};
 const PX=()=>mode==='veh'?pv.x:pl.x,PZ=()=>mode==='veh'?pv.z:pl.z;
 
-function spawnVeh(x,z,h){
+function spawnVeh(x,z,h,id){
   if(pv)sc.remove(pv.root);
-  const d=vdef(S.cur),m=makeVeh(d);sc.add(m.root);
+  const d=vdef(id||S.cur),m=makeVeh(d);sc.add(m.root);
   m.root.rotation.order='YXZ';
   addNitroFx(m.root,d);
   applyGfx(true);
@@ -1207,6 +1207,8 @@ function faint(){
 }
 const JAILSEC={1:60,2:300,3:600,4:720,5:900};
 function busted(){
+  if(pv&&pv.roubada){voltarMinha();toast('A PM apreendeu a moto roubada')}
+  for(const c of CARS)if(c.police&&c.desceu)guardarPm(c);
   lossInf();const fine=Math.round(Math.min(S.money*.1,5000));S.money-=fine;const st=Math.min(5,Math.max(1,stars));setStars(0);
   const secs=JAILSEC[st];
   S.jail={t:secs,carry:false,boxes:[true,true],rs:[0,0],done:0};
@@ -1444,6 +1446,7 @@ function updNPC(dt){
   for(const n of NPC){
     const g=n.person.g;
     if(n.stun>0){n.stun-=dt;g.rotation.x=-Math.PI/2;g.position.y=.2;n.person.ph.visible=false;if(n.stun<=0){g.rotation.x=0;g.position.y=0}continue}
+    if(n.escolta)continue;
     n.s+=n.dir*n.sp*dt;
     const a=ringPos(bcc(n.bi),bcc(n.bj),22,n.s),b=ringPos(bcc(n.bi),bcc(n.bj),22,n.s+n.dir*.6);
     const R=mode==='veh'?3.2:2,pdx=a[0]-px,pdz=a[1]-pz,pd=Math.hypot(pdx,pdz);
@@ -1477,7 +1480,7 @@ function turnCar(o,j){
 function updTraffic(dt){
   const px=PX(),pz=PZ(),bl=Math.floor(time*6)%2===0;
   for(const o of CARS){
-    let sp=o.police?(o.pursue?23+stars*2:13):o.sp;
+    let sp=o.parado?0:o.police?(o.pursue?23+stars*2:13):o.sp;
     const p=o.m.position,fx=o.axis==='x'?o.dir:0,fz=o.axis==='z'?o.dir:0;
     const ax=pv?pv.x:px,az=pv?pv.z:pz,dx=ax-p.x,dz=az-p.z,along=dx*fx+dz*fz,lat=Math.abs(dx*fz-dz*fx);
     if(along>0&&along<11&&lat<2.6)sp=Math.min(sp,Math.max(0,(along-4)*1.5));
@@ -1581,6 +1584,7 @@ function findCtx(){
   if(task&&dist(px,pz,task.x,task.z)<7)return {k:'task',l:'Trabalhar: '+task.label};
   for(const n of NPC)if(n.role==='police'&&n.stun>0&&!n.looted&&dist(n.person.g.position.x,n.person.g.position.z,px,pz)<5)return {k:'loot',n,l:'Pegar a arma'};
   if(S.adAct!=null&&S.ads[S.adAct]&&!S.ads[S.adAct].done&&dist(px,pz,S.ads[S.adAct].x,S.ads[S.adAct].z)<5)return {k:'ad',l:'Devolver '+S.ads[S.adAct].n};
+  if(mode==='foot'){const m=motoPerto(px,pz);if(m)return {k:'micha',m,l:'Arrombar com micha ('+(S.michas||0)+')'}}
   for(const a of ATMS)if(dist(px,pz,a.x,a.z)<6)return {k:'atm',a,l:'Explodir caixa com C4'};
   if(!S.mstate&&MIS[S.mi]){const g=giverXZ();if(dist(px,pz,g.x,g.z)<8)return {k:'mis',l:'Falar com o contato'}}
   for(const p of POIS)if(dist(px,pz,p.dx,p.dz)<7||dist(px,pz,p.x,p.z)<11)return {k:'poi',p,l:p.n};
@@ -1952,7 +1956,7 @@ function step(dt){
   updTrack(dt);updFam(dt);updFx(dt);
   if(tracer.visible){tracer.userData.t-=dt;if(tracer.userData.t<=0)tracer.visible=false}
   if(shooting)doShoot();
-  updNPC(dt);updTraffic(dt);updCrime(dt);updTask(dt);updWorld(dt);updGiver();updShots(dt);updRob(dt);updATMs(dt);updSparks(dt);updScrapeSound();updAmb(dt);
+  updNPC(dt);updTraffic(dt);updCrime(dt);updPatrulha(dt);updArrombo(dt);updTask(dt);updWorld(dt);updGiver();updShots(dt);updRob(dt);updATMs(dt);updSparks(dt);updScrapeSound();updAmb(dt);
   if(gps&&dist(PX(),PZ(),gps.x,gps.z)<9){gps=null;gpsB.visible=false;toast('Você chegou ao destino')}
   tickT-=dt;if(tickT<=0){tickT=.25;uiTick();updMission();updAds();if(mode==='foot'&&time%5<.3)save()}
   taskBeam.children[1].rotation.z+=dt;
@@ -2149,7 +2153,7 @@ V.shirt=()=>{
   return {t:'Loja de roupas',h};
 };
 V.ofi=()=>({t:'Oficina',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+row('<b>Nitro</b><br><span class="mut">+35% de velocidade ao acelerar</span>',S.nitro?'<span class="mut">Instalado</span>':bt(fmt(oprice(4000)),'upg_n'))+row('<b>Blindagem</b><br><span class="mut">Recebe metade do dano</span>',S.armor?'<span class="mut">Instalada</span>':bt(fmt(oprice(6000)),'upg_a'))+row('<b>Escape cromado</b><br><span class="mut">Chamas maiores e 1.2x na influência</span>',S.exhaust==='cromado'?'<span class="mut">Instalado</span>':bt(fmt(oprice(2500)),'upg_e'))+row('<b>Conserto do veículo</b><br><span class="mut">'+(pv?(pv.broken?'Quebrado':'Vida: '+Math.round(pv.hpv==null?100:pv.hpv)+'%'):'Sem veículo')+'</span>',(pv&&(pv.broken||(pv.hpv==null?100:pv.hpv)<100))?bt(fmt(oprice(400)),'repair'):'<span class="mut">Tudo certo</span>')});
-V.mer=()=>({t:'Mercado negro',h:'<p class="mut">Fica longe da cidade. Dinheiro sujo: '+fmt(S.dirty)+' · C4 no bolso: '+S.c4+'</p>'+row('<b>C4</b><br><span class="mut">Use perto de um caixa eletrônico da cidade para assaltar</span>',bt(fmt(1500),'buyc4'))+WEAPS_MERC().map(w=>row('<b>'+w.n+'</b><br><span class="mut">Sem nota · 40% mais barata · +20 de munição</span>',S.weapons.includes(w.id)?'<span class="mut">Já tem</span>':bt(fmt(w.mp),'mbuy',{id:w.id}))).join('')+armorShopRow('helmet','Capacete')+armorShopRow('vest','Colete')+row('<b>Vender dinheiro sujo</b><br><span class="mut">Você recebe 60% do valor</span>',S.dirty>0?bt('Vender','launder'):'<span class="mut">Nada pra vender</span>')});
+V.mer=()=>({t:'Mercado negro',h:'<p class="mut">Fica longe da cidade. Dinheiro sujo: '+fmt(S.dirty)+' · C4 no bolso: '+S.c4+'</p>'+row('<b>C4</b><br><span class="mut">Use perto de um caixa eletrônico da cidade para assaltar</span>',bt(fmt(1500),'buyc4'))+WEAPS_MERC().map(w=>row('<b>'+w.n+'</b><br><span class="mut">Sem nota · 40% mais barata · +20 de munição</span>',S.weapons.includes(w.id)?'<span class="mut">Já tem</span>':bt(fmt(w.mp),'mbuy',{id:w.id}))).join('')+armorShopRow('helmet','Capacete')+armorShopRow('vest','Colete')+linhaMichas()+row('<b>Vender dinheiro sujo</b><br><span class="mut">Você recebe 60% do valor</span>',S.dirty>0?bt('Vender','launder'):'<span class="mut">Nada pra vender</span>')});
 function armorShopRow(type,name){
   const left=armorCharge(type),action=left>=ARMOR_HITS?'<span class="mut">Proteção completa</span>':bt((left?'Repor':'Comprar')+' · '+fmt(ARMOR_PRICES[type]),'marmor',{id:type});
   return row('<b>'+name+'</b><br><span class="mut">'+left+'/'+ARMOR_HITS+' impactos restantes · bloqueia tiros na '+(type==='helmet'?'cabeça':'corpo')+'</span>',action);
@@ -2261,6 +2265,9 @@ const ACT={
   S.look={...c[1]};applyOut();save();refresh();toast('Vestindo o conjunto '+c[0]);
  },
  fam_play:d=>{const b=kidOf(d.k);if(!b)return;b.feliz=Math.min(100,b.feliz+40);save();toast((d.w==='ana'?'Ana brincou':'Você brincou')+' com o filho');refresh()},
+ buymicha:()=>{if(S.money<900)return toast('Dinheiro insuficiente');S.money-=900;S.michas=(S.michas||0)+3;save();refresh()},
+ gpsmoto:()=>{const l=PARADAS.filter(p=>p.root).sort((a,b)=>dist(PX(),PZ(),a.x,a.z)-dist(PX(),PZ(),b.x,b.z));if(!l.length)return toast('Nenhuma moto parada agora');gps={x:l[0].x,z:l[0].z};gpsB.position.set(gps.x,0,gps.z);gpsB.visible=true;closeModal();toast('Moto marcada no GPS')},
+ vendermoto:()=>{if(!pv||!pv.roubada||!pertoMercado()||Math.abs(pv.v)>=8)return toast('Pare a moto roubada perto do Mercado negro');const v=valorRoubada(),nome=pv.def.n;S.money+=v;if(mode==='veh'){pl.x=pv.x+2;pl.z=pv.z;setMode('foot')}voltarMinha();save();closeModal();toast('Vendeu a '+nome+': +'+fmt(v))},
  buyc4:()=>{if(S.money<1500)return toast('Dinheiro insuficiente');S.money-=1500;S.c4++;save();refresh()},
  launder:()=>{const v=Math.round(S.dirty*.6);S.money+=v;S.dirty=0;save();toast('Vendido: +'+fmt(v));refresh()},
  upg_e:()=>{const c=oprice(2500);if(S.money<c)return toast('Dinheiro insuficiente');S.money-=c;S.exhaust='cromado';save();toast('Escape cromado instalado');refresh()},
@@ -3411,6 +3418,105 @@ ACT.marmor=d=>{
 $('shm').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f)f(b.dataset,b)});
 $('run').addEventListener('pointerdown',()=>{RUN=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('run').addEventListener(ev,()=>{RUN=false}));
 $('aim').onclick=()=>{AIM=!AIM;AIM_TARGET=null;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
+/* ===== PM desce da viatura ===== */
+for(const c of CARS){
+  if(!c.police)continue;
+  c.pms=[0,1].map(()=>{
+    const n=mkNpc('police',0,0);n.escolta=c;n.person.g.visible=false;n.person.g.position.set(9999,0,9999);
+    bx(n.person.arms[1],.05,.22,.07,'#111111',0,-.7,0);
+    return n;
+  });
+}
+function guardarPm(c){
+  c.desceu=false;c.parado=false;
+  for(const n of c.pms){n.stun=0;n.looted=false;n.voltou=false;const g=n.person.g;g.visible=false;g.rotation.x=0;g.position.set(9999,0,9999)}
+}
+function descerPm(c){
+  c.desceu=true;c.parado=true;
+  const p=c.m.position,h=c.m.rotation.y;
+  c.pms.forEach((n,i)=>{
+    const lado=i?1:-1,g=n.person.g;n.stun=0;n.voltou=false;
+    g.position.set(p.x+Math.cos(h)*1.7*lado,0,p.z-Math.sin(h)*1.7*lado);g.rotation.x=0;g.visible=true;
+  });
+  toast('A PM desceu da viatura!');
+}
+function updPatrulha(dt){
+  const px=PX(),pz=PZ(),aPe=mode==='foot',vel=mode==='veh'?Math.abs(pv.v):0;
+  const alcancavel=(aPe||mode==='veh')&&!S.jail&&!APP&&!(mode==='veh'&&(pv.alt||0)>1);
+  for(const c of CARS){
+    if(!c.police)continue;
+    const d=dist(c.m.position.x,c.m.position.z,px,pz);
+    if(!c.desceu){if(stars>0&&alcancavel&&d<26&&vel<8)descerPm(c);continue}
+    if(S.jail||d>90){guardarPm(c);continue}
+    const volta=stars<=0||!alcancavel||d>48||vel>14;
+    for(const n of c.pms){
+      const g=n.person.g;
+      if(n.stun>0||n.voltou)continue;
+      const alvoX=volta?c.m.position.x:px,alvoZ=volta?c.m.position.z:pz;
+      const dx=alvoX-g.position.x,dz=alvoZ-g.position.z,dd=Math.hypot(dx,dz);
+      if(volta&&dd<2.2){n.voltou=true;g.visible=false;g.position.set(9999,0,9999);continue}
+      /* com 1 estrela chega perto para prender; com mais, para a distância e atira */
+      const parar=volta?0:(stars>=2?9:2.6),anda=dd>parar;
+      if(anda){
+        const passo=Math.min(dd-parar,4.2*dt),q={x:g.position.x+dx/dd*passo,z:g.position.z+dz/dd*passo};
+        hitSolids(q,.4);g.position.x=q.x;g.position.z=q.z;
+      }
+      g.rotation.y=Math.atan2(-dx,-dz);
+      animPerson(n.person,anda?time*9+n.id:0,anda?.6:0);
+      if(!volta&&stars>=2&&dd<20)n.person.arms[1].rotation.x=1.45;
+    }
+    if(volta&&c.pms.every(n=>n.voltou||n.stun>0))guardarPm(c);
+  }
+}
+/* ===== Motos paradas: arrombar com micha e vender no Mercado negro ===== */
+const PARADAS=[];
+let ARROMBO=null,MINHA_VEZ=null;
+function porParada(p){
+  const s=sidewalkPoint(),m=makeVeh(vdef(p.id));
+  m.k.rd.visible=false;m.k.arms.forEach(a=>a.visible=false);m.k.hands.forEach(a=>a.visible=false);
+  m.root.position.set(s.x,0,s.z);m.root.rotation.y=Math.random()*Math.PI*2;sc.add(m.root);
+  p.root=m.root;p.x=s.x;p.z=s.z;p.h=m.root.rotation.y;p.volta=0;
+}
+for(const id of ['b1','b1','b1','b2','b2','b4','b3','b1','b4','b6']){const p={id};porParada(p);PARADAS.push(p)}
+function motoPerto(x,z){return PARADAS.find(p=>p.root&&dist(x,z,p.x,p.z)<3.5)}
+function iniciarArrombo(p){
+  if((S.michas||0)<=0)return toast('Você precisa de micha. Compre no Mercado negro.');
+  if(pv&&pv.roubada)return toast('Venda a moto que você já pegou primeiro');
+  ARROMBO={p,t:0};closeModal();toast('Abrindo a ignição...');
+}
+function testemunha(x,z){
+  for(const n of NPC)if(n.stun<=0&&dist(n.person.g.position.x,n.person.g.position.z,x,z)<(n.role==='police'?35:9))return true;
+  return CARS.some(c=>c.police&&dist(c.m.position.x,c.m.position.z,x,z)<35);
+}
+function updArrombo(dt){
+  for(const p of PARADAS)if(!p.root){p.volta-=dt;if(p.volta<=0)porParada(p)}
+  const a=ARROMBO;if(!a)return;
+  if(mode!=='foot'||!a.p.root||dist(pl.x,pl.z,a.p.x,a.p.z)>4.5){ARROMBO=null;$('prog').hidden=true;toast('Você se afastou. Arrombamento cancelado.');return}
+  a.t+=dt;$('prog').hidden=false;$('progt').textContent='Usando a micha';$('progb').style.width=Math.min(100,a.t/4*100)+'%';
+  if(a.t<4)return;
+  ARROMBO=null;$('prog').hidden=true;
+  if(testemunha(a.p.x,a.p.z))crime(2,'Viram você arrombando uma moto',a.p.x,a.p.z);
+  if(Math.random()<.25){S.michas--;save();toast('A micha quebrou! Restam '+S.michas);return}
+  S.michas--;
+  const p=a.p;
+  if(pv)MINHA_VEZ={id:pv.def.id,x:pv.x,z:pv.z,h:pv.h};
+  sc.remove(p.root);p.root=null;p.volta=120;
+  setMode('veh');spawnVeh(p.x,p.z,p.h,p.id);pv.roubada=true;camH=p.h;save();
+  toast('Moto ligada! Leve até o Mercado negro para vender.');
+}
+function valorRoubada(){const d=pv.def;return Math.round(Math.max(4000,d.price*.4)*Math.max(.3,(pv.hpv==null?100:pv.hpv)/100)/100)*100}
+function pertoMercado(){const m=poi('mer');return dist(PX(),PZ(),m.x,m.z)<25}
+/* devolve o veículo do jogador ao lugar onde ficou */
+function voltarMinha(){
+  const m=MINHA_VEZ;MINHA_VEZ=null;
+  if(m)spawnVeh(m.x,m.z,m.h,m.id);else spawnVeh(PX()+4,PZ()+2,0);
+}
+function linhaMichas(){
+  let h=row('<b>Michas (3)</b><br><span class="mut">Para abrir moto parada na rua · você tem '+(S.michas||0)+'</span>',bt(fmt(900),'buymicha'))+
+    row('<b>Achar moto parada</b><br><span class="mut">Marca a mais próxima no GPS</span>',bt('Marcar','gpsmoto'));
+  if(pv&&pv.roubada)h+=row('<b>Vender '+pv.def.n+' roubada</b><br><span class="mut">'+(pertoMercado()?'Pagamento na hora':'Traga a moto até aqui')+'</span>',pertoMercado()?bt(fmt(valorRoubada()),'vendermoto'):'<span class="mut">Longe</span>');
+  return h;
+}
 $('act').onclick=()=>{
   const c=findCtx();if(!c)return;
   if(c.k==='seat'){sitDown(c.sd);return}
@@ -3423,6 +3529,7 @@ $('act').onclick=()=>{
   else if(c.k==='mis')view('mis');
   else if(c.k==='atm')startRob(c.a);
   else if(c.k==='loot')lootNpc(c.n);
+  else if(c.k==='micha')iniciarArrombo(c.m);
   else if(c.k==='poi'&&(c.p.id==='con'||c.p.id==='shop'))enterShow(c.p.id);
   else if(c.k==='poi')view(c.p.id);
   else if(c.h.forSale)view('house',c.h.id);
