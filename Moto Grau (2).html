@@ -410,9 +410,10 @@ function makeBike(s){
   const tr=new T.Mesh(new T.CylinderGeometry(.19,.16,.52,12),matListrado());tr.position.set(0,sh+.4,.22);tr.rotation.x=-.45;tr.scale.z=.66;rd.add(tr);
   const he=new T.Mesh(new T.SphereGeometry(.14,12,10),mat('#C98F66'));he.position.set(0,sh+.8,.02);rd.add(he);
   const boneM=new T.Mesh(new T.SphereGeometry(.15,14,8,0,Math.PI*2,0,Math.PI/2),mat('#1f4fbf'));boneM.position.set(0,sh+.85,.03);boneM.scale.y=.85;rd.add(boneM);
-  bx(rd,.16,.022,.12,'#1f4fbf',0,sh+.86,.19);
+  const aba=bx(rd,.16,.022,.12,'#1f4fbf',0,sh+.86,.19);
+  const coxas=[],canelas=[];
   [-1,1].forEach(k=>{
-    const l1=limb(rd,.075,'#9db4c8'),l2=limb(rd,.048,'#c98e64');
+    const l1=limb(rd,.075,'#9db4c8'),l2=limb(rd,.048,'#c98e64');coxas.push(l1);canelas.push(l2);
     bx(rd,.11,.09,.2,'#17181c',k*.2,wr+.08,.05);
     setLimb(l1,new T.Vector3(k*.17,sh+.1,.32),new T.Vector3(k*.24,sh-.05,-.1));
     setLimb(l2,new T.Vector3(k*.24,sh-.05,-.1),new T.Vector3(k*.2,wr+.1,.08));
@@ -424,6 +425,7 @@ function makeBike(s){
   bx(st,.16,.05,.1,'#15181f',0,.06,-.03);
   try{styleBike(b,st,rw,fw,c,wr,sh)}catch(e){}
   const k={root,b,rw,fw,st,wr,sh,sy,rd,arms,hands,flame};
+  k.traje={tronco:tr,bone:[boneM,aba],coxas,canelas};
   poseBike(k,0,null,0);
   return k;
 }
@@ -499,6 +501,55 @@ function animPerson(p,ph,amt){
   p.legs[0].userData.knee.rotation.x=Math.max(0,-s)*1.1;p.legs[1].userData.knee.rotation.x=Math.max(0,s)*1.1;
   p.arms[0].rotation.x=-s*.8;p.arms[1].rotation.x=s*.8;
 }
+/* ===== Peças de roupa ===== */
+const LOOK={
+  c:{t:'Camisa',i:{
+    listrada:['Listrada preta e branca',0,{cor:'#23252c',listra:1}],
+    preta:['Camiseta preta',0,{cor:'#1a1a1c'}],
+    branca:['Camiseta branca',0,{cor:'#ececea'}],
+    regata:['Regata branca',200,{cor:'#ececea',regata:1}],
+    time:['Camisa amarela 10',450,{cor:'#f2c81d',detalhe:'#1d8a46'}],
+    moletom:['Moletom com capuz',700,{cor:'#2d3038',longa:1,capuz:1}],
+    jaqueta:['Jaqueta de couro',900,{cor:'#3b2a20',longa:1,detalhe:'#c9ced6'}],
+    lisa0:['Camiseta azul',300,{cor:'#3b6ea5'}],lisa1:['Camiseta laranja',300,{cor:'#d1603d'}],lisa2:['Camiseta verde',300,{cor:'#5b8c5a'}],
+    lisa3:['Camiseta cinza',300,{cor:'#4b4f56'}],lisa4:['Camiseta roxa',300,{cor:'#8E5BB5'}],lisa5:['Camiseta amarela',300,{cor:'#E8C547'}]}},
+  b:{t:'Calça e bermuda',i:{
+    jeans:['Bermuda jeans',0,{cor:'#9db4c8',curto:1}],
+    calcapreta:['Calça preta',0,{cor:'#1f2126'}],
+    bermudapreta:['Bermuda preta',250,{cor:'#1f2126',curto:1}],
+    calcajeans:['Calça jeans',400,{cor:'#3d5a80'}],
+    moletomcinza:['Calça de moletom cinza',500,{cor:'#8d9199'}]}},
+  t:{t:'Calçado',i:{
+    preto:['Tênis preto',0,{cor:'#17181c'}],
+    branco:['Tênis branco',0,{cor:'#eeeeec'}],
+    vermelho:['Tênis vermelho',600,{cor:'#c22a2a'}],
+    chinelo:['Chinelo',100,{cor:'#1f4fbf',chinelo:1}]}},
+  h:{t:'Cabeça',i:{
+    boneazul:['Boné azul para trás',0,{cor:'#1f4fbf'}],
+    nada:['Sem boné',0,{}],
+    bonepreto:['Boné preto para frente',300,{cor:'#141418',frente:1}],
+    bonevermelho:['Boné vermelho para trás',300,{cor:'#b5332a'}],
+    touca:['Touca preta',250,{cor:'#1a1a1c',touca:1}],
+    balde:['Chapéu bucket',350,{cor:'#e6e2d3',balde:1}]}},
+  o:{t:'Óculos',i:{
+    escuro:['Óculos escuros',0,{cor:'#101216'}],
+    nenhum:['Sem óculos',0,{}],
+    espelhado:['Óculos espelhado',800,{cor:'#38c9e8'}]}}
+};
+const LOOK_PADRAO={c:'listrada',b:'jeans',t:'preto',h:'boneazul',o:'escuro'};
+const CONJUNTOS=[
+  ['Do vídeo',{c:'listrada',b:'jeans',t:'preto',h:'boneazul',o:'escuro'}],
+  ['Rolê da noite',{c:'moletom',b:'calcajeans',t:'branco',h:'touca',o:'nenhum'}],
+  ['Praia',{c:'regata',b:'bermudapreta',t:'chinelo',h:'balde',o:'espelhado'}],
+  ['Motoqueiro',{c:'jaqueta',b:'calcapreta',t:'preto',h:'nada',o:'escuro'}],
+  ['Torcida',{c:'time',b:'bermudapreta',t:'branco',h:'bonepreto',o:'nenhum'}]];
+/* aceita só peças que existem (vale também para o que chega do multiplayer) */
+function lookValido(look){
+  const r={};for(const k in LOOK_PADRAO){const v=look&&look[k];r[k]=typeof v==='string'&&Object.prototype.hasOwnProperty.call(LOOK[k].i,v)?v:LOOK_PADRAO[k]}
+  return r;
+}
+function meuLook(){return lookValido(S.look)}
+function temPeca(slot,id){return LOOK[slot].i[id][1]===0||(S.pecas||[]).includes(slot+':'+id)||(slot==='c'&&id.indexOf('lisa')===0&&(S.outs||[0,1,2,3]).includes(+id.slice(4)))}
 let LISTRAS=null;
 function matListrado(){
   if(!LISTRAS){
@@ -510,8 +561,13 @@ function matListrado(){
 }
 function makePerson(o){
   const g=new T.Group(),skin=o.skin||'#C98F66',acc=!!o.acc,uniforme=o.hat==='police'||o.hat==='medic'||o.hat==='fire',jogador=o.hat==='player';
-  const roupa=o.shirt||'#333333',listrada=!uniforme&&(jogador||Math.random()<.35),curta=!uniforme&&(jogador||Math.random()<.6);
-  const calca=jogador?'#9db4c8':(o.pants||'#333333'),tenis=o.shoe||'#17181c';
+  const L=o.look?lookValido(o.look):null;
+  const C=L?LOOK.c.i[L.c][2]:null,B=L?LOOK.b.i[L.b][2]:null,F=L?LOOK.t.i[L.t][2]:null,HD=L?LOOK.h.i[L.h][2]:null,OC=L?LOOK.o.i[L.o][2]:null;
+  const roupa=C?C.cor:(o.shirt||'#333333');
+  const listrada=C?!!C.listra:(!uniforme&&(jogador||Math.random()<.35));
+  const curta=B?!!B.curto:(!uniforme&&(jogador||Math.random()<.6));
+  const calca=B?B.cor:(jogador?'#9db4c8':(o.pants||'#333333')),tenis=F?F.cor:(o.shoe||'#17181c'),chinelo=!!(F&&F.chinelo);
+  const longa=uniforme||!!(C&&C.longa),regata=!!(C&&C.regata),ombro=listrada?'#23252c':roupa;
   const camisa=()=>listrada?matListrado():mat(roupa);
   /* peça arredondada: raio de cima, raio de baixo, altura */
   const tubo=(p,rc,rb,h,m,y,z)=>{const t=new T.Mesh(new T.CylinderGeometry(rc,rb,h,12),typeof m==='string'?mat(m):m);t.position.set(0,y,z||0);p.add(t);return t};
@@ -524,21 +580,24 @@ function makePerson(o){
     bola(kn,.068,curta?skin:calca,0,0,0);
     tubo(kn,.066,curta?.048:.062,.34,curta?skin:calca,-.17);
     if(curta)tubo(kn,.052,.052,.07,'#f2f2f0',-.33);
-    bola(kn,.085,tenis,0,-.365,-.045,1,.72,1.75);
-    bx(kn,.165,.035,.31,'#f2f2f0',0,-.418,-.045);
+    if(chinelo){bola(kn,.07,skin,0,-.375,-.05,1,.55,1.7);bx(kn,.165,.035,.3,tenis,0,-.418,-.045);bx(kn,.14,.02,.035,tenis,0,-.355,-.11)}
+    else{bola(kn,.085,tenis,0,-.365,-.045,1,.72,1.75);bx(kn,.165,.035,.31,'#f2f2f0',0,-.418,-.045)}
     g.add(hip);hip.userData.knee=kn;return hip;
   });
   tubo(g,.17,.175,.14,calca,.87).scale.z=.72;
   const tronco=tubo(g,.235,.19,.56,camisa(),1.19);tronco.scale.z=.64;
-  bola(g,.235,listrada?'#23252c':roupa,0,1.46,0,1,.34,.64);
+  bola(g,.235,ombro,0,1.46,0,1,.34,.64);
+  if(C&&C.detalhe){bx(g,.022,.46,.012,C.detalhe,0,1.18,-.147);bx(g,.2,.03,.3,C.detalhe,0,1.485,0)}
+  if(C&&C.capuz)bola(g,.13,roupa,0,1.46,.13,1.15,.8,.75);
   tubo(g,.062,.068,.11,skin,1.52);
   const arms=[-1,1].map(k=>{
     const a=new T.Group();a.position.set(k*.29,1.4,0);
-    bola(a,.085,listrada?'#23252c':roupa,0,0,0);
-    tubo(a,.084,.068,.25,camisa(),-.12);
-    tubo(a,.056,.046,.13,uniforme?roupa:skin,-.29);
-    bola(a,.046,uniforme?roupa:skin,0,-.35,0);
-    tubo(a,.047,.035,.22,uniforme?roupa:skin,-.46);
+    if(regata){bola(a,.07,skin,0,0,0);tubo(a,.066,.056,.25,skin,-.12)}
+    else{bola(a,.085,ombro,0,0,0);tubo(a,.084,.068,.25,camisa(),-.12)}
+    const manga=longa?roupa:skin;
+    tubo(a,.056,.046,.13,manga,-.29);
+    bola(a,.046,manga,0,-.35,0);
+    tubo(a,.047,.035,.22,manga,-.46);
     bola(a,.055,skin,0,-.6,0,.85,1.15,.75);
     g.add(a);return a;
   });
@@ -546,15 +605,17 @@ function makePerson(o){
   [-1,1].forEach(k=>bola(g,.032,skin,k*.14,1.65,0,.6,1,1));
   bola(g,.022,skin,0,1.645,-.147,.9,1.2,1);
   bx(g,.06,.012,.01,'#6e3b32',0,1.585,-.135);
-  if(jogador||acc){
-    [-1,1].forEach(k=>bx(g,.082,.038,.014,'#101216',k*.052,1.685,-.146));
+  const lente=OC?OC.cor:(jogador||acc?'#101216':null);
+  if(lente){
+    [-1,1].forEach(k=>bx(g,.082,.038,.014,lente,k*.052,1.685,-.146));
     bx(g,.03,.008,.012,'#101216',0,1.697,-.147);
   }else [-1,1].forEach(k=>bola(g,.014,'#1a1411',k*.048,1.685,-.138));
-  /* cabelo ou boné virado para trás */
-  const boneCor=jogador?'#1f4fbf':(!uniforme&&Math.random()<.35?['#1f4fbf','#111111','#b5332a'][Math.floor(Math.random()*3)]:null);
+  /* cabelo, boné, touca ou chapéu */
+  const boneCor=HD?HD.cor||null:(jogador?'#1f4fbf':(!uniforme&&Math.random()<.35?['#1f4fbf','#111111','#b5332a'][Math.floor(Math.random()*3)]:null));
   const topo=new T.Mesh(new T.SphereGeometry(.155,14,8,0,Math.PI*2,0,Math.PI/2),mat(boneCor||'#1c1410'));
-  topo.position.set(0,1.72,.008);topo.scale.set(.98,.85,1.03);g.add(topo);
-  if(boneCor)bx(g,.17,.022,.13,boneCor,0,1.73,.19);
+  topo.position.set(0,1.72,.008);topo.scale.set(.98,HD&&HD.touca?1.15:.85,1.03);g.add(topo);
+  if(HD&&HD.balde){tubo(g,.215,.215,.022,boneCor,1.725)}
+  else if(boneCor&&!(HD&&HD.touca))bx(g,.17,.022,.13,boneCor,0,1.73,HD&&HD.frente?-.19:.19);
   if(acc){
     const ch=new T.Mesh(new T.TorusGeometry(.1,.012,6,18),mat('#D4A72C'));ch.rotation.x=Math.PI/2.4;ch.position.set(0,1.45,-.07);g.add(ch);
   }
@@ -562,7 +623,29 @@ function makePerson(o){
   if(o.hat==='medic'){tubo(g,.155,.155,.07,'#FFFFFF',1.82);bx(g,.14,.14,.02,'#E24B4A',0,1.25,-.16,'#E24B4A')}
   if(o.hat==='fire'){bola(g,.18,'#F2C230',0,1.77,0,1,.75,1.1);bx(g,.3,.035,.12,'#F2C230',0,1.74,-.19)}
   const ph=bx(g,.07,.12,.02,'#111111',.29,1.5,-.2,'#4a90ff');ph.visible=false;
+  g.traverse(m=>{if(m.isMesh)m.userData.corpo=true});
   return {g,legs,arms,ph};
+}
+/* troca as peças sem perder arma, colete nem a pose do boneco */
+function vestirBoneco(p,look){
+  const n=makePerson({skin:'#C98F66',hat:'player',acc:true,look});
+  const trocar=(de,para)=>{
+    de.children.filter(c=>c.userData.corpo).forEach(c=>{de.remove(c);if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose()});
+    para.children.filter(c=>c.userData.corpo).forEach(c=>de.add(c));
+  };
+  trocar(p.g,n.g);
+  p.arms.forEach((a,i)=>trocar(a,n.arms[i]));
+  p.legs.forEach((l,i)=>{trocar(l,n.legs[i]);trocar(l.userData.knee,n.legs[i].userData.knee)});
+  p.ph=n.ph;
+}
+function vestirPiloto(k,look){
+  if(!k||!k.traje)return;
+  const L=lookValido(look),C=LOOK.c.i[L.c][2],B=LOOK.b.i[L.b][2],HD=LOOK.h.i[L.h][2],t=k.traje,pele='#c98e64';
+  t.tronco.material.dispose();t.tronco.material=C.listra?matListrado():mat(C.cor);
+  k.arms.forEach(a=>a.material.color.set(C.longa?C.cor:pele));
+  t.coxas.forEach(m=>m.material.color.set(B.cor));
+  t.canelas.forEach(m=>m.material.color.set(B.curto?pele:B.cor));
+  t.bone.forEach(m=>{m.visible=!!HD.cor;if(HD.cor)m.material.color.set(HD.cor)});
 }
 function armorCharge(type){return clamp(Number(S[type])||0,0,ARMOR_HITS)}
 function setArmorVisual(root,helmet,vest){
@@ -912,7 +995,7 @@ function carTarget(o){
 for(let i=0;i<12;i++)mkTraffic(false);
 for(let i=0;i<4;i++)mkTraffic(true);
 
-const plP=makePerson({shirt:'#1a1a1c',pants:'#2a2c30',shoe:'#111214',skin:'#C98F66',hat:'player',acc:true});sc.add(plP.g);setArmorVisual(plP.g,armorCharge('helmet')>0,armorCharge('vest')>0);
+const plP=makePerson({skin:'#C98F66',hat:'player',acc:true,look:meuLook()});sc.add(plP.g);setArmorVisual(plP.g,armorCharge('helmet')>0,armorCharge('vest')>0);
 const POIC=Object.fromEntries(POI_DEF.map(p=>[p.id,p]));
 const poi=id=>POIS.find(p=>p.id===id);
 const gpsB=beam(0xFFD84A,1.4,40);gpsB.visible=false;sc.add(gpsB);
@@ -938,6 +1021,7 @@ function spawnVeh(x,z,h){
   m.root.rotation.order='YXZ';
   addNitroFx(m.root,d);
   applyGfx(true);
+  vestirPiloto(m.k,meuLook());
   pv={def:d,kind:d.kind,root:m.root,k:m.k,x,z,h,v:0,r:d.kind==='bike'?1:2,hpv:100,broken:false,alt:0,vs:0};
   pv.root.position.set(x,0,z);pv.root.rotation.y=h;
   cam.parent&&cam.parent!==sc&&sc.add(cam);
@@ -1023,7 +1107,7 @@ function buildCabin(){
     w.position.set(sd*1.97,2.2,z);w.rotation.y=sd>0?-Math.PI/2:Math.PI/2;CAB.add(w);
   })}
   for(let k=0;k<6;k++){const l=new T.Mesh(new T.BoxGeometry(.5,.05,1.4),new T.MeshBasicMaterial({color:0xfff6d8}));l.position.set(0,3.9,-10+k*4);CAB.add(l)}
-  CABP=makePerson({shirt:'#1a1a1c',pants:'#2a2c30',shoe:'#111214',skin:'#C98F66',hat:'player',acc:true});CAB.add(CABP.g);
+  CABP=makePerson({skin:'#C98F66',hat:'player',acc:true,look:meuLook()});CAB.add(CABP.g);
 }
 let SEATS=[],SEATED=null;
 function sitPose(p){p.legs.forEach(l=>{l.rotation.x=-1.5});p.arms.forEach(a=>{a.rotation.x=-.5})}
@@ -1513,7 +1597,8 @@ function montarFpv(cor){
   const barra=(p,a,b,r,c,r2)=>{const m=new T.Mesh(new T.CylinderGeometry(r2||r,r,1,10),mat(c));p.add(m);setLimb(m,a,b);return m};
   const bola=(p,pos,r,c,sx,sy,sz)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),mat(c));m.position.copy(pos);m.scale.set(sx||1,sy||1,sz||1);p.add(m);return m};
   const caixa=(p,pos,w,h,l,c)=>{const m=bx(p,w,h,l,c,pos.x,pos.y,pos.z);return m};
-  const PELE='#c98e64',PRETO='#17181c',METAL='#b9bfc8';
+  const camisa=LOOK.c.i[meuLook().c][2],PELE='#c98e64',PRETO='#17181c',METAL='#b9bfc8';
+  const BRACO=camisa.longa?camisa.cor:PELE,MANGA=camisa.listra?'#23252c':camisa.cor;
   barra(base,P(-.09,-.56,.92),P(.09,-.56,.92),.018,METAL);
   [-1,1].forEach(s=>{
     barra(base,P(s*.09,-.56,.92),P(s*.2,-.43,.92),.016,METAL);
@@ -1529,9 +1614,9 @@ function montarFpv(cor){
     bola(maos,P(s*.455,-.385,.868),.038,PELE,1.35,.9,1);
     for(let i=0;i<4;i++){const x=s*(.405+i*.033);barra(maos,P(x,-.365,.845),P(x,-.475,.855),.0115,PELE);bola(maos,P(x,-.475,.855),.0115,PELE)}
     barra(maos,P(s*.41,-.43,.86),P(s*.355,-.455,.885),.014,PELE);
-    barra(maos,P(s*.475,-.43,.87),P(s*.83,-1.02,.67),.03,PELE,.052);
-    bola(maos,P(s*.475,-.43,.87),.031,PELE);
-    barra(maos,P(s*.79,-.955,.692),P(s*1.02,-1.45,.55),.058,'#22252d',.066);
+    barra(maos,P(s*.475,-.43,.87),P(s*.83,-1.02,.67),.03,BRACO,.052);
+    bola(maos,P(s*.475,-.43,.87),.031,BRACO);
+    barra(maos,P(s*.79,-.955,.692),P(s*1.02,-1.45,.55),camisa.regata?.05:.058,camisa.regata?PELE:MANGA,.066);
   });
   caixa(base,P(.31,-.362,.89),.018,.012,.022,'#e24b4a');
   caixa(base,P(0,-.45,.95),.13,.07,.035,PRETO);
@@ -1542,12 +1627,12 @@ function montarFpv(cor){
   bola(g,P(0,-.93,.86),.08,cor,1.7,.8,1.4);
   const aro=new T.Mesh(new T.CylinderGeometry(.052,.052,.022,20),mat(METAL));aro.position.copy(P(0,-.78,.73));g.add(aro);
   const tampa=new T.Mesh(new T.CylinderGeometry(.034,.034,.03,20),mat('#8b919b'));tampa.position.copy(aro.position);g.add(tampa);
-  return {g,guidao:giro,maos,cor};
+  return {g,guidao:giro,maos,cor:cor+meuLook().c};
 }
 function primeiraPessoa(ativa){
   if(FPVK&&(!ativa||FPVK!==pv.k)){FPVK.b.visible=true;FPVK=null}
   if(!ativa){if(FPV)FPV.g.visible=false;return}
-  if(!FPV||FPV.cor!==pv.def.c){if(FPV&&FPV.g.parent)FPV.g.parent.remove(FPV.g);FPV=montarFpv(pv.def.c)}
+  if(!FPV||FPV.cor!==pv.def.c+meuLook().c){if(FPV&&FPV.g.parent)FPV.g.parent.remove(FPV.g);FPV=montarFpv(pv.def.c)}
   if(FPV.g.parent!==cam)cam.add(FPV.g);
   FPVK=pv.k;FPVK.b.visible=false;FPV.g.visible=true;
   FPV.guidao.rotation.y=pv.k.st.rotation.y;
@@ -2049,7 +2134,20 @@ V.imo=()=>{
   return {t:'Imobiliária',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+(l.length?l.map(h=>row('<b>'+h.name+'</b><br><span class="mut">'+ownerName(h)+' · '+fmt(h.price)+'</span>',bt('GPS','gpsh',{id:h.id})+' '+bt('Comprar','buyh',{id:h.id}))).join(''):'<p class="mut">Nenhuma casa à venda agora. Os moradores colocam casas à venda com o tempo.</p>')};
 };
 V.shop=()=>V.con();
-V.shirt=()=>({t:'Loja de roupas',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+HOUT.map((c,i)=>{const own=outOwn().includes(i),worn=(S.outfit||0)===i;return row('<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+c+';vertical-align:middle;margin-right:6px"></span><b>Conjunto '+HOUTN[i]+'</b><br><span class="mut">'+(worn?'Vestindo':own?'Seu':'À venda')+'</span>',own?(worn?'<span class="mut">Vestindo</span>':bt('Vestir','wearout',{i})):bt(fmt(oprice(OUTP)),'buyout',{i}))}).join('')});
+function faltaNoConjunto(look){return Object.keys(look).filter(k=>!temPeca(k,look[k]))}
+function precoConjunto(look){return faltaNoConjunto(look).reduce((t,k)=>t+oprice(LOOK[k].i[look[k]][1]),0)}
+V.shirt=()=>{
+  const look=meuLook(),bola=c=>'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+(c||'transparent')+';border:1px solid #888;vertical-align:middle;margin-right:6px"></span>';
+  let h='<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p><p class="sec">Conjuntos prontos</p>';
+  h+=CONJUNTOS.map((c,i)=>{
+    const vestindo=Object.keys(c[1]).every(k=>look[k]===c[1][k]),preco=precoConjunto(c[1]);
+    return row('<b>'+c[0]+'</b><br><span class="mut">'+Object.keys(c[1]).map(k=>LOOK[k].i[c[1][k]][0]).join(', ')+'</span>',vestindo?'<span class="mut">Vestindo</span>':bt(preco?fmt(preco):'Vestir','conjunto',{i}));
+  }).join('');
+  for(const k in LOOK){
+    h+='<p class="sec">'+LOOK[k].t+'</p>'+Object.entries(LOOK[k].i).map(([id,p])=>row(bola(p[2].cor)+'<b>'+p[0]+'</b>',look[k]===id?'<span class="mut">Vestindo</span>':temPeca(k,id)?bt('Vestir','peca',{s:k,i:id}):bt(fmt(oprice(p[1])),'peca',{s:k,i:id}))).join('');
+  }
+  return {t:'Loja de roupas',h};
+};
 V.ofi=()=>({t:'Oficina',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+row('<b>Nitro</b><br><span class="mut">+35% de velocidade ao acelerar</span>',S.nitro?'<span class="mut">Instalado</span>':bt(fmt(oprice(4000)),'upg_n'))+row('<b>Blindagem</b><br><span class="mut">Recebe metade do dano</span>',S.armor?'<span class="mut">Instalada</span>':bt(fmt(oprice(6000)),'upg_a'))+row('<b>Escape cromado</b><br><span class="mut">Chamas maiores e 1.2x na influência</span>',S.exhaust==='cromado'?'<span class="mut">Instalado</span>':bt(fmt(oprice(2500)),'upg_e'))+row('<b>Conserto do veículo</b><br><span class="mut">'+(pv?(pv.broken?'Quebrado':'Vida: '+Math.round(pv.hpv==null?100:pv.hpv)+'%'):'Sem veículo')+'</span>',(pv&&(pv.broken||(pv.hpv==null?100:pv.hpv)<100))?bt(fmt(oprice(400)),'repair'):'<span class="mut">Tudo certo</span>')});
 V.mer=()=>({t:'Mercado negro',h:'<p class="mut">Fica longe da cidade. Dinheiro sujo: '+fmt(S.dirty)+' · C4 no bolso: '+S.c4+'</p>'+row('<b>C4</b><br><span class="mut">Use perto de um caixa eletrônico da cidade para assaltar</span>',bt(fmt(1500),'buyc4'))+WEAPS_MERC().map(w=>row('<b>'+w.n+'</b><br><span class="mut">Sem nota · 40% mais barata · +20 de munição</span>',S.weapons.includes(w.id)?'<span class="mut">Já tem</span>':bt(fmt(w.mp),'mbuy',{id:w.id}))).join('')+armorShopRow('helmet','Capacete')+armorShopRow('vest','Colete')+row('<b>Vender dinheiro sujo</b><br><span class="mut">Você recebe 60% do valor</span>',S.dirty>0?bt('Vender','launder'):'<span class="mut">Nada pra vender</span>')});
 function armorShopRow(type,name){
@@ -2148,8 +2246,20 @@ const ACT={
  fam_feed:d=>{const b=kidOf(d.k);if(!b)return;b.fome=100;save();toast((d.w==='ana'?'Ana alimentou':'Você alimentou')+' o filho');refresh()},
  fam_diaper:d=>{const b=kidOf(d.k);if(!b)return;if(mode!=='home')return toast('A fralda só pode ser trocada dentro de casa');b.fralda=100;save();toast((d.w==='ana'?'Ana trocou':'Você trocou')+' a fralda');refresh()},
  fam_name:d=>{const b=kidOf(d.k);if(!b||b.nm)return;const v=(($('bname'+(d.k||''))||{}).value||'').trim().slice(0,16);if(!v)return toast('Digite um nome');b.nm=v;save();toast(v+' é o nome do filho');refresh()},
- buyout:d=>{const i=+d.i;if(outOwn().includes(i))return;if(S.money<oprice(OUTP))return toast('Dinheiro insuficiente');S.money-=oprice(OUTP);S.outs=[...outOwn(),i];S.outfit=i;applyOut();save();toast('Comprou o conjunto '+HOUTN[i]);refresh()},
- wearout:d=>{if(!outOwn().includes(+d.i))return;S.outfit=+d.i;applyOut();save();refresh()},
+ peca:d=>{
+  const k=d.s,id=d.i;if(!LOOK[k]||!LOOK[k].i[id])return;
+  if(!temPeca(k,id)){
+    const preco=oprice(LOOK[k].i[id][1]);if(S.money<preco)return toast('Dinheiro insuficiente');
+    S.money-=preco;S.pecas=[...(S.pecas||[]),k+':'+id];toast('Comprou: '+LOOK[k].i[id][0]);
+  }
+  S.look=meuLook();S.look[k]=id;applyOut();save();refresh();
+ },
+ conjunto:d=>{
+  const c=CONJUNTOS[+d.i];if(!c)return;
+  const preco=precoConjunto(c[1]);if(S.money<preco)return toast('Dinheiro insuficiente');
+  S.money-=preco;S.pecas=[...(S.pecas||[]),...faltaNoConjunto(c[1]).map(k=>k+':'+c[1][k])];
+  S.look={...c[1]};applyOut();save();refresh();toast('Vestindo o conjunto '+c[0]);
+ },
  fam_play:d=>{const b=kidOf(d.k);if(!b)return;b.feliz=Math.min(100,b.feliz+40);save();toast((d.w==='ana'?'Ana brincou':'Você brincou')+' com o filho');refresh()},
  buyc4:()=>{if(S.money<1500)return toast('Dinheiro insuficiente');S.money-=1500;S.c4++;save();refresh()},
  launder:()=>{const v=Math.round(S.dirty*.6);S.money+=v;S.dirty=0;save();toast('Vendido: +'+fmt(v));refresh()},
@@ -2265,7 +2375,12 @@ function toMenu(){
 const HOUT=['#3b6ea5','#d1603d','#5b8c5a','#4b4f56','#8E5BB5','#E8C547','#1f1f24','#e8e8e8'],HOUTN=['Azul','Laranja','Verde','Cinza','Roxo','Amarelo','Preto','Branco'];
 const OUTP=300;
 const outOwn=()=>S.outs||[0,1,2,3];
-function applyOut(){if(AV)AV.userData.bodyM.color.set(HOUT[S.outfit||0])}
+function applyOut(){
+  const look=meuLook();
+  vestirBoneco(plP,look);
+  if(AV)vestirBoneco(AV.userData.boneco,look);
+  if(pv&&pv.k)vestirPiloto(pv.k,look);
+}
 let IN=null,CAM2=null,AV=null,IMESH=[],HID=null,HZ='quarto',HBUSY=null,HWARD=false,TVC=null,TVTEX=null,TVT=0,HTGT=[0,0.5],HLIE=false,HLOOK=[0,1,0];
 const HZONE={quarto:{p:[-1.6,3.1,3.8],t:[-5,.9,-2.6]},banheiro:{p:[-2.6,2.7,4.6],t:[-5.3,.9,3.2]},cozinha:{p:[3.6,2.8,4.5],t:[2.2,.9,-2.2]}};
 const HSPOT={berco:[-4.4,.6],cama:[-5,-3.6],roupa:[-5.2,-.5],vaso:[-5.2,3.6],pia:[-3.2,3.9],chuveiro:[-5,1.8],geladeira:[4.9,-3.2],fogao:[3.2,-3.4],mesa:[1.5,-.2],sofa:[3.6,1.9],tv:[4.6,1.9]};
@@ -2298,12 +2413,8 @@ function buildInterior(){
   TVC=document.createElement('canvas');TVC.width=320;TVC.height=180;TVTEX=new T.CanvasTexture(TVC);
   const sm=new T.Mesh(new T.PlaneGeometry(1.6,.9),new T.MeshBasicMaterial({map:TVTEX}));sm.position.set(6.73,1.5,1.9);sm.rotation.y=-Math.PI/2;sm.userData.id='tv';IN.add(sm);IMESH.push(sm);
   for(const [x,z] of [[-6.5,-4.6],[6.5,4.5],[-1.2,4.6]]){ib(x,.2,z,.4,.4,.4,'#8a5a3c');ib(x,.9,z,.5,.9,.5,'#5f8f4f')}
-  AV=new T.Group();
-  const bodyM=new T.MeshLambertMaterial({color:HOUT[S.outfit||0]});
-  const hd=new T.Mesh(new T.SphereGeometry(.17,16,12),new T.MeshLambertMaterial({color:0xe0a97b}));hd.position.y=1.6;AV.add(hd);
-  const bd=new T.Mesh(new T.BoxGeometry(.42,.62,.26),bodyM);bd.position.y=1.12;AV.add(bd);
-  for(const sx of [-.1,.1]){const lg=new T.Mesh(new T.BoxGeometry(.16,.6,.18),new T.MeshLambertMaterial({color:0x2a2c30}));lg.position.set(sx,.4,0);AV.add(lg)}
-  AV.userData.bodyM=bodyM;IN.add(AV);
+  const eu=makePerson({skin:'#C98F66',hat:'player',acc:true,look:meuLook()});
+  AV=eu.g;AV.userData.boneco=eu;IN.add(AV);
   ib(-4.4,.3,.6,.9,.1,1.6,'#f2e2c4');ib(-4.4,.75,-.2,.9,.7,.05,'#f2e2c4');ib(-4.4,.75,1.4,.9,.7,.05,'#f2e2c4');ib(-4.85,.75,.6,.05,.7,1.6,'#f2e2c4');ib(-3.95,.75,.6,.05,.7,1.6,'#f2e2c4');
   ANA=mkFig(0xd98aa5,0x3b2a22);ANA.visible=false;IN.add(ANA);
   BEB=mkFig(0xf5d3a8,0x7a5a3c);BEB.visible=false;IN.add(BEB);
@@ -2352,8 +2463,13 @@ HA.berco=()=>{if(!S.fam)return;S.fam.bstate='crib';toast('Colocou o bebê no ber
 function renderWardH(){
   const w=$('hmWard');w.hidden=!HWARD;
   if(!HWARD){w.innerHTML='';return}
-  w.innerHTML='<b>Roupa:</b> '+outOwn().map(i=>'<button data-i="'+i+'" aria-label="'+HOUTN[i]+'" style="background:'+HOUT[i]+';width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-left:6px"></button>').join('')+' <button data-c="1" style="margin-left:6px">Fechar</button>';
-  w.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.outfit=+b.dataset.i;if(AV)AV.userData.bodyM.color.set(HOUT[S.outfit]);save()});
+  const look=meuLook();
+  w.innerHTML=Object.keys(LOOK).map(k=>'<button data-s="'+k+'" style="margin:2px">'+LOOK[k].t+': '+LOOK[k].i[look[k]][0]+' &#9654;</button>').join('')+' <button data-c="1" style="margin:2px">Fechar</button>';
+  w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.s,meus=Object.keys(LOOK[k].i).filter(id=>temPeca(k,id));
+    S.look=meuLook();S.look[k]=meus[(meus.indexOf(S.look[k])+1)%meus.length];
+    applyOut();save();renderWardH();
+  });
   w.querySelector('[data-c]').onclick=()=>{HWARD=false;renderWardH()};
 }
 const HACT={quarto:[['cama',()=>S.nd.sleep?'Acordar':'Dormir'],['roupa',()=>'Roupa']],banheiro:[['chuveiro',()=>'Tomar banho'],['vaso',()=>'Usar o vaso'],['pia',()=>'Lavar as mãos']],cozinha:[['geladeira',()=>'Pegar lanche'],['fogao',()=>'Cozinhar'],['mesa',()=>'Comer'],['sofa',()=>'Sentar no sofá'],['tv',()=>'Ligar TV']]};
@@ -2542,7 +2658,7 @@ function enterHome(id){
   AV.position.set(0,0,.5);HLIE=false;HTGT=[0,.5];HH=0;AV.rotation.y=0;
   setZone('quarto',true);
   if(S.nd.sleep){walk('cama',true);AV.position.set(HTGT[0],.85,HTGT[1])}
-  AV.userData.bodyM.color.set(HOUT[S.outfit||0]);
+  vestirBoneco(AV.userData.boneco,meuLook());
   const own=h.owner==='player';
   ANA.visible=!!(S.fam&&own);ANA.position.set(2.2,0,-2.4);ANA.rotation.y=0;
   BEB.visible=!!(S.fam&&S.fam.baby&&own);BEB.position.set(0,0,1.2);
@@ -2964,6 +3080,12 @@ function mpSetPlayer(id,data){
   p.targetPose=data.pose==='maos'||data.pose==='pe'?data.pose:'';
   p.helmet=!!data.helmet;p.vest=!!data.vest;
   if(p.person)setArmorVisual(p.root,p.helmet,p.vest);
+  const look=lookValido(data.look),chave=Object.values(look).join();
+  if(p.look!==chave){
+    p.look=chave;
+    if(p.person)vestirBoneco(p.person,look);
+    else if(p.vehicleModel&&p.vehicleModel.k)vestirPiloto(p.vehicleModel.k,look);
+  }
   if(p.name!==name){p.name=name;setLabel(p.tag,name,'#18202b')}
   p.tag.position.y=mode==='veh'?3:2.7;
   if(city===(S.city||'loc'))p.warned='';
@@ -3161,6 +3283,7 @@ function mpSend(){
     helmet:armorCharge('helmet')>0,
     vest:armorCharge('vest')>0,
     city:S.city||'loc',
+    look:meuLook(),
     name:(S.name||'Jogador').slice(0,20)
   };
   for(const [id,conn] of MULTI.connections){
