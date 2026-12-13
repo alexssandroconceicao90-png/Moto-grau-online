@@ -275,7 +275,7 @@ try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const VEH=[
-{id:'b1',kind:'bike',n:'Urbana 125',t:'naked',c:'#1D9E75',top:34,acc:16,turn:2.4,gr:3.2,price:0},
+{id:'b1',kind:'bike',n:'Urbana 125',t:'naked',c:'#E11D12',top:34,acc:16,turn:2.4,gr:3.2,price:0},
 {id:'b2',kind:'bike',n:'Naked 300',t:'naked',c:'#378ADD',top:40,acc:19,turn:2.3,gr:2.6,price:12000},
 {id:'b3',kind:'bike',n:'Naked 700',t:'naked',c:'#7F77DD',top:46,acc:23,turn:2.2,gr:2,price:28000},
 {id:'b4',kind:'bike',n:'Trail 300',t:'trail',c:'#BA7517',top:38,acc:17,turn:2.2,gr:2.8,price:18000},
@@ -1470,7 +1470,58 @@ function findCtx(){
   for(const h of H)if(dist(px,pz,h.door[0],h.door[1])<6)return {k:'house',h,l:(h.forSale?'Ver ':'Entrar em ')+h.name};
   return null;
 }
+/* ===== Primeira pessoa na moto: mãos no guidão, desenhadas no espaço da câmera ===== */
+let FPV=null,FPVK=null;
+function montarFpv(cor){
+  const g=new T.Group(),giro=new T.Group(),base=new T.Group(),maos=new T.Group();
+  /* x e y de -1 a 1 na tela; d = distância da câmera */
+  const P=(x,y,d)=>new T.Vector3(x*1.068*d,y*.601*d,-d);
+  const piv=P(0,-.56,.92);giro.position.copy(piv);base.position.set(-piv.x,-piv.y,-piv.z);giro.add(base);base.add(maos);g.add(giro);
+  const barra=(p,a,b,r,c,r2)=>{const m=new T.Mesh(new T.CylinderGeometry(r2||r,r,1,10),mat(c));p.add(m);setLimb(m,a,b);return m};
+  const bola=(p,pos,r,c,sx,sy,sz)=>{const m=new T.Mesh(new T.SphereGeometry(r,16,12),mat(c));m.position.copy(pos);m.scale.set(sx||1,sy||1,sz||1);p.add(m);return m};
+  const caixa=(p,pos,w,h,l,c)=>{const m=bx(p,w,h,l,c,pos.x,pos.y,pos.z);return m};
+  const PELE='#c98e64',PRETO='#17181c',METAL='#b9bfc8';
+  barra(base,P(-.09,-.56,.92),P(.09,-.56,.92),.018,METAL);
+  [-1,1].forEach(s=>{
+    barra(base,P(s*.09,-.56,.92),P(s*.2,-.43,.92),.016,METAL);
+    barra(base,P(s*.2,-.43,.92),P(s*.35,-.4,.9),.016,METAL);
+    barra(base,P(s*.35,-.4,.9),P(s*.56,-.43,.88),.027,PRETO);
+    bola(base,P(s*.565,-.431,.879),.026,METAL);
+    caixa(base,P(s*.31,-.395,.9),.055,.05,.05,PRETO);
+    barra(base,P(s*.32,-.33,.94),P(s*.55,-.32,.96),.008,PRETO);
+    bola(base,P(s*.55,-.32,.96),.012,PRETO);
+    barra(base,P(s*.31,-.4,.92),P(s*.06,-.66,.95),.005,PRETO);
+    barra(base,P(s*.09,-.56,.93),P(s*.11,-1.05,.97),.02,METAL);
+    /* mão fechada no punho, antebraço e manga */
+    bola(maos,P(s*.455,-.385,.868),.038,PELE,1.35,.9,1);
+    for(let i=0;i<4;i++){const x=s*(.405+i*.033);barra(maos,P(x,-.365,.845),P(x,-.475,.855),.0115,PELE);bola(maos,P(x,-.475,.855),.0115,PELE)}
+    barra(maos,P(s*.41,-.43,.86),P(s*.355,-.455,.885),.014,PELE);
+    barra(maos,P(s*.475,-.43,.87),P(s*.83,-1.02,.67),.03,PELE,.052);
+    bola(maos,P(s*.475,-.43,.87),.031,PELE);
+    barra(maos,P(s*.79,-.955,.692),P(s*1.02,-1.45,.55),.058,'#22252d',.066);
+  });
+  caixa(base,P(.31,-.362,.89),.018,.012,.022,'#e24b4a');
+  caixa(base,P(0,-.45,.95),.13,.07,.035,PRETO);
+  caixa(base,P(0,-.445,.928),.08,.032,.004,'#2ee58a');
+  caixa(base,P(0,-.57,.91),.2,.035,.06,PRETO);
+  /* tanque e tampa ficam parados */
+  bola(g,P(0,-1.02,.76),.1,cor,2.1,1,2.5);
+  bola(g,P(0,-.93,.86),.08,cor,1.7,.8,1.4);
+  const aro=new T.Mesh(new T.CylinderGeometry(.052,.052,.022,20),mat(METAL));aro.position.copy(P(0,-.78,.73));g.add(aro);
+  const tampa=new T.Mesh(new T.CylinderGeometry(.034,.034,.03,20),mat('#8b919b'));tampa.position.copy(aro.position);g.add(tampa);
+  return {g,guidao:giro,maos,cor};
+}
+function primeiraPessoa(ativa){
+  if(FPVK&&(!ativa||FPVK!==pv.k)){FPVK.b.visible=true;FPVK=null}
+  if(!ativa){if(FPV)FPV.g.visible=false;return}
+  if(!FPV||FPV.cor!==pv.def.c){if(FPV&&FPV.g.parent)FPV.g.parent.remove(FPV.g);FPV=montarFpv(pv.def.c)}
+  if(FPV.g.parent!==cam)cam.add(FPV.g);
+  FPVK=pv.k;FPVK.b.visible=false;FPV.g.visible=true;
+  FPV.guidao.rotation.y=pv.k.st.rotation.y;
+  FPV.maos.visible=!(holding&&S.stunt==='maos');
+}
 function updCam(dt){
+  primeiraPessoa(mode==='veh'&&S.cam==='fp'&&pv.kind==='bike');
   const sp=mode==='veh'?Math.abs(pv.v):0;
   cam.fov=62+Math.min(9,sp*.16);
   /* no alto, enxerga mais longe para o chão não sumir na neblina */
@@ -1479,7 +1530,7 @@ function updCam(dt){
   if(mode==='veh'&&S.cam==='fp'){
     if(cam.parent!==pv.root)pv.root.add(cam);
     cam.rotation.set(0,0,0);
-    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.78+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.12);cam.rotation.x=-.34;pv.k.rd.visible=false}
+    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.78+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.12);cam.rotation.x=-.24;pv.k.rd.visible=false}
     else cam.position.set(-.35,1.25,.1);
     return;
   }
