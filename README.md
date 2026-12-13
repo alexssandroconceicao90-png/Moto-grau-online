@@ -12,4 +12,6 @@ Jogo hospedado pelo GitHub Pages: <https://alexssandroconceicao90-png.github.io/
 - Cabem 8 jogadores por sala e até 16 salas abertas ao mesmo tempo.
 - A sala existe só enquanto o criador está com o jogo aberto.
 - Para se verem, os jogadores precisam estar na mesma cidade do jogo.
+- Perto da moto ou do carro de um amigo, use **Carona** para entrar; a moto leva 1 passageiro e o carro até 3.
+- Use **Sair da carona** para descer. As animações a pé também são sincronizadas.
 - A conexão usa o serviço público gratuito do PeerJS e pode ficar indisponível temporariamente.
