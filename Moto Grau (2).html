@@ -3446,7 +3446,7 @@ function updPatrulha(dt){
   for(const c of CARS){
     if(!c.police)continue;
     const d=dist(c.m.position.x,c.m.position.z,px,pz);
-    if(!c.desceu){if(stars>0&&alcancavel&&d<26&&vel<8)descerPm(c);continue}
+    if(!c.desceu){if(stars>0&&alcancavel&&d<42&&vel<12)descerPm(c);continue}
     if(S.jail||d>90){guardarPm(c);continue}
     const volta=stars<=0||!alcancavel||d>48||vel>14;
     for(const n of c.pms){
