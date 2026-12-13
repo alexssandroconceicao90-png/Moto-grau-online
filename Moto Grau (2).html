@@ -1453,7 +1453,7 @@ function updCam(dt){
   cam.lookAt(t.x+rx,alt+1.2,t.z+rz);
 }
 let AC=null,eo,ef,eg;
-let AIM=false,AIMK=0,AIMP=0;
+let AIM=false,AIMK=0,AIMP=0,AIM_TARGET=null;
 const GUNS={};
 const FLASHTEX=(()=>{try{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'#fff7c2');gr.addColorStop(.35,'#ffb938');gr.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)}catch(e){return null}})();
 function gunModel(id){
@@ -1486,6 +1486,7 @@ function gunFire(){
 }
 function updGun(dt){
   if(!AIM)AIMP+=(0-AIMP)*Math.min(1,dt*6);
+  updAim(dt);
   const id=S.weapon,show=mode==='foot'&&!!id;
   AIMK+=((AIM&&show?1:0)-AIMK)*Math.min(1,dt*10);
   Object.keys(GUNS).forEach(k=>{if(k!==id)GUNS[k].G.visible=false});
@@ -1503,6 +1504,47 @@ function updGun(dt){
   plP.arms[1].rotation.x=.9+AIMK*.45;
   plP.arms[0].rotation.x=AIMK*.9;
   if(!show){e.was=false}
+}
+function aimTargetValid(n){
+  return !!n&&n.stun<=0&&n.person&&n.person.g.visible&&dist(pl.x,pl.z,n.person.g.position.x,n.person.g.position.z)<=(WEAP[S.weapon]||WEAP.pistola).range;
+}
+function findAimTarget(){
+  const w=WEAP[S.weapon]||WEAP.pistola,fx=-Math.sin(pl.h),fz=-Math.cos(pl.h);
+  let best=null,score=Infinity;
+  for(const n of NPC){
+    if(n.stun>0||!n.person.g.visible)continue;
+    const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
+    if(d<1||d>w.range)continue;
+    const forward=(dx*fx+dz*fz)/d;
+    if(forward<.35)continue;
+    const candidate=d+(1-forward)*w.range*.7;
+    if(candidate<score){score=candidate;best=n}
+  }
+  return best;
+}
+function updAim(dt){
+  if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
+  if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();
+  if(!AIM_TARGET)return;
+  const p=AIM_TARGET.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
+  const heading=Math.atan2(-dx,-dz);
+  pl.h+=angd(heading,pl.h)*Math.min(1,dt*10);
+  plP.g.rotation.y=pl.h;
+  AIMP=clamp(Math.atan2(p.y+1.1-1.2,d),-.6,.6);
+}
+function updAimMarker(){
+  const marker=$('xh');
+  if(!AIM||!AIM_TARGET||!aimTargetValid(AIM_TARGET)){
+    marker.style.left='50%';
+    marker.style.top=(50-Math.tan(AIMP)/Math.tan(39*Math.PI/180)*50)+'%';
+    marker.style.borderColor='rgba(255,255,255,.9)';
+    return;
+  }
+  const p=AIM_TARGET.person.g.position.clone();p.y+=1.1;p.project(cam);
+  const rect=$('wrap').getBoundingClientRect();
+  marker.style.left=((p.x*.5+.5)*rect.width)+'px';
+  marker.style.top=((-p.y*.5+.5)*rect.height)+'px';
+  marker.style.borderColor='#ffbe0b';
 }
 function audioInit(){
   if(AC||!S.sound)return;
@@ -1639,17 +1681,25 @@ function doShoot(){
   if(mode!=='foot'||!S.weapon||shootCD>0)return;
   if(S.ammo<=0){toast('Sem munição');shootCD=.6;return}
   const w=WEAP[S.weapon];S.ammo--;shootCD=w.cd;beep(180,.08);gunshot(pl.x,pl.z);gunFire();
-  const fx=-Math.sin(pl.h),fz=-Math.cos(pl.h);
+  let heading=pl.h,fx=-Math.sin(heading),fz=-Math.cos(heading);
   let best=null,bd=w.range;
-  const P=AIMK>.5?AIMP:0;
-  for(const n of NPC){
-    if(n.stun>0)continue;const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
-    if(d>w.range||d<.5)continue;
-    const al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>0&&la<.45+al*Math.tan(w.spread*(AIMK>.5?.35:1))&&Math.abs(1.2+al*Math.tan(P)-1.1)<.9&&al<bd){best=n;bd=al}
+  let P=AIMK>.5?AIMP:0;
+  if(AIM&&aimTargetValid(AIM_TARGET)){
+    best=AIM_TARGET;
+    const p=best.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z;
+    bd=Math.hypot(dx,dz);heading=Math.atan2(-dx,-dz);
+    fx=-Math.sin(heading);fz=-Math.cos(heading);
+    P=Math.atan2(p.y+1.1-1.2,bd);
+  }else{
+    for(const n of NPC){
+      if(n.stun>0)continue;const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
+      if(d>w.range||d<.5)continue;
+      const al=dx*fx+dz*fz,la=Math.abs(dx*fz-dz*fx);if(al>0&&la<.45+al*Math.tan(w.spread*(AIMK>.5?.35:1))&&Math.abs(1.2+al*Math.tan(P)-1.1)<.9&&al<bd){best=n;bd=al}
+    }
   }
   const len=best?bd:w.range;
-  tracer.visible=true;tracer.scale.z=len;tracer.position.set(pl.x+fx*len/2,1.2+Math.tan(P)*len/2,pl.z+fz*len/2);tracer.rotation.order='YXZ';tracer.rotation.set(-P,pl.h,0);tracer.userData.t=.07;
-  if(best){best.stun=9;crime(best.role==='police'?3:2,'Tiro em uma pessoa',pl.x,pl.z)}
+  tracer.visible=true;tracer.scale.z=len;tracer.position.set(pl.x+fx*len/2,1.2+Math.tan(P)*len/2,pl.z+fz*len/2);tracer.rotation.order='YXZ';tracer.rotation.set(-P,heading,0);tracer.userData.t=.07;
+  if(best){best.stun=9;if(best===AIM_TARGET)AIM_TARGET=null;crime(best.role==='police'?3:2,'Tiro em uma pessoa',pl.x,pl.z)}
   else crime(1,'Disparo de arma',pl.x,pl.z);
 }
 function step(dt){
@@ -2999,7 +3049,7 @@ function frame(t){
   if(!running)return;
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(!mdOpen)step(dt);
-  mpTick(dt);updCam(dt);audioUpd();updFlames(dt);
+  mpTick(dt);updCam(dt);updAimMarker();audioUpd();updFlames(dt);
   if(mode==='cabin'&&CAB){gr.render(CAB,CABCAM)}else if(mode==='shop'&&SHOW){gr.render(SHOW,SHCAM)}else if(mode==='home'&&IN){gr.render(IN,CAM2)}else{gr.render(sc,cam);drawHud()}
   raf=requestAnimationFrame(frame);
 }
@@ -3048,7 +3098,7 @@ $('reset').onclick=()=>{
 ACT.mbuy=d=>{const w=WEAP[d.id];if(!w)return;const mp=Math.round(w.price*.6/50)*50;if(S.money<mp)return toast('Dinheiro insuficiente');if(S.weapons.includes(d.id))return toast('Você já tem essa arma');S.money-=mp;S.weapons.push(d.id);S.weapon=d.id;S.ammo+=20;save();refresh();toast('Arma comprada no mercado negro')};
 $('shm').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f)f(b.dataset,b)});
 $('run').addEventListener('pointerdown',()=>{RUN=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('run').addEventListener(ev,()=>{RUN=false}));
-$('aim').onclick=()=>{AIM=!AIM;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
+$('aim').onclick=()=>{AIM=!AIM;AIM_TARGET=null;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
 $('act').onclick=()=>{
   const c=findCtx();if(!c)return;
   if(c.k==='seat'){sitDown(c.sd);return}

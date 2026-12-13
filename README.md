@@ -14,4 +14,5 @@ Jogo hospedado pelo GitHub Pages: <https://alexssandroconceicao90-png.github.io/
 - Para se verem, os jogadores precisam estar na mesma cidade do jogo.
 - Perto da moto ou do carro de um amigo, use **Carona** para entrar; a moto leva 1 passageiro e o carro até 3.
 - Use **Sair da carona** para descer. As animações a pé também são sincronizadas.
+- A pé e com uma arma equipada, toque em **Mirar** para travar a mira no NPC à frente e em **Atirar** para disparar.
 - A conexão usa o serviço público gratuito do PeerJS e pode ficar indisponível temporariamente.
