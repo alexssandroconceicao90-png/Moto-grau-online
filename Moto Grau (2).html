@@ -72,13 +72,25 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
 #game>#bar{position:absolute;left:8px;top:60px;z-index:3;width:250px;margin:0!important;gap:4px!important}
 #game>#bar button{height:32px!important;font-size:12px;padding:0}
 #game>#chips{position:absolute;left:8px;top:96px;z-index:3;width:250px;margin:0!important;gap:4px!important}
-#game #chips button{font-size:11px!important;padding:0 2px!important;overflow:hidden}
+#game #chips button{font-size:10px!important;padding:0 2px!important;overflow:hidden}
 #game>#ctl{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;display:flex!important;justify-content:space-between;align-items:flex-end;margin:0!important;pointer-events:none}
 #ctl>*{pointer-events:auto}
 #ctl>.grid2{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:6px;width:270px}
 #ctl>.grid2>button{flex:0 0 86px;height:44px!important;font-size:12px;padding:0 4px}
 #ctl>.grid2>#act{flex-basis:178px}
 #ctl button:not(.pri):not(.on),#bar button:not(.pri):not(.on),#chips button:not(.pri):not(.on){background:rgba(14,16,24,.66);color:#fff}
+/* ===== Visual na moto: botões redondos e velocímetro ===== */
+#game.moto #mnt,#game.moto #cut,#game.moto #st,#game #camb{font-size:0;border-radius:50%!important;border:2px solid rgba(255,255,255,.35)!important;background-color:rgba(14,16,24,.55)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:62%!important}
+#game.moto #ctl>.grid2>#mnt{flex:0 0 52px;height:52px!important;align-self:center;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2724%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M25%2024h17M36%2024v7M42%2024v5%27/%3E%3C/svg%3E")!important}
+#game.moto #ctl>.grid2>#cut{flex:0 0 72px;height:72px!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%2034a18%2018%200%201%201%2034%200%27/%3E%3Cpath%20d%3D%27M24%2030l10-11%27/%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2730%27%20r%3D%272.5%27/%3E%3C/svg%3E")!important}
+#game.moto #ctl>.grid2>#st{flex:0 0 72px;height:72px!important;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2715%27%20cy%3D%2737%27%20r%3D%277%27/%3E%3Ccircle%20cx%3D%2733%27%20cy%3D%2717%27%20r%3D%277%27/%3E%3Cpath%20d%3D%27M15%2037l8-12%2010-8M23%2025l-6-6%207-7%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%278%27%20r%3D%273%27/%3E%3C/svg%3E")!important}
+#game.moto #ctl>.grid2>#st.on,#game.moto #ctl>.grid2>#cut:active{background-color:rgba(31,200,110,.75)!important}
+#game.moto #dp button,#game.moto #dp>*{border-radius:50%}
+#game>#camb{position:absolute;right:8px;top:calc(37% + 74px);width:46px;height:46px;z-index:3;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%2715%27%20width%3D%2725%27%20height%3D%2719%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M31%2022l11-6v17l-11-6%27/%3E%3C/svg%3E")}
+#game>#camb[hidden]{display:none}
+#game #dash{min-width:128px}
+#gear{display:inline-block;min-width:22px;margin-right:8px;padding:1px 0;border-radius:6px;background:#2ee58a;color:#06210f;font-size:15px;font-weight:700;text-align:center;vertical-align:4px}
+#dbar{background:repeating-linear-gradient(90deg,#2ee58a 0 6px,transparent 6px 8px)!important}
 #game #mpHud{top:40px!important;left:50%!important;transform:translateX(-50%);white-space:nowrap}
 #game #dash{top:calc(37% + 8px)!important}
 #game #toasts{left:30%;right:24%;top:76px}
@@ -172,7 +184,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
   <p id="jobline" class="mut" style="margin:0 0 6px;min-height:20px"></p>
   <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
     <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5;display:flex;align-items:center;gap:6px"><button id="mpHudInfo" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Sala</button><button id="mpRide" type="button" hidden style="height:34px;background:rgba(10,12,18,.78);color:#fff">Pegar carona</button></div>
-    <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div></div>
+    <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="gear" title="Marcha">N</span><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div></div>
     <div id="shm" hidden style="position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(10,12,18,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px">
       <div id="shmN" style="font-size:16px;font-weight:600"></div>
       <div id="shmI" style="opacity:.8;margin:2px 0 8px"></div>
@@ -202,6 +214,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
     <div id="md" hidden></div>
   </div>
   <div id="chips" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0"></div>
+  <button id="camb" type="button" hidden aria-label="Trocar câmera">Câmera</button>
   <div id="ctl" style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;margin-top:10px;align-items:center">
     <div>
       <div id="dp" style="display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;justify-content:center">
@@ -401,8 +414,11 @@ function makeBike(s){
     setLimb(l1,new T.Vector3(k*.17,sh+.1,.32),new T.Vector3(k*.24,sh-.05,-.1));
     setLimb(l2,new T.Vector3(k*.24,sh-.05,-.1),new T.Vector3(k*.2,wr+.1,.08));
   });
-  const arms=[limb(b,.045,'#444441'),limb(b,.045,'#444441')];
-  const hands=[bx(b,.1,.08,.12,'#111111',0,0,0),bx(b,.1,.08,.12,'#111111',0,0,0)];
+  const arms=[limb(b,.042,'#c98e64'),limb(b,.042,'#c98e64')];
+  const hands=[bx(b,.09,.07,.1,'#c98e64',0,0,0),bx(b,.09,.07,.1,'#c98e64',0,0,0)];
+  /* tampa do tanque e painel, vistos em primeira pessoa */
+  cy(b,.075,.025,'#c9ced6',0,sh+.17,-.2);
+  bx(st,.16,.05,.1,'#15181f',0,.06,-.03);
   try{styleBike(b,st,rw,fw,c,wr,sh)}catch(e){}
   const k={root,b,rw,fw,st,wr,sh,sy,rd,arms,hands,flame};
   poseBike(k,0,null,0);
@@ -1462,9 +1478,9 @@ function updCam(dt){
   cam.far=260+alt*2;sc.fog.near=45+alt;sc.fog.far=fundo+alt*1.6;cam.updateProjectionMatrix();
   if(mode==='veh'&&S.cam==='fp'){
     if(cam.parent!==pv.root)pv.root.add(cam);
-    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.7+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.62);pv.k.rd.visible=false}
-    else cam.position.set(-.35,1.25,.1);
     cam.rotation.set(0,0,0);
+    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.78+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.12);cam.rotation.x=-.34;pv.k.rd.visible=false}
+    else cam.position.set(-.35,1.25,.1);
     return;
   }
   if(cam.parent!==sc)sc.add(cam);
@@ -1797,6 +1813,9 @@ function uiTick(){
   $('cityN').textContent=cityNow().n;
   const kmh=mode==='veh'&&pv?Math.round(Math.abs(pv.v)*3.6):0,mx=mode==='veh'&&pv?pv.def.top*3.6:100;
   $('spd').textContent=kmh;$('dv').textContent=kmh;$('dbar').style.width=Math.min(100,kmh/mx*100)+'%';$('dash').hidden=!(mode==='veh');
+  const naMoto=mode==='veh'&&pv.kind==='bike';
+  $('game').classList.toggle('moto',naMoto);$('camb').hidden=mode!=='veh';
+  $('gear').textContent=mode==='veh'&&kmh>0?Math.min(5,1+Math.floor(kmh/mx*5)):'N';
   const hp=clamp(S.hp,0,100);$('hpb').style.width=hp+'%';$('hpb').style.background=hp>50?'var(--ok)':hp>25?'#EF9F27':'#E24B4A';
   const c=findCtx(),a=$('act');
   a.hidden=!c;if(c)a.textContent=c.l;
@@ -3154,6 +3173,7 @@ function travaDeitado(){try{const p=screen.orientation.lock('landscape');if(p&&p
 document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull()},{once:true});
 $('fsb').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;const no=()=>toast('O visualizador bloqueou a tela cheia. Abra o link num navegador.');if(!f)return no();try{const p=f.call(d);if(p&&p.catch)p.catch(no)}catch(e){no()}};
 $('cfg1').onclick=()=>{applySet();show('cfg')};
+$('camb').onclick=()=>{S.cam=S.cam==='fp'?'tp':'fp';save()};
 $('cfg2').onclick=()=>{closeModal();running=false;cancelAnimationFrame(raf);save();holding=false;cutting=false;shooting=false;show('menu');setPreview();if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cback').onclick=()=>{show('menu');if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cA').onclick=()=>{S.ctrl='arrows';save();applySet()};
