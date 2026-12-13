@@ -111,6 +111,19 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
 #hm .hmtabs button{flex:1}
 #hm .hmw2{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(0,0,0,.4);border-radius:10px;padding:6px}
 .inhome #acel,.inhome #cut,.inhome #st,.inhome #act,.inhome #chips{display:none!important}
+#game.inhome.homeride #ctl>.grid2>#cut{display:block!important;flex:0 0 120px;height:56px!important}
+#game.inhome.casafp #hm .hmtabs{display:none!important}
+#game.inhome.casafp #hm{padding:8px 58px 8px 8px;gap:4px;font-size:11px;align-items:flex-end}
+#game.inhome.casafp #hm>*{width:190px;flex:0 0 auto}
+#game.inhome.casafp #hm .hmb{gap:1px;padding:4px 8px}
+#game.inhome.casafp #hm .hmr{grid-template-columns:54px 1fr}
+#game.inhome.casafp #hm .hmw{min-height:0}
+#game.inhome.casafp #hmActs{margin-top:0!important;gap:4px!important}
+#game.inhome.casafp #hmActs button{height:28px!important;flex:1 1 45%!important;padding:0 2px}
+#game.inhome.casafp.homeride #hmActs{display:none!important}
+#game.inhome #hmMoto{background:rgba(31,160,90,.85);font-weight:700;padding:8px 14px}
+#game.inhome #hm [hidden]{display:none!important}
+#game.inhome.homeride #dash{top:calc(37% + 30px)!important}
 #md{background:linear-gradient(160deg,#0a1224,#101c33)!important;border:1px solid #1fd1ff66!important;box-shadow:0 0 28px #1fd1ff33}
 .mh b{color:#7ff3ff;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
 .sb{background:linear-gradient(90deg,#0b3a52,#0d5570)!important;border:1px solid #1fd1ff!important;color:#e6fbff!important;box-shadow:0 0 10px #1fd1ff55}
@@ -207,6 +220,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
       <div class="hmp" id="hmProg" hidden><span id="hmPl"></span><i><b id="hmPb"></b></i></div>
       <div class="hmw2" id="hmWard" hidden></div>
       <div id="hmActs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+      <button type="button" id="hmMoto" hidden>Montar na moto</button>
       <div class="hmtabs"><button type="button" data-z="quarto">Quarto</button><button type="button" data-z="banheiro">Banheiro</button><button type="button" data-z="cozinha">Cozinha</button></div>
     </div>
     <div id="toasts"></div>
@@ -429,6 +443,7 @@ function makeBike(s){
   poseBike(k,0,null,0);
   return k;
 }
+function piloto(k,v){k.rd.visible=v;k.arms.forEach(a=>a.visible=v);k.hands.forEach(a=>a.visible=v)}
 function poseBike(k,phi,pose,up){
   k.rd.position.y=up;
   [-1,1].forEach((s,i)=>{
@@ -1306,7 +1321,7 @@ function updTrack(dt){
   if(x>TRACK.x1+100)pv.v*=Math.max(0,1-dt*.8);
   TRK.prev=x;
 }
-const PHYS={scrapeLimit:.8,scrapeSlow:.5,lean:1.2,diveK:.05,squatK:.025,nodRate:6,revHz:14,popGap:.09};
+const PHYS={scrapeLimit:.8,scrapeSlow:.5,lean:1.2,diveK:.05,squatK:.025,nodRate:6,revHz:10,popGap:.09};
 let FLAMES=null,FLT=0,LASTG=null,POPT=0,CUTCD=0,COMP=null,XG=null,XBP=null;
 const RANK_NPC=[{n:'Tuca do Leme',infl:900},{n:'Bia do Vidigal',infl:760},{n:'Negão da Gávea',infl:640},{n:'Lary de Botafogo',infl:510},{n:'Dudu de Ipanema',infl:420},{n:'Kiko do Arpoador',infl:330},{n:'Nanda do Jardim',infl:260},{n:'Rafa da Copa',infl:180},{n:'Pedrinho do Leblon',infl:120}];
 const RANK_TOP=Math.max(...RANK_NPC.map(x=>x.infl));
@@ -1406,11 +1421,11 @@ function updVeh(dt,sx,sy){
   }
   if(pv.kind==='bike'&&!pv.broken){
     FLT-=dt;
-    const cut=cutting&&sy>.1&&av>8,dec=sy<-.05&&pv.v>22;
+    const cut=cutting,dec=sy<-.05&&pv.v>22;
     if((cut||dec)&&FLT<=0){emitFlame(pv,cut?Math.min(1,av/top+.3):.6);FLT=cut?.06:.2+Math.random()*.2}
     SMT-=dt;const skid=(sy<-.5&&pv.v>12)||(Math.abs(steerS)>.6&&pv.v>12);
     if(skid&&SMT<=0){SMT=.06;emitFlame(pv,.5,'smoke')}
-    if(cut){CUTCD=Math.max(0,CUTCD-dt);if(CUTCD<=0){for(const n of NPC){if(n.stun>0)continue;const p=n.person.g.position;if(dist(p.x,p.z,pv.x,pv.z)<6){CUTCD=4;addInf(12);popSnd(1);reactBadge('Corte de giro! +12');break}}}}
+    if(cut&&av>8){CUTCD=Math.max(0,CUTCD-dt);if(CUTCD<=0){for(const n of NPC){if(n.stun>0)continue;const p=n.person.g.position;if(dist(p.x,p.z,pv.x,pv.z)<6){CUTCD=4;addInf(12);popSnd(1);reactBadge('Corte de giro! +12');break}}}}
   }
   const r=pv.root;
   r.position.set(pv.x,0,pv.z);r.rotation.y=pv.h;
@@ -1652,12 +1667,12 @@ function updCam(dt){
   if(mode==='veh'&&S.cam==='fp'){
     if(cam.parent!==pv.root)pv.root.add(cam);
     cam.rotation.set(0,0,0);
-    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.78+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10),-.12);cam.rotation.x=-.24;pv.k.rd.visible=false}
+    if(pv.kind==='bike'){cam.position.set(0,pv.k.sh+.78+(holding&&S.stunt==='pe'?.22:0)+Math.sin(time*22)*.005*Math.min(1,sp/10)+(cutting?Math.sin(time*63)*.012:0),-.12);cam.rotation.x=-.24+(cutting?Math.sin(time*71)*.004:0);piloto(pv.k,false)}
     else cam.position.set(-.35,1.25,.1);
     return;
   }
   if(cam.parent!==sc)sc.add(cam);
-  if(mode==='veh'&&pv.kind==='bike')pv.k.rd.visible=true;
+  if(mode==='veh'&&pv.kind==='bike')piloto(pv.k,true);
   const t=mode==='veh'?pv:pl,foot=mode==='foot';
   const dd=foot?4.5-1.9*AIMK:(pv.kind==='bike'?5.6:pv.kind==='plane'?13:7.5),hh=foot?2.3-.5*AIMK:(pv.kind==='bike'?2.4:pv.kind==='plane'?4.6:3.2);
   camH+=angd(t.h,camH)*Math.min(1,dt*(foot&&AIMK>.5?14:5));
@@ -1784,19 +1799,99 @@ function audioInit(){
     const xs=AC.createBufferSource();xs.buffer=noiseBuf();xs.loop=true;XBP=AC.createBiquadFilter();XBP.type='bandpass';XBP.frequency.value=600;XBP.Q.value=1.2;XG=AC.createGain();XG.gain.value=0;xs.connect(XBP);XBP.connect(XG);XG.connect(COMP);xs.start();
   }catch(e){AC=null;COMP=null;XG=null}
 }
+/* ===== Ronco da moto: um cilindro (um estouro por volta de ignição) + ressonância do escapamento ===== */
+let MS=null;
+function montarRonco(){
+  const n=40,re=new Float32Array(n),im=new Float32Array(n);
+  for(let k=1;k<n;k++){re[k]=Math.cos(k*.35)/Math.pow(k,.55);im[k]=Math.sin(k*.35)/Math.pow(k,.55)}
+  const onda=AC.createPeriodicWave(re,im);
+  const osc=AC.createOscillator(),sub=AC.createOscillator(),pre=AC.createGain(),dist=AC.createWaveShaper(),corte=AC.createGain(),vol=AC.createGain();
+  osc.setPeriodicWave(onda);sub.type='sine';
+  const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(2.6*x+.25)-.24}
+  dist.curve=c;pre.gain.value=1;osc.connect(pre);
+  /* ruído do escape pulsando no mesmo ritmo do motor */
+  const rs=AC.createBufferSource(),rbp=AC.createBiquadFilter(),rg=AC.createGain(),rm=AC.createGain();
+  rs.buffer=noiseBuf();rs.loop=true;rbp.type='bandpass';rbp.frequency.value=900;rbp.Q.value=.7;rg.gain.value=.25;rm.gain.value=.3;
+  rs.connect(rbp);rbp.connect(rg);osc.connect(rm);rm.connect(rg.gain);rg.connect(pre);
+  pre.connect(dist);
+  const formante=(f,q,g,tipo)=>{const b=AC.createBiquadFilter(),a=AC.createGain();b.type=tipo||'bandpass';b.frequency.value=f;b.Q.value=q;a.gain.value=g;dist.connect(b);b.connect(a);a.connect(corte);return b};
+  formante(150,3,.9);const f1=formante(300,5,1.5),f2=formante(380,6,1.1),lp=formante(900,.7,.45,'lowpass');
+  const sg=AC.createGain();sg.gain.value=.35;sub.connect(sg);sg.connect(corte);
+  corte.connect(vol);vol.gain.value=0;vol.connect(COMP);
+  osc.start();sub.start();rs.start();
+  MS={osc,sub,f1,f2,lp,rg,corte,vol,rpm:.12,prox:0,cortando:false,gear:0,ult:0,thr:false};
+}
+function estouro(t,v){
+  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();
+  src.buffer=noiseBuf();bp.type='lowpass';bp.frequency.value=2600+Math.random()*900;
+  g.gain.setValueAtTime(.55*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.055);
+  src.connect(bp);bp.connect(g);g.connect(COMP);src.start(t,Math.random());src.stop(t+.06);
+  const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(55,t+.05);
+  og.gain.setValueAtTime(.5*v,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(og);og.connect(COMP);o.start(t);o.stop(t+.08);
+}
+/* sp = velocidade de 0 a 1; acel = acelerando; cortar = segurando o corte de giro */
+function roncoMoto(sp,acel,cortar,escala){
+  if(!MS)montarRonco();
+  const t=AC.currentTime,dt=Math.min(.1,Math.max(0,t-MS.ult));MS.ult=t;
+  const g=Math.min(4,Math.floor(sp*5)),r=Math.max(0,Math.min(1,sp*5-g));
+  let alvo;
+  if(cortar)alvo=1;
+  else if(sp<.02)alvo=acel?.75:.1+Math.sin(time*7)*.012;
+  else alvo=(g?.42:.16)+(g?.5:.76)*r*(acel?1:.8);
+  MS.rpm+=(alvo-MS.rpm)*Math.min(1,dt*(alvo>MS.rpm?(cortar?14:7):3.5));
+  const rpm=MS.rpm,carga=acel||cortar?1:.55;
+  if(MS.cortando!==(cortar&&rpm>.8)){
+    MS.cortando=cortar&&rpm>.8;
+    const p=MS.corte.gain;p.cancelScheduledValues(t);p.setValueAtTime(1,t);MS.prox=t+.02;
+  }
+  /* corta de giro: falha a ignição e estoura na volta, agendado no relógio do áudio */
+  if(MS.cortando){
+    const per=1/PHYS.revHz;
+    if(MS.prox<t)MS.prox=t+.01;
+    while(MS.prox<t+.18){
+      const a=MS.prox,d=per*(.9+Math.random()*.2),p=MS.corte.gain;
+      p.setValueAtTime(1.15,a);p.setValueAtTime(1.15,a+d*.45);p.linearRampToValueAtTime(.08,a+d*.52);p.setValueAtTime(.08,a+d*.96);
+      estouro(a,(.75+Math.random()*.35)*(escala||1));
+      MS.prox+=d;
+    }
+  }
+  if(!cortar&&MS.thr&&!acel&&rpm>.6&&sp>.15)for(let i=0;i<4;i++)estouro(t+.08+i*.07+Math.random()*.03,.35-i*.06);
+  if(g!==MS.gear){if(g>MS.gear&&!cortar&&acel){const p=MS.corte.gain;p.cancelScheduledValues(t);p.setValueAtTime(.2,t);p.linearRampToValueAtTime(1,t+.11);estouro(t+.01,.5)}MS.gear=g}
+  MS.thr=acel||cortar;
+  const f=23+rpm*64+(MS.cortando?((time*PHYS.revHz)%1>.5?-7:0):0);
+  MS.osc.frequency.setTargetAtTime(f,t,.025);MS.sub.frequency.setTargetAtTime(f*2,t,.025);
+  MS.f1.frequency.setTargetAtTime(250+rpm*90,t,.05);MS.f2.frequency.setTargetAtTime(330+rpm*130,t,.05);
+  MS.lp.frequency.setTargetAtTime(500+rpm*1500*carga,t,.05);
+  MS.vol.gain.setTargetAtTime((.16+rpm*.2)*carga*(escala||1),t,.03);
+}
+function calaRonco(){
+  if(!MS)return;const t=AC.currentTime;
+  MS.vol.gain.cancelScheduledValues(t);MS.vol.gain.setTargetAtTime(0,t,.04);MS.corte.gain.cancelScheduledValues(t);MS.corte.gain.setValueAtTime(1,t);
+  MS.cortando=false;MS.rpm=.12;MS.thr=false;
+}
 function audioUpd(){
   if(!AC)return;
   if(AC.state==='suspended'){try{AC.resume()}catch(e){}}
-  if(!S.sound||mode!=='veh'||!running||mdOpen){eg.gain.value=0;if(XG)XG.gain.value=0;return}
-  const bike=pv.kind==='bike',sp=Math.abs(pv.v)/pv.def.top,g=Math.min(4,Math.floor(sp*5)),r=sp*5-g;
-  let rpm=.25+.75*(throttle>.1?r:r*.8),gain=.05+.07*sp,xg=(.025+.06*sp)*(throttle>.1?1.5:.7);
+  const emCasa=mode==='home'&&HRIDE;
+  if(!S.sound||(mode!=='veh'&&!emCasa)||!running||mdOpen){eg.gain.value=0;if(XG)XG.gain.value=0;calaRonco();return}
+  const bike=pv.kind==='bike',sp=emCasa?Math.min(.12,Math.abs(HVEL)/40):Math.abs(pv.v)/pv.def.top;
+  const acel=emCasa?HACC:throttle>.1;
+  if(bike&&!pv.broken){
+    eg.gain.value=0;if(XG)XG.gain.value=0;
+    roncoMoto(Math.min(1,sp),acel,cutting,emCasa?.7:1);
+    const g=Math.min(4,Math.floor(sp*5));
+    if(g!==LASTG){if(LASTG!=null&&sp>.2&&mode==='veh')emitFlame(pv,.5);LASTG=g}
+    return;
+  }
+  calaRonco();
+  const g=Math.min(4,Math.floor(sp*5)),r=sp*5-g;
+  let rpm=.25+.75*(acel?r:r*.8),gain=.05+.07*sp,xg=(.025+.06*sp)*(acel?1.5:.7);
   if(cutting){
     rpm=1;const on=((time*PHYS.revHz)%1)<.45;gain=on?.12:.015;xg=on?.18:.02;
-    if(time-POPT>PHYS.popGap){POPT=time;popSnd(bike?1:.6)}
+    if(time-POPT>PHYS.popGap){POPT=time;popSnd(.6)}
   }
   eo.frequency.value=(bike?90:55)+rpm*(bike?260:170);eg.gain.value=gain;
   if(XG){XBP.frequency.value=260+rpm*700+sp*300;XG.gain.value=xg}
-  if(g!==LASTG){if(LASTG!=null&&bike&&sp>.2&&mode==='veh')emitFlame(pv,.5);LASTG=g}
 }
 function beep(f,d){
   if(!AC||!S.sound)return;
@@ -2391,16 +2486,31 @@ function applyOut(){
 let IN=null,CAM2=null,AV=null,IMESH=[],HID=null,HZ='quarto',HBUSY=null,HWARD=false,TVC=null,TVTEX=null,TVT=0,HTGT=[0,0.5],HLIE=false,HLOOK=[0,1,0];
 const HZONE={quarto:{p:[-1.6,3.1,3.8],t:[-5,.9,-2.6]},banheiro:{p:[-2.6,2.7,4.6],t:[-5.3,.9,3.2]},cozinha:{p:[3.6,2.8,4.5],t:[2.2,.9,-2.2]}};
 const HSPOT={berco:[-4.4,.6],cama:[-5,-3.6],roupa:[-5.2,-.5],vaso:[-5.2,3.6],pia:[-3.2,3.9],chuveiro:[-5,1.8],geladeira:[4.9,-3.2],fogao:[3.2,-3.4],mesa:[1.5,-.2],sofa:[3.6,1.9],tv:[4.6,1.9]};
+const HOBJ={vaso:[-6,3.6],pia:[-3.2,4.5],chuveiro:[-5.8,1.8],geladeira:[5.5,-4.2],fogao:[3.2,-4.5],mesa:[1.5,-.2],sofa:[3.6,1.9]};
 const HZ_OF={cama:'quarto',roupa:'quarto',vaso:'banheiro',pia:'banheiro',chuveiro:'banheiro',geladeira:'cozinha',fogao:'cozinha',mesa:'cozinha',sofa:'cozinha',tv:'cozinha'};
 function ib(x,y,z,w,h,d,c,id,mat){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat||new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);IN.add(m);if(id){m.userData.id=id;IMESH.push(m)}return m}
 function buildInterior(){
   if(IN)return;
-  IN=new T.Scene();IN.background=new T.Color(0xf2ece2);
+  IN=new T.Scene();IN.background=new T.Color(0x9fd0f5);
   IN.add(new T.HemisphereLight(0xfff6e8,0x8a7258,.95));
   const sun=new T.DirectionalLight(0xfff1d6,.6);sun.position.set(-4,6,-6);IN.add(sun);
-  CAM2=new T.PerspectiveCamera(58,W/Hh,.05,60);
-  ib(0,-.05,0,14,.1,10,'#c9a77a');
-  ib(0,1.5,-5,14,3,.2,'#efe9df');ib(0,1.5,5,14,3,.2,'#efe9df');ib(-7,1.5,0,.2,3,10,'#efe9df');ib(7,1.5,0,.2,3,10,'#efe9df');
+  CAM2=new T.PerspectiveCamera(58,W/Hh,.05,60);CAM2.rotation.order='YXZ';IN.add(CAM2);
+  ib(0,-.05,0,14,.1,10,'#b8834f');
+  for(let z=-4.5;z<5;z+=.5)ib(0,.002,z,14,.002,.02,'#8a5c34');
+  for(let i=0;i<40;i++)ib(-6.5+(i*5.3)%13,.003,-4.75+(i%20)*.5,.025,.002,.48,'#8a5c34');
+  ib(0,1.5,-5,14,3,.2,'#aab4c0');ib(0,1.5,5,14,3,.2,'#aab4c0');ib(-7,1.5,0,.2,3,10,'#aab4c0');ib(7,1.5,0,.2,3,10,'#aab4c0');
+  const teto=new T.Mesh(new T.PlaneGeometry(14,10),new T.MeshBasicMaterial({color:0xdfe3e8}));teto.rotation.x=Math.PI/2;teto.position.y=3.01;IN.add(teto);
+  /* paredes internas com vão: só aparecem em primeira pessoa */
+  PAREDES=[ib(-1.9,1.5,-3.75,.16,3,2.5,'#9aa5b3'),ib(-1.9,1.5,4.1,.16,3,1.8,'#9aa5b3'),ib(-1.9,2.65,.35,.16,.7,5.7,'#9aa5b3'),ib(-2.65,1.5,2.6,1.5,3,.14,'#9aa5b3')];
+  /* porta da rua aberta, com o quintal lá fora */
+  ib(6.88,1.2,-1.5,.04,2.4,1.7,null,'porta',new T.MeshBasicMaterial({color:0x9fd0f5}));
+  ib(6.85,.25,-1.5,.04,.5,1.7,null,'porta',new T.MeshBasicMaterial({color:0x8d8a83}));
+  ib(6.84,.8,-1.5,.04,.6,1.7,null,'porta',new T.MeshBasicMaterial({color:0x4f7d3f}));
+  for(const z of [-2.4,-.6])ib(6.82,1.25,z,.14,2.5,.12,'#6b4a2b','porta');
+  ib(6.82,2.5,-1.5,.14,.14,1.92,'#6b4a2b','porta');
+  ib(6.35,1.2,-2.42,.95,2.35,.08,'#8c6a48','porta');
+  /* armários da cozinha */
+  ib(1,.45,-4.55,2,.9,.65,'#d9d4ca');ib(1,.93,-4.55,2.05,.05,.7,'#4a4d55');ib(1,2.2,-4.75,2,.8,.4,'#d9d4ca');
   const gl=new T.MeshBasicMaterial({color:0xcfe9f5});
   ib(0,1.35,-4.88,7,1.5,.05,null,null,gl);ib(0,1.35,4.88,7,1.5,.05,null,null,gl);
   ib(2.5,.01,1.4,3,.02,2.2,'#b89a7a');
@@ -2449,9 +2559,9 @@ function mkFig(bc,hc,sc){
   return g;
 }
 function setZone(z,instant){HZ=z;if(instant){const zn=HZONE[z];CAM2.position.set(zn.p[0],zn.p[1],zn.p[2]);HLOOK=[zn.t[0],zn.t[1],zn.t[2]]}}
-function walk(id,lie){HTGT=HSPOT[id]||HTGT;HLIE=!!lie;if(HZ_OF[id])setZone(HZ_OF[id])}
+function walk(id,lie){if(HRIDE)return;HTGT=HSPOT[id]||HTGT;HLIE=!!lie;if(HZ_OF[id])setZone(HZ_OF[id])}
 function wake(){S.nd.sleep=false;HLIE=false;HTGT=[-3.9,-3.6]}
-function busyAct(label,secs,fn,id){if(HBUSY){toast('Ocupado: '+HBUSY.label);return}if(S.nd.sleep)return toast('Você está dormindo');HBUSY={label,left:secs,total:secs,fn};walk(id)}
+function busyAct(label,secs,fn,id){if(HBUSY){toast('Ocupado: '+HBUSY.label);return}if(S.nd.sleep)return toast('Você está dormindo');HBUSY={label,left:secs,total:secs,fn,id};walk(id)}
 const HA={
   cama(){const nd=S.nd;if(nd.sleep){wake();toast('Você acordou');return}if(nd.en>=100)return toast('Você já está descansado');nd.sleep=true;walk('cama',true);toast('Dormindo. Toque na cama para acordar.')},
   roupa(){HWARD=!HWARD;walk('roupa')},
@@ -2594,6 +2704,131 @@ function updWalkers(dt){
 }const HSOL=[[-5,-3.6,1.2,1],[-4.4,.6,.5,.85],[-6.55,-.5,.5,1],[-6,3.6,.45,.45],[-3.2,4.5,.8,.45],[-5.8,1.8,.8,.8],[5.5,-4.2,.5,.5],[3.2,-4.5,1.2,.5],[1.5,-.2,.9,.6],[3.6,1.9,.6,1.2]];
 function hClear(x,z){if(Math.abs(x)>6.6||Math.abs(z)>4.6)return false;for(const [cx,cz,hw,hd] of HSOL){if(Math.abs(x-cx)<hw+.3&&Math.abs(z-cz)<hd+.3)return false}return true}
 const HLBL={ana:()=>'Beijar a Ana',bebe:()=>{const st=S.fam&&S.fam.bstate;return st==='carry'?'Colocar no chão':st==='crib'?'Tirar do berço':'Pegar no colo'},berco:()=>'Colocar no berço',cama:()=>S.nd.sleep?'Acordar':'Dormir',roupa:()=>'Trocar roupa',vaso:()=>'Usar o vaso',pia:()=>'Lavar as mãos',chuveiro:()=>'Tomar banho',geladeira:()=>'Pegar lanche',fogao:()=>'Cozinhar',mesa:()=>'Comer',sofa:()=>'Sentar no sofá',tv:()=>'Ligar / trocar TV'};
+/* ===== Casa em primeira pessoa: mãos, e moto que roda dentro de casa ===== */
+let PAREDES=[],HMAOS=null,HMOTO=null,HRIG=null,HRIDE=false,HVEL=0,HACC=false,HPASSO=0,HPITCH=0,HARRASTO=0;
+const PSOL=[[-1.9,-3.75,.08,1.25],[-1.9,4.1,.08,.9],[-2.65,2.6,.75,.07]];
+const ARMARIO=[1,-4.55,1,.35];
+const emFp=()=>mode==='home'&&(S.homeCam||'fp')==='fp'&&!(S.nd&&S.nd.sleep)&&!HLIE;
+function livre(x,z,r){
+  r=r||.3;
+  if(Math.abs(x)>6.9-r||Math.abs(z)>4.9-r)return false;
+  const lista=HSOL.concat([ARMARIO],(S.homeCam||'fp')==='fp'?PSOL:[],HMOTO&&HMOTO.visible&&!HRIDE?[Math.abs(Math.sin(HMOTO.rotation.y))>.7?[HMOTO.position.x,HMOTO.position.z,.7,.3]:[HMOTO.position.x,HMOTO.position.z,.3,.7]]:[]);
+  for(const [cx,cz,hw,hd] of lista)if(Math.abs(x-cx)<hw+r&&Math.abs(z-cz)<hd+r)return false;
+  return true;
+}
+function montarMaos(){
+  const g=new T.Group();
+  const look=meuLook(),camisa=LOOK.c.i[look.c][2],PELE='#c98e64';
+  const P=(x,y,d)=>new T.Vector3(x*1.03*d,y*.554*d,-d);
+  [-1,1].forEach(s=>{
+    const braco=new T.Group();g.add(braco);
+    const barra=(a,b,r,c,r2)=>{const m=new T.Mesh(new T.CylinderGeometry(r2||r,r,1,10),mat(c));braco.add(m);setLimb(m,a,b);return m};
+    const bola=(p,r,c,sx,sy,sz)=>{const m=new T.Mesh(new T.SphereGeometry(r,14,10),mat(c));m.position.copy(p);m.scale.set(sx||1,sy||1,sz||1);braco.add(m);return m};
+    bola(P(s*.6,-.72,.6),.033,PELE,1,.85,1.25);
+    for(let i=0;i<4;i++){const x=s*(.55+i*.033);barra(P(x,-.7,.6),P(x-s*.012,-.57,.66),.0085,PELE);bola(P(x-s*.012,-.57,.66),.0085,PELE)}
+    barra(P(s*.55,-.76,.59),P(s*.48,-.66,.63),.0105,PELE);
+    barra(P(s*.61,-.76,.59),P(s*.8,-1.18,.5),.022,camisa.longa?camisa.cor:PELE,.036);
+    barra(P(s*.8,-1.18,.5),P(s*.98,-1.6,.42),camisa.regata?.034:.04,camisa.regata?PELE:camisa.listra?'#23252c':camisa.cor,.048);
+  });
+  g.userData.look=look.c;
+  return g;
+}
+function motoDeCasa(){
+  if(!pv||pv.kind!=='bike')return null;
+  if(HMOTO&&HMOTO.userData.cor===pv.def.c)return HMOTO;
+  if(HMOTO)IN.remove(HMOTO);
+  HMOTO=new T.Group();const m=makeVeh(pv.def);if(m.k&&m.k.rd)piloto(m.k,false);HMOTO.add(m.root);HMOTO.userData.cor=pv.def.c;HMOTO.userData.id='moto';
+  IN.add(HMOTO);return HMOTO;
+}
+function montarNaMoto(){
+  if(!HMOTO||!HMOTO.visible||HRIDE)return;
+  if(S.nd.sleep||HBUSY)return toast('Termine o que está fazendo');
+  if(dist(AV.position.x,AV.position.z,HMOTO.position.x,HMOTO.position.z)>2.2)return toast('Chegue perto da moto');
+  S.homeCam='fp';HRIDE=true;HVEL=0;HH=HMOTO.rotation.y;
+  AV.position.set(HMOTO.position.x,0,HMOTO.position.z);HTGT=[AV.position.x,AV.position.z];
+  $('game').classList.add('homeride');audioInit();toast('Ligou a moto. Saia pela porta aberta.');
+}
+function descerDaMoto(){
+  if(!HRIDE)return;
+  if(Math.abs(HVEL)>.6)return toast('Pare a moto antes de descer');
+  HRIDE=false;cutting=false;HVEL=0;$('game').classList.remove('homeride');
+  HMOTO.visible=true;HMOTO.position.set(AV.position.x,0,AV.position.z);HMOTO.rotation.y=HH;
+  for(const [dx,dz] of [[-.9,0],[.9,0],[0,1.2],[0,-1.2]]){
+    const x=AV.position.x+Math.cos(HH)*dx+Math.sin(HH)*dz,z=AV.position.z-Math.sin(HH)*dx+Math.cos(HH)*dz;
+    if(livre(x,z)){AV.position.set(x,0,z);break}
+  }
+  HTGT=[AV.position.x,AV.position.z];
+}
+function andarDeMoto(dt,mx,my){
+  const sx=Math.abs(mx)>.12?mx:0,sy=Math.abs(my)>.12?my:0;
+  HACC=sy>.12;
+  const alvo=cutting&&!HACC?0:sy>0?sy*4.5:sy*1.5;
+  HVEL+=(alvo-HVEL)*Math.min(1,dt*(sy?2:3));
+  HH-=sx*2*S.sens*dt*clamp(Math.abs(HVEL)/1.2+.35,0,1)*(HVEL<-.05?-1:1);
+  const nx=AV.position.x-Math.sin(HH)*HVEL*dt,nz=AV.position.z-Math.cos(HH)*HVEL*dt;
+  if(nx>6.35&&Math.abs(nz+1.5)<.75)return sairDeMoto();
+  if(livre(nx,nz,.32)){AV.position.x=nx;AV.position.z=nz}
+  else if(livre(nx,AV.position.z,.32)){AV.position.x=nx;HVEL*=.93}
+  else if(livre(AV.position.x,nz,.32)){AV.position.z=nz;HVEL*=.93}
+  else HVEL*=.5;
+  HTGT=[AV.position.x,AV.position.z];AV.rotation.y=HH;
+}
+function sairDeMoto(){
+  const h=H.find(x=>x.id===HID);if(!h)return;
+  if(S.nd.sleep||HBUSY)return;
+  const vel=Math.max(3,HVEL);
+  doExitHome();
+  detachPassengers();
+  pv.x=h.door[0];pv.z=h.door[1];pv.h=Math.PI;pv.v=vel;pv.root.position.set(pv.x,0,pv.z);pv.root.rotation.set(0,pv.h,0);
+  setMode('veh');camH=pv.h;attachPassengers();uiTick();
+}
+function cameraCasa(dt,andando){
+  const fp=emFp(),k=Math.min(1,dt*10);
+  PAREDES.forEach(p=>{p.visible=(S.homeCam||'fp')==='fp'});
+  AV.visible=!fp;
+  if(!HMAOS||HMAOS.userData.look!==meuLook().c){if(HMAOS)CAM2.remove(HMAOS);HMAOS=montarMaos();CAM2.add(HMAOS)}
+  HMAOS.visible=fp&&!HRIDE;
+  if(HRIDE){
+    if(!HRIG||HRIG.cor!==pv.def.c+meuLook().c){if(HRIG)CAM2.remove(HRIG.g);HRIG=montarFpv(pv.def.c);CAM2.add(HRIG.g)}
+    HRIG.g.visible=true;HRIG.guidao.rotation.y=clamp(-inputs()[0],-1,1)*.3;
+  }else if(HRIG)HRIG.g.visible=false;
+  if(HMOTO&&HRIDE)HMOTO.visible=false;
+  if(!fp){CAM2.fov!==58&&(CAM2.fov=58,CAM2.updateProjectionMatrix());return false}
+  CAM2.fov!==68&&(CAM2.fov=68,CAM2.updateProjectionMatrix());
+  if(andando)HPASSO+=dt*8;
+  const bob=andando&&!HRIDE?Math.sin(HPASSO)*.035:0,treme=HRIDE&&cutting?Math.sin(time*63)*.01:0;
+  CAM2.position.set(AV.position.x,(HRIDE?1.32:1.62)+bob+treme,AV.position.z);
+  CAM2.rotation.set((HRIDE?-.26:-.16)+HPITCH,HH,0);
+  HMAOS.position.set(Math.cos(HPASSO*.5)*.012,Math.abs(Math.sin(HPASSO))*.012,0);
+  return true;
+}
+function zonaDe(x,z){return x<-1.9?(z>2.3?'banheiro':'quarto'):'cozinha'}
+function botoesCasa(){
+  const b=$('hmMoto'),perto=HMOTO&&HMOTO.visible&&!HRIDE&&dist(AV.position.x,AV.position.z,HMOTO.position.x,HMOTO.position.z)<2.2;
+  $('camb').hidden=false;
+  b.hidden=!(HRIDE||perto);
+  b.textContent=HRIDE?'Descer da moto':'Montar na moto';
+  const fp=(S.homeCam||'fp')==='fp';
+  $('game').classList.toggle('casafp',fp);
+  $('dash').hidden=!HRIDE;
+  if(!HRIDE)$('spd').textContent=0;
+  if(HRIDE){const kmh=Math.round(Math.abs(HVEL)*3.6);$('spd').textContent=kmh;$('dv').textContent=kmh;$('dbar').style.width=Math.min(100,kmh*5)+'%';$('gear').textContent=kmh?'1':'N'}
+}
+/* olhar em volta arrastando o dedo na tela */
+(()=>{
+  let id=null,x=0,y=0;
+  const w=$('wrap');
+  w.addEventListener('pointerdown',e=>{if(!emFp()||e.target.closest('button'))return;id=e.pointerId;x=e.clientX;y=e.clientY;HARRASTO=0});
+  w.addEventListener('pointermove',e=>{
+    if(e.pointerId!==id||!emFp())return;
+    let dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;
+    if(document.documentElement.classList.contains('pt')){const t=dx;dx=dy;dy=-t}
+    HARRASTO+=Math.abs(dx)+Math.abs(dy);
+    HH+=dx*.006;HPITCH=clamp(HPITCH+dy*.004,-.6,.6);AV.rotation.y=HH;
+    if(HRIDE)HPITCH=clamp(HPITCH,-.15,.15);
+  });
+  ['pointerup','pointercancel'].forEach(n=>w.addEventListener(n,e=>{if(e.pointerId===id)id=null}));
+})();
 function updHome(dt){
   if(HID===null||!IN)return;
   const nd=S.nd;
@@ -2604,18 +2839,23 @@ function updHome(dt){
     nd.refT+=dt;if(nd.refT>=40&&nd.ing<3){nd.refT=0;nd.ing++}
     if(nd.be<=0){nd.be=40;nd.hi=clamp(nd.hi-30,0,100);toast('Você não chegou a tempo no vaso')}
     if(nd.sleep&&nd.en>=100){wake();toast('Você acordou descansado')}
-    if(!nd.sleep&&nd.en<=0){nd.sleep=true;walk('cama',true);toast('Você desmaiou de cansaço e dormiu.')}
+    if(!nd.sleep&&nd.en<=0){if(HRIDE){HVEL=0;descerDaMoto()}nd.sleep=true;walk('cama',true);toast('Você desmaiou de cansaço e dormiu.')}
     if(HBUSY){HBUSY.left-=dt;if(HBUSY.left<=0){const f=HBUSY.fn;HBUSY=null;f();renderWardH()}}
     nd.en=clamp(nd.en,0,100);nd.hi=clamp(nd.hi,0,100);nd.be=clamp(nd.be,0,100);nd.fo=clamp(nd.fo,0,100);
   }
   const [mx,my]=inputs();
-  if(!nd.sleep&&!HBUSY&&(Math.abs(mx)>.12||Math.abs(my)>.12)){
+  let andando=false;
+  if(HRIDE){andarDeMoto(dt,mx,my);if(mode!=='home')return}
+  else if(!nd.sleep&&!HBUSY&&(Math.abs(mx)>.12||Math.abs(my)>.12)){
+    andando=Math.abs(my)>.12;
     const sx=Math.abs(mx)>.12?mx:0,sy=Math.abs(my)>.12?my:0;
     HH-=sx*2.6*S.sens*dt;
     const sp=sy*2.4*dt,nx=AV.position.x-Math.sin(HH)*sp,nz=AV.position.z-Math.cos(HH)*sp;
-    if(hClear(nx,nz)){AV.position.x=nx;AV.position.z=nz}
-    else if(hClear(nx,AV.position.z))AV.position.x=nx;
-    else if(hClear(AV.position.x,nz))AV.position.z=nz;
+    if(livre(nx,nz)){AV.position.x=nx;AV.position.z=nz}
+    else if(livre(nx,AV.position.z))AV.position.x=nx;
+    else if(livre(AV.position.x,nz))AV.position.z=nz;
+    /* andou até a porta aberta: sai de casa */
+    if(AV.position.x>6.45&&Math.abs(AV.position.z+1.5)<.6&&sy>0){AV.position.x=5.8;HTGT=[5.8,AV.position.z];exitHome();if(mode!=='home')return}
     HTGT=[AV.position.x,AV.position.z];
     AV.rotation.y=HH;
   }
@@ -2627,7 +2867,10 @@ function updHome(dt){
   CAM2.position.x+=(zn.p[0]-CAM2.position.x)*ck;CAM2.position.y+=(zn.p[1]-CAM2.position.y)*ck;CAM2.position.z+=(zn.p[2]-CAM2.position.z)*ck;
   HLOOK[0]+=(zn.t[0]-HLOOK[0])*ck;HLOOK[1]+=(zn.t[1]-HLOOK[1])*ck;HLOOK[2]+=(zn.t[2]-HLOOK[2])*ck;
   CAM2.lookAt(HLOOK[0],HLOOK[1],HLOOK[2]);
-  if(!nd.sleep){const cx=AV.position.x+Math.sin(HH)*3.6,cz=AV.position.z+Math.cos(HH)*3.6;CAM2.position.set(clamp(cx,-6.6,6.6),2.6,clamp(cz,-4.6,4.6));CAM2.lookAt(AV.position.x,1.1,AV.position.z)}
+  if(HBUSY&&HSPOT[HBUSY.id]){const o=HOBJ[HBUSY.id];HH+=angd(Math.atan2(-(o[0]-AV.position.x),-(o[1]-AV.position.z)),HH)*Math.min(1,dt*6)}
+  if(!cameraCasa(dt,andando)&&!nd.sleep){const cx=AV.position.x+Math.sin(HH)*3.6,cz=AV.position.z+Math.cos(HH)*3.6;CAM2.position.set(clamp(cx,-6.6,6.6),2.6,clamp(cz,-4.6,4.6));CAM2.lookAt(AV.position.x,1.1,AV.position.z)}
+  if(emFp())HZ=zonaDe(AV.position.x,AV.position.z);
+  botoesCasa();
   if(BEB&&BEB.visible){const gs=S.fam&&S.fam.baby?clamp(.45+S.fam.baby.m*.045,.45,1):.45;BEB.scale.setScalar(gs);const st=(S.fam&&S.fam.bstate)||'follow';let tx,tz,ty=0,rz=0,kk=Math.min(1,dt*4);
     if(st==='carry'){tx=AV.position.x-Math.sin(HH)*.35;tz=AV.position.z-Math.cos(HH)*.35;ty=1.0;kk=Math.min(1,dt*10)}
     else if(st==='crib'){tx=-4.4;tz=.6;ty=.25;rz=-Math.PI/2}
@@ -2662,7 +2905,10 @@ function enterHome(id){
   document.querySelector('#hm .hmtabs').style.display='flex';$('hmActs').style.display='flex';
   $('game').classList.add('inhome');$('hm').hidden=false;$('hmName').textContent=h.name;
   hx.clearRect(0,0,W,Hh);
-  AV.position.set(0,0,.5);HLIE=false;HTGT=[0,.5];HH=0;AV.rotation.y=0;
+  AV.position.set(5.1,0,-1.4);HLIE=false;HTGT=[5.1,-1.4];HH=Math.PI/2;AV.rotation.y=HH;HPITCH=0;HRIDE=false;HVEL=0;cutting=false;holding=false;
+  $('game').classList.remove('moto');$('camb').hidden=false;$('dash').hidden=true;['mnt','shoot','aim','run','xh'].forEach(i=>{$(i).hidden=true});
+  {const porPerto=pv&&pv.kind==='bike'&&dist(pv.x,pv.z,h.door[0],h.door[1])<40,m=porPerto?motoDeCasa():null;
+  if(HMOTO)HMOTO.visible=false;if(m){m.visible=true;m.position.set(3.2,0,-2);m.rotation.y=-Math.PI/2}}
   setZone('quarto',true);
   if(S.nd.sleep){walk('cama',true);AV.position.set(HTGT[0],.85,HTGT[1])}
   vestirBoneco(AV.userData.boneco,meuLook());
@@ -2676,6 +2922,7 @@ function exitHome(){
   const nd=S.nd;
   if(nd.sleep)return toast('Acorde antes de sair');
   if(HBUSY)return toast('Termine '+HBUSY.label.toLowerCase()+' antes de sair');
+  if(HRIDE)return sairDeMoto();
   if(!S.fam)return doExitHome();
   const grown=!!(S.fam.baby&&S.fam.baby.m>=6);
   const opts=[bt('Só eu','fp_none','','')];
@@ -2690,6 +2937,7 @@ function fpSet(v){if(!S.fam)return;S.fam.pass=v;closeModal();doExitHome()}
 function doExitHome(){
   const h=H.find(x=>x.id===HID);
   HID=null;HWARD=false;renderWardH();
+  HRIDE=false;HVEL=0;cutting=false;$('game').classList.remove('homeride','casafp');$('dash').hidden=true;$('camb').hidden=true;
   $('hm').hidden=true;$('game').classList.remove('inhome');if(ANA)ANA.visible=false;if(BEB){BEB.visible=false;BEB.userData.arm.rotation.x=0}
   setMode('foot');
   if(S.fam){S.fam.outAna=true;S.fam.outBaby=!!(S.fam.baby&&(S.fam.pass==='baby'||S.fam.pass==='both'))}
@@ -2715,17 +2963,21 @@ function attachPassengers(){
   if(rd.includes('k1')&&S.fam.baby){const f=mkFig(0xf5d3a8,0x7a5a3c,.5);f.position.set(bike?0:.4,bike?.3:.2,bike?.1:.2);sitPose(f);r.add(f);r.userData.pax.push(f)}
 }
 $('hmSair').onclick=exitHome;
+$('hmMoto').onclick=()=>{HRIDE?descerDaMoto():montarNaMoto()};
 document.addEventListener('contextmenu',e=>{const g=$('game');if(g&&!g.hidden)e.preventDefault()});
 document.addEventListener('selectstart',e=>{const g=$('game');if(g&&!g.hidden)e.preventDefault()});
 document.querySelectorAll('#hm [data-z]').forEach(b=>b.onclick=()=>{if(S.nd.sleep){toast('Acorde antes de andar');return}setZone(b.dataset.z)});
 $('wrap').addEventListener('click',e=>{
   if(mode!=='home'||HID===null||e.target.closest('button'))return;
+  if(HARRASTO>10){HARRASTO=0;return}
+  if(HRIDE)return;
   const [u,v]=uvToque(e,$('gc'));
   const nx=u*2-1,ny=-v*2+1;
   const ray=new T.Raycaster();ray.setFromCamera({x:nx,y:ny},CAM2);
   const hit=ray.intersectObjects(IMESH,false)[0];
   if(!hit||!hit.object||!hit.object.userData)return;
   const id=hit.object.userData.id;
+  if(id==='porta'&&emFp()){exitHome();return}
   if(id&&HA[id]){HA[id]();renderWardH();save()}
 });
 
@@ -3387,8 +3639,8 @@ function travaDeitado(){try{const p=screen.orientation.lock('landscape');if(p&&p
 document.addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull()},{once:true});
 $('fsb').onclick=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;const no=()=>toast('O visualizador bloqueou a tela cheia. Abra o link num navegador.');if(!f)return no();try{const p=f.call(d);if(p&&p.catch)p.catch(no)}catch(e){no()}};
 $('cfg1').onclick=()=>{applySet();show('cfg')};
-$('camb').onclick=()=>{S.cam=S.cam==='fp'?'tp':'fp';save()};
-$('cfg2').onclick=()=>{closeModal();running=false;cancelAnimationFrame(raf);save();holding=false;cutting=false;shooting=false;show('menu');setPreview();if(!menuLoop){menuLoop=1;menuAnim()}};
+$('camb').onclick=()=>{if(mode==='home'){if(HRIDE)return toast('Desça da moto para trocar a câmera');S.homeCam=(S.homeCam||'fp')==='fp'?'tp':'fp';save();return}S.cam=S.cam==='fp'?'tp':'fp';save()};
+$('cfg2').onclick=()=>{closeModal();if(AC){calaRonco();eg.gain.value=0;if(XG)XG.gain.value=0}running=false;cancelAnimationFrame(raf);save();holding=false;cutting=false;shooting=false;show('menu');setPreview();if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cback').onclick=()=>{show('menu');if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cA').onclick=()=>{S.ctrl='arrows';save();applySet()};
 $('cB').onclick=()=>{S.ctrl='joy';save();applySet()};
@@ -3547,7 +3799,7 @@ $('mnt').onclick=()=>{
     fxExit(pv.x,pv.alt+1.3,pv.z);
     pl.x=pv.x+Math.cos(pv.h)*-2.2;pl.z=pv.z+Math.sin(pv.h)*2.2;pl.h=pv.h;pv.v=0;holding=false;cutting=false;
     setMode('foot');camH=pl.h;plP.g.position.set(pl.x,0,pl.z);
-    if(pv.k)pv.k.rd.visible=false;
+    if(pv.k)piloto(pv.k,false);
     detachPassengers();if(S.fam)S.fam.pass='none';
   }else{
     if(dist(pl.x,pl.z,pv.x,pv.z)>6)return toast('Chegue perto do seu veículo');
