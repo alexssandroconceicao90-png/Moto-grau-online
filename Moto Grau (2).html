@@ -391,6 +391,59 @@ const JOBS={
  paramedico:{n:'Paramédico',d:'Socorra feridos na rua e leve até o hospital.'}};
 
 function mat(c,e){const m=new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.2});if(e)m.emissive.set(e);return m}
+/* DESEMPENHO: junta as pecinhas paradas de cada parte em uma só (mesma aparência, muito menos desenhos) */
+const JMAT={};
+/* peças que o jogo muda depois (braços, roupa, farol de polícia...) ficam separadas */
+function pecasVivas(o,set,fundo){
+  if(!o||typeof o!=='object')return set;
+  if(o.isObject3D){set.add(o);return set}
+  if(fundo<4&&(Array.isArray(o)||Object.getPrototypeOf(o)===Object.prototype))for(const k in o)pecasVivas(o[k],set,fundo+1);
+  return set;
+}
+function junta(root,fora){
+  if(typeof T.REVISION!=='string')return root;
+  const grupos=[];root.traverse(o=>{if(o.children.length>1)grupos.push(o)});
+  for(const g of grupos){
+    const baldes={};
+    for(const m of g.children){
+      if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||fora.has(m)||Object.keys(m.userData).some(k=>k!=='corpo'))continue;
+      const a=m.material;
+      if(a.type!=='MeshStandardMaterial'||a.map||a.envMap||a.transparent||!m.geometry.attributes.normal)continue;
+      const key=[a.roughness,a.metalness,a.emissive.getHex(),a.side,a.flatShading?1:0,m.userData.corpo?1:0,m.castShadow?1:0,m.receiveShadow?1:0].join();
+      (baldes[key]||(baldes[key]=[])).push(m);
+    }
+    for(const key in baldes){
+      const lista=baldes[key];if(lista.length<2)continue;
+      const partes=lista.map(m=>{m.updateMatrix();const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrix);return q});
+      const n=partes.reduce((t,q)=>t+q.attributes.position.count,0),pos=new Float32Array(n*3),nor=new Float32Array(n*3),cor=new Float32Array(n*3);
+      let o=0;
+      partes.forEach((q,i)=>{
+        pos.set(q.attributes.position.array,o);nor.set(q.attributes.normal.array,o);
+        const c=lista[i].material.color;for(let j=0;j<q.attributes.position.count;j++){cor[o+j*3]=c.r;cor[o+j*3+1]=c.g;cor[o+j*3+2]=c.b}
+        o+=q.attributes.position.count*3;q.dispose();
+      });
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('color',new T.BufferAttribute(cor,3));
+      const a=lista[0].material;
+      const mm=JMAT[key]||(JMAT[key]=new T.MeshStandardMaterial({vertexColors:true,roughness:a.roughness,metalness:a.metalness,emissive:a.emissive.getHex(),side:a.side,flatShading:a.flatShading}));
+      const novo=new T.Mesh(geo,mm);novo.castShadow=lista[0].castShadow;novo.receiveShadow=lista[0].receiveShadow;
+      if(lista[0].userData.corpo)novo.userData.corpo=true;
+      lista.forEach(m=>{g.remove(m);m.geometry.dispose();m.material.dispose()});
+      g.add(novo);
+    }
+  }
+  return root;
+}
+/* se o celular não aguentar, abaixa um pouco a nitidez; volta quando aliviar */
+let FPS_T=0,FPS_N=0,ESCALA=1;
+function ajustaNitidez(ms){
+  if(ms>250||ms<=0)return;
+  FPS_T+=ms;FPS_N++;if(FPS_T<3000)return;
+  const media=FPS_T/FPS_N;FPS_T=0;FPS_N=0;
+  const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.5:2),antes=ESCALA;
+  if(media>36)ESCALA=Math.max(Math.min(1,.75/base),ESCALA-.15);else if(media<19)ESCALA=Math.min(1,ESCALA+.1);
+  if(ESCALA!==antes)gr.setPixelRatio(base*ESCALA);
+}
 function bx(p,w,h,l,c,x,y,z,e){const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(c,e));m.position.set(x,y,z);p.add(m);return m}
 function cy(p,rt,h,c,x,y,z,rx,rz){const m=new T.Mesh(new T.CylinderGeometry(rt,rt,h,10),mat(c));m.position.set(x,y,z);m.rotation.x=rx||0;m.rotation.z=rz||0;p.add(m);return m}
 function limb(p,r,c){const m=new T.Mesh(new T.CylinderGeometry(r,r,1,8),mat(c));p.add(m);return m}
@@ -842,6 +895,7 @@ function makeBike(s){
   const oculos=[-1,1].map(l=>{const o=bx(tc,.07,.034,.014,'#101216',l*.045,sh+.815,-.122);o.visible=false;return o});
   k.traje={tronco:tr,bone:[boneM,aba],coxas,canelas,capG,casco,faixas,costas,oculos};
   poseBike(k,0,null,0);
+  junta(root,pecasVivas(k,new Set(),0));
   return k;
 }
 /* v: true mostra o piloto inteiro, 'fp' só braços e pernas (visão dele), false esconde */
@@ -928,6 +982,10 @@ function carroFoto(o){
 }
 const CT={compact:{L:3.7,W:1.65,H:.62,CH:.62,CL:.55,cz:.05},sedan:{L:4.6,W:1.8,H:.6,CH:.5,CL:.5,cz:.1},sport:{L:4.4,W:1.9,H:.5,CH:.4,CL:.48,cz:.15},super:{L:4.5,W:1.95,H:.46,CH:.36,CL:.42,cz:.2}};
 function carModel(o){
+  const g=carModelCru(o);
+  return junta(g,pecasVivas(g.userData,new Set(),0));
+}
+function carModelCru(o){
   if(o.t==='m4'||o.t==='gtr'||o.t==='saveiro')return carroFoto(o);
   const p=CT[o.t],g=new T.Group(),W2=p.W,L=p.L;
   const bc=o.police?'#F1EFE8':o.c;
@@ -1131,6 +1189,7 @@ function makePerson(o){
   if(o.hat==='fire'){bola(g,.18,'#F2C230',0,1.77,0,1,.75,1.1);bx(g,.3,.035,.12,'#F2C230',0,1.74,-.19)}
   const ph=bx(g,.07,.12,.02,'#111111',.29,1.5,-.2,'#4a90ff');ph.visible=false;
   g.traverse(m=>{if(m.isMesh)m.userData.corpo=true});
+  junta(g,new Set([ph]));
   return {g,legs,arms,ph};
 }
 /* troca as peças sem perder arma, colete nem a pose do boneco */
@@ -2776,7 +2835,7 @@ function applyGfx(force){
     const q=S.gfx||'medio',sh=S.shd||'medio',k=q+'|'+sh;
     if(!force&&GFXK===k)return;GFXK=k;
     const dpr=window.devicePixelRatio||1;
-    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.5):Math.min(dpr,2));
+    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.5):Math.min(dpr,2));ESCALA=1;
     const on=sh!=='baixo';
     gr.shadowMap.enabled=on;gr.shadowMap.type=T.PCFSoftShadowMap;
     dl.castShadow=on;
@@ -4370,6 +4429,7 @@ function mpTick(dt){
 
 function frame(t){
   if(!running)return;
+  ajustaNitidez(t-last);
   const dt=Math.min(.05,(t-last)/1000);last=t;
   if(!mdOpen)step(dt);
   mpTick(dt);updCam(dt);updAimMarker();audioUpd();updFlames(dt);
