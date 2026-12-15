@@ -324,6 +324,9 @@ const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,helmet:0,vest:0
 const ARMOR_HITS=5,ARMOR_PRICES={helmet:1800,vest:2800};
 try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* celular simples (ex.: Galaxy A12): começa no modo leve, sem sombras nem borda suave; dá para subir em Ajustes */
+const FRACO=(()=>{try{const ua=navigator.userAgent||'';return /SM-[AMF]0\d\d|SM-[AM]1\d\d|SM-A2[0-5]\d|Redmi [0-9A]|Moto E|Moto G(?!\d{2,})|Android [4-9]\b/.test(ua)||(navigator.deviceMemory&&navigator.deviceMemory<=3)}catch(e){return false}})();
+if(FRACO&&!S.leve1){S.leve1=1;S.gfx='baixo';S.shd='baixo';save()}
 
 const VEH=[
 {id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',c:'#c4141c',banco:'#121214',aro:'#1b1c20',det:'#f1f3f5',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
@@ -1406,7 +1409,7 @@ function menuAnim(){
 }
 
 const gr=(()=>{
-  try{return new T.WebGLRenderer({canvas:$('gc'),antialias:true})}
+  try{return new T.WebGLRenderer({canvas:$('gc'),antialias:!FRACO,powerPreference:'high-performance'})}
   catch(e){try{return new T.WebGLRenderer({canvas:$('gc'),antialias:false})}catch(e2){document.title='Sem WebGL';throw e2}}
 })();
 /* se o celular perder o contexto gráfico (pouca memória), recarrega o jogo uma vez em vez de ficar preto */
