@@ -911,9 +911,21 @@ function makeBike(s){
 }
 /* v: true mostra o piloto inteiro, 'fp' só braços e pernas (visão dele), false esconde */
 function piloto(k,v){const ve=v!==false;k.rd.visible=ve;k.cima.visible=v===true;k.vidro.forEach(m=>{m.visible=v!=='fp'});for(const a of [...k.ante,...k.hands])a.visible=ve;k.arms.forEach(a=>{a.visible=ve&&v!=='fp'})}
-function poseBike(k,phi,pose,up,lado,frente){
+/* corpo mole: molas fazem o piloto balançar, inclinar na curva e esticar no grau */
+function molaCorpo(o,key,alvo,dt,kk,c){const a=kk*(alvo-o[key])-c*o[key+'v'];o[key+'v']+=a*dt;o[key]+=o[key+'v']*dt}
+function poseBike(k,phi,pose,up,lado,frente,m){
   k.rd.position.y=up;lado=lado||0;frente=frente||0;
-  k.cima.rotation.set(frente,0,-lado);
+  k.cima.rotation.set(frente,m?m.tw:0,-lado);
+  if(m&&k.traje){
+    const hips=k.traje;
+    [-1,1].forEach((s,i)=>{
+      const fora=Math.max(0,-s*lado)*.4,aperta=Math.max(0,s*lado)*.1,x=s*(.24+fora-aperta);
+      const esticar=m.alto?1:0,back=m.alto?.1:0;
+      const hip=new T.Vector3(s*.17,k.sh+.1+up,.32),knee=new T.Vector3(x,k.sh-.05+up-esticar*.04,-.1+back+frente*.3);
+      const foot=new T.Vector3(s*(.2+fora*.6),k.wr+.1+up*.5,.08+back*1.4+(m.alto?.05:0));
+      setLimb(hips.coxas[i],hip,knee);setLimb(hips.canelas[i],knee,foot);
+    });
+  }
   [-1,1].forEach((s,i)=>{
     /* o ombro acompanha o tronco inclinado */
     const py=k.sh+.12,x0=s*.2,y0=.4,z0=-.18,cz=Math.cos(-lado),sz=Math.sin(-lado),cx=Math.cos(frente),sx=Math.sin(frente);
@@ -1476,7 +1488,7 @@ function buildWorld(){
     const cv=document.createElement('canvas');cv.width=cv.height=64;const g2=cv.getContext('2d'),gr2=g2.createRadialGradient(32,32,1,32,32,32);
     gr2.addColorStop(0,'rgba(255,248,220,1)');gr2.addColorStop(.18,'rgba(255,190,90,.95)');gr2.addColorStop(.5,'rgba(255,140,40,.35)');gr2.addColorStop(1,'rgba(255,120,30,0)');g2.fillStyle=gr2;g2.fillRect(0,0,64,64);
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
-    LAMPS=new T.Points(geo,new T.PointsMaterial({size:7,map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,sizeAttenuation:true}));
+    LAMPS=new T.Points(geo,new T.PointsMaterial({size:24,map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,sizeAttenuation:false}));
     LAMPS.frustumCulled=false;LAMPS.visible=false;sc.add(LAMPS);
   }
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
@@ -2143,8 +2155,14 @@ function updVeh(dt,sx,sy){
     k.st.rotation.y=-steerS*.35;
     pintaPainel(k,Math.round(sp*3.6),man?(MARCHA||'N'):sp<.3?'N':Math.min(5,1+Math.floor(sp/pv.def.top*5)));
     const alto=pitch>.45;
-    pv.lado=(pv.lado||0)+((alto?.2+Math.sin(time*1.7)*.09+steerS*.08:steerS*.13)-(pv.lado||0))*Math.min(1,dt*6);
-    poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,st==='pe'?.2:0,pv.lado,alto?-.16:0);
+    const mo=pv.mo||(pv.mo={l:0,lv:0,f:0,fv:0,w:0,wv:0,u:0,uv:0,v0:pv.v}),acel=dt>0?clamp((pv.v-mo.v0)/dt,-30,30):0;mo.v0=pv.v;
+    const vel=Math.min(1,sp/16);
+    molaCorpo(mo,'l',alto?.2+Math.sin(time*1.7)*.09+steerS*.14:steerS*(.1+.28*vel),dt,70,9);
+    molaCorpo(mo,'f',clamp(acel*.012,-.3,.3)+(alto?-.16:0),dt,55,8);
+    molaCorpo(mo,'w',-steerS*.4*Math.min(1,sp/10),dt,60,8);
+    molaCorpo(mo,'u',Math.sin(time*13)*.006*vel+(alto?Math.sin(time*5)*.012:0),dt,90,10);
+    pv.lado=mo.l;
+    poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,(st==='pe'?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto});
     k.flame.visible=(cutting||LIMITE)&&Math.sin(time*90)>0&&S.cam!=='fp';
   }else{r.rotation.z=-steerS*.04*Math.min(1,Math.abs(pv.v)/20);if(r.userData.wh)r.userData.wh.forEach(w=>{w.rotation.x-=pv.v*dt/.34})}
   shadow.position.set(pv.x,.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
@@ -3839,7 +3857,7 @@ let PKEY='';
 function applyPeriod(){
   const per=periodOf(),P=PERIODS[per],c=cityNow();
   HEMI.intensity=P.h;dl.intensity=P.d;dl.color.set(P.dc);
-  if(LAMPS){LAMPS.visible=per!=='dia';LAMPS.material.opacity=per==='noite'?1:.45;LAMPS.material.size=per==='noite'?8:5}
+  if(LAMPS){LAMPS.visible=per==='noite'}
   sc.fog.color.set(tintHex(c.fog,P.t,P.fog));
   const k=CITY_SKY[c.id]||CITY_SKY.loc,tc=document.createElement('canvas');tc.width=2;tc.height=256;const g=tc.getContext('2d');
   const gg=g.createLinearGradient(0,0,0,256);gg.addColorStop(0,tintHex(k[0],P.t,1));gg.addColorStop(k[3]?.27:.55,tintHex(k[1],P.t,1));if(k[3])gg.addColorStop(.45,tintHex(k[3],P.t,1));gg.addColorStop(1,tintHex(k[2],P.t,1));g.fillStyle=gg;g.fillRect(0,0,2,256);
