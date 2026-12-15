@@ -89,7 +89,11 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
 #game>#camb{position:absolute;left:8px;top:104px;width:46px;height:46px;z-index:3;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%2715%27%20width%3D%2725%27%20height%3D%2719%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27M31%2022l11-6v17l-11-6%27/%3E%3C/svg%3E")}
 #game>#camb[hidden]{display:none}
 #game #dash{min-width:128px}
-#gear{display:inline-block;min-width:22px;margin-right:8px;padding:1px 0;border-radius:6px;background:#2ee58a;color:#06210f;font-size:15px;font-weight:700;text-align:center;vertical-align:4px}
+#gear{display:inline-block;min-width:26px;margin-left:8px;padding:2px 0;border-radius:5px;background:#f1f3f5;color:#111;font-size:19px;font-weight:800;text-align:center;vertical-align:5px;order:2}
+#dash{min-width:128px!important;background:rgba(8,9,12,.8)!important;border:1px solid rgba(255,255,255,.14);border-radius:8px!important}
+#dash>div:first-child{font-size:34px!important;font-weight:800!important;text-align:right;display:flex;align-items:baseline;justify-content:flex-end;gap:4px}
+#dbar{background:linear-gradient(90deg,#ffb020,#ff3b3b)!important}
+#wrap::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
 #dbar{background:repeating-linear-gradient(90deg,#2ee58a 0 6px,transparent 6px 8px)!important}
 #game #mpHud{top:40px!important;left:50%!important;transform:translateX(-50%);white-space:nowrap}
 #game #dash{top:calc(37% + 8px)!important}
@@ -1395,7 +1399,7 @@ const HEMI=new T.HemisphereLight(0xdfeaff,0x6f8f4b,.85);sc.add(HEMI);
 const dl=new T.DirectionalLight(0xfff1d6,.9);dl.position.set(60,100,40);sc.add(dl);
 const gnd=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshStandardMaterial({color:0x6f8f4b,roughness:1,metalness:0}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.01;sc.add(gnd);
 
-const SB=[];
+const SB=[];let LAMPS=null;
 function box(cx,cz,w,d,h,c,y0){SB.push([cx,(y0||0)+h/2,cz,w,h,d,c])}
 const solids=[];
 function solid(cx,cz,w,d){solids.push([cx-w/2,cx+w/2,cz-d/2,cz+d/2])}
@@ -1465,6 +1469,15 @@ function buildWorld(){
     const z=rc(k)+RW/2+.7;
     for(let x=rc(0)+15;x<rc(N);x+=30){box(x,z,.24,.24,7.2,'#6d6a63');box(x,z,.12,1.5,.12,'#4a4843',6.7)}
     for(const d of [-.6,.6])box(0,z+d,span,.035,.035,'#202024',6.85);
+  }
+  {
+    if(LAMPS){sc.remove(LAMPS);LAMPS.geometry.dispose()}
+    const pts=[];for(let k=0;k<=N;k++){const z=rc(k)+RW/2+.7;for(let x=rc(0)+15;x<rc(N);x+=30)pts.push(x,6.75,z-.62)}
+    const cv=document.createElement('canvas');cv.width=cv.height=64;const g2=cv.getContext('2d'),gr2=g2.createRadialGradient(32,32,1,32,32,32);
+    gr2.addColorStop(0,'rgba(255,248,220,1)');gr2.addColorStop(.18,'rgba(255,190,90,.95)');gr2.addColorStop(.5,'rgba(255,140,40,.35)');gr2.addColorStop(1,'rgba(255,120,30,0)');g2.fillStyle=gr2;g2.fillRect(0,0,64,64);
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+    LAMPS=new T.Points(geo,new T.PointsMaterial({size:7,map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,sizeAttenuation:true}));
+    LAMPS.frustumCulled=false;LAMPS.visible=false;sc.add(LAMPS);
   }
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     const cx=bcc(i),cz=bcc(j);
@@ -3826,6 +3839,7 @@ let PKEY='';
 function applyPeriod(){
   const per=periodOf(),P=PERIODS[per],c=cityNow();
   HEMI.intensity=P.h;dl.intensity=P.d;dl.color.set(P.dc);
+  if(LAMPS){LAMPS.visible=per!=='dia';LAMPS.material.opacity=per==='noite'?1:.45;LAMPS.material.size=per==='noite'?8:5}
   sc.fog.color.set(tintHex(c.fog,P.t,P.fog));
   const k=CITY_SKY[c.id]||CITY_SKY.loc,tc=document.createElement('canvas');tc.width=2;tc.height=256;const g=tc.getContext('2d');
   const gg=g.createLinearGradient(0,0,0,256);gg.addColorStop(0,tintHex(k[0],P.t,1));gg.addColorStop(k[3]?.27:.55,tintHex(k[1],P.t,1));if(k[3])gg.addColorStop(.45,tintHex(k[3],P.t,1));gg.addColorStop(1,tintHex(k[2],P.t,1));g.fillStyle=gg;g.fillRect(0,0,2,256);
