@@ -1382,7 +1382,7 @@ let SPK=null,spkI=0,scrG=null;
 function emitSpark(o){
   if(!SPK){SPK=[];for(let i=0;i<24;i++){const m=new T.Mesh(new T.BoxGeometry(.08,.08,.08),new T.MeshBasicMaterial({color:0xFFD35A}));m.visible=false;sc.add(m);SPK.push({m,v:new T.Vector3(),life:0})}}
   const p=SPK[spkI];spkI=(spkI+1)%SPK.length;
-  p.m.position.set((o||pv).x+Math.sin((o||pv).h)*.75+rnd(-.15,.15),.08,(o||pv).z+Math.cos((o||pv).h)*.75+rnd(-.15,.15));p.m.material.color.setHex(Math.random()<.5?0xFFE14A:0xFF8A1F);
+  p.m.position.set((o||pv).x+Math.sin((o||pv).h)*.75+rnd(-.15,.15),.08+GH((o||pv).x,(o||pv).z),(o||pv).z+Math.cos((o||pv).h)*.75+rnd(-.15,.15));p.m.material.color.setHex(Math.random()<.5?0xFFE14A:0xFF8A1F);
   p.v.set(rnd(-1.5,1.5),rnd(1.5,3.5),rnd(-1.5,1.5));p.life=.35;p.m.visible=true;
 }
 function updSparks(dt){
@@ -2195,7 +2195,18 @@ function updVeh(dt,sx,sy){
   const scr=grau&&pitch>1&&av>3;
   if(scr&&!pv.scr)toast('Raspando a rabeta!');
   pv.scr=scr;
-  if(scr){pv.v*=Math.max(0,1-dt*.06);emitSpark();emitSpark()}
+  if(scr){
+    pv.v*=Math.max(0,1-dt*.06);emitSpark();emitSpark();
+    /* raspar a rabeta vai destruindo a moto: ~25 s seguidos quebram de vez */
+    if(pv.kind==='bike'&&!pv.broken){
+      const antes=pv.hpv==null?100:pv.hpv;vhurt(dt*4);const dep=pv.hpv;
+      if(antes>70&&dep<=70)toast('A rabeta está rachando… ('+Math.max(0,Math.round(dep))+'%)');
+      else if(antes>40&&dep<=40)toast('Rabeta bem destruída! ('+Math.max(0,Math.round(dep))+'%)');
+      else if(antes>15&&dep<=15)toast('Vai quebrar! Pare de raspar!');
+      if(dep<40)emitSpark();
+    }
+  }
+  if(pv.kind==='bike')avariaRabeta(dt);
   for(const n of NPC){
     if(n.stun>0)continue;const p=n.person.g.position;
     if(Math.abs(p.x-pv.x)<4&&Math.abs(p.z-pv.z)<4&&dist(p.x,p.z,pv.x,pv.z)<pv.r+.8&&av>5){n.stun=8;pv.v*=.7;crime(2,'Você atropelou uma pessoa',pv.x,pv.z)}
@@ -2242,6 +2253,25 @@ function updVeh(dt,sx,sy){
     if(onMud(pv.x,pv.z)&&Math.abs(pv.v)>2)pv.v*=1-dt*.45;
   }
   shadow.position.set(pv.x,gy+.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
+}
+function avariaRabeta(dt){
+  const dano=100-(pv.hpv==null?100:pv.hpv);let m=pv.avar;
+  if(dano<1){if(m)m.visible=false;return}
+  try{
+    if(!m){
+      m=pv.avar=new T.Group();
+      const a=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x151515}));a.name='queima';m.add(a);
+      const b=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x8a8d92}));b.name='metal';m.add(b);
+      pv.root.add(m);
+    }
+    m.visible=true;const q=Math.min(1,dano/100),rz=((pv.k&&pv.k.rw&&pv.k.rw.parent)?pv.k.rw.getWorldPosition(new T.Vector3()):null);
+    let zz=.95;if(rz){pv.root.worldToLocal(rz);zz=rz.z}
+    const a=m.getObjectByName('queima'),b=m.getObjectByName('metal');
+    a.scale.set(.12+.12*q,.05,.25+.45*q);a.position.set(0,.22,zz+.3+.1*q);
+    b.scale.set(.06+.08*q,.035,.12+.2*q);b.position.set(0,.2,zz+.45+.25*q);
+    pv.fum=(pv.fum||0)-dt;
+    if(dano>45&&Math.abs(pv.v)>3&&pv.fum<=0){pv.fum=.1;emitFlame(pv,.35,'smoke')}
+  }catch(e){}
 }
 function updFoot(dt,sx,sy){
   if(APP)return;
