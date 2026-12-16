@@ -331,8 +331,9 @@ const rc=k=>(k-N/2)*P,bcc=i=>(i+.5-N/2)*P;
 const HILL={x:bcc(0),z:bcc(4),h:24,H0:6.5};
 const sm01=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
 function GH(x,z){const u=Math.abs(x-HILL.x)/HILL.h,v=Math.abs(z-HILL.z)/HILL.h;if(u>=1||v>=1)return 0;return HILL.H0*sm01((1-u)/.85)*sm01((1-v)/.85)}
-/* rua de barro: as quatro ruas de fora */
-function onMud(x,z){const a=rc(0),b=rc(N),L=Math.abs(x-(a+b)/2)<(b-a)/2+8&&Math.abs(z-(a+b)/2)<(b-a)/2+8;if(!L)return false;return Math.abs(z-a)<5.4||Math.abs(z-b)<5.4||Math.abs(x-a)<5.4||Math.abs(x-b)<5.4}
+/* estradas de barro ficam longe da cidade */
+const MUDROAD=300;
+function onMud(x,z){return Math.abs(x)<=MUDROAD+8&&Math.abs(z)<=MUDROAD+8&&(Math.abs(Math.abs(x)-MUDROAD)<5.4||Math.abs(Math.abs(z)-MUDROAD)<5.4)}
 const LAKE={x0:72,x1:108,z0:12,z1:48},DOCK={x0:66,x1:88,z0:27,z1:33},SHORE={x:60,z:30};
 const inLake=(x,z)=>x>LAKE.x0&&x<LAKE.x1&&z>LAKE.z0&&z<LAKE.z1;
 const inWater=(x,z)=>inLake(x,z)&&!(x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1);
@@ -1669,10 +1670,18 @@ function buildWorld(){
     LAMPS=new T.Points(geo,new T.PointsMaterial({size:24,map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,sizeAttenuation:false}));
     LAMPS.frustumCulled=false;LAMPS.visible=false;sc.add(LAMPS);
   }catch(e){LAMPS=null;avisaErro(e,'postes')}
-  for(const k of [0,N]){
-    box(0,rc(k),span,RW,.03,'#6e4c30',.062);box(rc(k),0,RW,span,.03,'#6e4c30',.062);
-    for(const d of [-2.6,2.6]){box(0,rc(k)+d,span,.55,.02,'#4b3322',.092);box(rc(k)+d,0,.55,span,.02,'#4b3322',.092)}
-    for(let t=-span/2+14;t<span/2-10;t+=31){box(t,rc(k)+((t*7)%5)-2.5,3.6,2.2,.015,'#7b6d55',.092);box(rc(k)+((t*5)%5)-2.5,t+9,2.2,3.6,.015,'#7b6d55',.092)}
+  /* estradas de terra no campo, bem longe das pistas asfaltadas da cidade */
+  for(const k of [-1,1]){
+    const edge=k*MUDROAD;
+    box(0,edge,640,10,.035,'#8b6946',.062);box(edge,0,10,640,.035,'#8b6946',.062);
+    for(const d of [-3.2,3.2]){
+      box(0,edge+d,640,.28,.018,'#6e5136',.084);
+      box(edge+d,0,.28,640,.018,'#6e5136',.084);
+    }
+    for(let t=-310;t<=310;t+=29){
+      box(t,edge+Math.sin(t*.08)*1.2,2.8,1.5,.018,'#a48761',.09);
+      box(edge+Math.sin(t*.08)*1.2,t,1.5,2.8,.018,'#a48761',.09);
+    }
   }
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     const cx=bcc(i),cz=bcc(j);
