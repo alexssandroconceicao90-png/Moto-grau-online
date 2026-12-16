@@ -335,7 +335,7 @@ const FRACO=(()=>{try{const ua=navigator.userAgent||'';return /SM-[AMF]0\d\d|SM-
 if(FRACO&&!S.leve1){S.leve1=1;S.gfx='baixo';S.shd='baixo';save()}
 
 const VEH=[
-{id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',c:'#c4141c',banco:'#121214',aro:'#1b1c20',det:'#f1f3f5',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
+{id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',faixaCG:1,c:'#123fae',rabo:'#123fae',banco:'#17181b',aro:'#c9ced6',det:'#f1f3f5',det2:'#f0d51c',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
 {id:'b2',kind:'bike',n:'Naked 300',t:'naked',c:'#378ADD',top:40,acc:19,turn:2.3,gr:2.6,price:12000},
 {id:'b3',kind:'bike',n:'Naked 700',t:'naked',c:'#7F77DD',top:46,acc:23,turn:2.2,gr:2,price:28000},
 {id:'b4',kind:'bike',n:'Trail 300',t:'trail',c:'#BA7517',top:38,acc:17,turn:2.2,gr:2.8,price:18000},
@@ -672,6 +672,21 @@ function corpoCG(s,b,st,wr,sh,sy){
   casca(st,[[-.2,.11,.04,.05],[-.14,.075,.03,.08]],'#20262f',0,1);
   [-1,1].forEach(k=>{TUBO(st,[k*.1,-.11,-.19],[k*.22,-.11,-.19],.01,PR);OVO(st,[k*.245,-.11,-.19],.032,'#ff9d1e',1,.75,1.35)});
   retrovisorPainel(st);
+  if(s.faixaCG){
+    /* adesivos tricolores da CG azul da referência */
+    [-1,1].forEach(k=>{
+      casca(b,[[-.46,sh+.012,sh-.035,.008],[-.34,sh+.092,sh-.14,.014],[-.22,sh+.052,sh-.18,.014],[-.08,sh-.012,sh-.13,.008]],'#f4f5f7',k*.204,1);
+      casca(b,[[-.43,sh-.012,sh-.052,.008],[-.32,sh+.068,sh-.157,.014],[-.2,sh+.028,sh-.195,.014],[-.09,sh-.035,sh-.145,.008]],'#f0d51c',k*.207,1);
+      casca(b,[[.02,sh-.005,sh-.205,.009],[.19,sh-.02,sh-.22,.012],[.37,sh-.015,sh-.15,.009],[.52,sh+.005,sh-.085,.006]],'#159447',k*.14,1);
+      casca(b,[[.035,sh-.025,sh-.18,.007],[.2,sh-.04,sh-.195,.009],[.38,sh-.035,sh-.125,.007],[.51,sh-.015,sh-.07,.005]],'#f0d51c',k*.145,1);
+    });
+    /* faixas laterais no tanque */
+    [-1,1].forEach(k=>{
+      casca(b,[[-.405,sh+.045,sh-.04,.006],[-.32,sh+.125,sh-.105,.009],[-.22,sh+.115,sh-.12,.009],[-.12,sh+.045,sh-.075,.006]],'#f4f5f7',k*.185,1);
+      casca(b,[[-.39,sh+.025,sh-.06,.006],[-.31,sh+.105,sh-.125,.009],[-.21,sh+.095,sh-.14,.009],[-.13,sh+.025,sh-.095,.006]],'#f0d51c',k*.19,1);
+      casca(b,[[-.375,sh+.005,sh-.08,.005],[-.3,sh+.085,sh-.145,.008],[-.2,sh+.075,sh-.16,.008],[-.14,sh+.005,sh-.115,.005]],'#159447',k*.194,1);
+    });
+  }
   casca(b,[[-.45,sh+.07,sh-.05,.06],[-.37,sh+.165,sh-.1,.145],[-.25,sh+.195,sh-.11,.175],[-.12,sh+.155,sh-.09,.15],[-.02,sh+.07,sh-.07,.1],[.05,sh+.03,sh-.05,.08]],C,0,1);
   casca(b,[[-.3,sh+.215,sh+.175,.03],[-.14,sh+.195,sh+.15,.04],[.02,sh+.08,sh+.04,.03]],PR);
   cy(b,.048,.024,CR,0,sh+.205,-.27);
