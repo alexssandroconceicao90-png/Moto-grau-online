@@ -394,7 +394,7 @@ const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];
 if(!S.v7){S.v7=1;S.cur='b7';save()}
 if(!S.v8){S.v8=1;S.cur='b10';if(!S.look)S.look={c:'bordo',b:'calcajeans',t:'branco',h:'capescuro',o:'nenhum'};save()}
 if(!S.v9){S.v9=1;S.cur='b1';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}
-const STUNTS={grau:{n:'Grau',r:25},stoppie:{n:'Stoppie',r:30},maos:{n:'Sem mãos',r:15},pe:{n:'Em pé',r:10},drift:{n:'Derrapagem',r:40},zigue:{n:'Zigue-zague',r:50}};
+const STUNTS={grau:{n:'Grau',r:25},stoppie:{n:'Stoppie',r:30},rl:{n:'RL (equilíbrio na frente)',r:45},maos:{n:'Sem mãos',r:15},pe:{n:'Em pé',r:10},drift:{n:'Derrapagem',r:40},zigue:{n:'Zigue-zague',r:50}};
 const WEAP={pistola:{n:'Pistola 9 mm',price:1800,range:35,spread:.09,cd:.35},revolver:{n:'Revólver .38',price:2600,range:30,spread:.06,cd:.5},escopeta:{n:'Escopeta calibre 12',price:4500,range:18,spread:.24,cd:.8},sub:{n:'Submetralhadora',price:6500,range:45,spread:.16,cd:.09},fuzil:{n:'Fuzil de assalto',price:12000,range:90,spread:.04,cd:.18}};
 const JOBS={
  eletricista:{n:'Eletricista',d:'Conserte a fiação das casas. Paga 50% a mais se você usar o compacto com escada.'},
@@ -2189,8 +2189,15 @@ function updVeh(dt,sx,sy){
     const alvo=(gas?1.14:freio?.4:.84)+GEMP*.15+Math.sin(time*2.7)*.04;
     pitch+=(alvo-pitch)*Math.min(1,dt*(pitch<.5?4.5:2.4));
     if(pitch>GLIM)cai('Passou do ponto e virou de costas');
+  }else if(st==='rl'&&stuntCD<=0){
+    /* RL: só a roda da frente no chão. Freio abaixa mais, gás levanta; parado sem corrigir, desequilibra e capota */
+    GEMP=0;const gas=sy>.3,freio=sy<-.2;
+    RLD=gas||freio?Math.max(0,RLD-dt*2):Math.min(5,RLD+dt);
+    const alvo=(freio?-.58:gas?-.28:-.42)-RLD*.06+Math.sin(time*2.3)*.05;
+    pitch+=(alvo-pitch)*Math.min(1,dt*2.8);pv.v-=1.1*dt;
+    if(pitch<-.72)cai('Capotou pra frente no RL');
   }else{
-    GEMP=0;
+    GEMP=0;RLD=0;
     const alvo=st==='stoppie'?-.38:0;
     pitch+=(alvo-pitch)*Math.min(1,dt*(pitch>.05?3.6:7));
   }
@@ -2264,7 +2271,7 @@ function updVeh(dt,sx,sy){
   shadow.position.set(pv.x,gy+.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
 }
 /* ===== clima, lama, modo foto e gestos ===== */
-let CHUVA=false,CHUVAT=200,RAIN=null,FOTO=null,EM=null;
+let RLD=0,CHUVA=false,CHUVAT=200,RAIN=null,FOTO=null,EM=null;
 const V3=new T.Vector3();
 function chuvaLiga(v){
   CHUVA=v;
