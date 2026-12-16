@@ -3060,6 +3060,17 @@ function beep(f,d){
 const TV_CH=['Jornal da Cidade','Clipe Music','Desenho animado','Previsão do tempo','Meu link','Bichos do Bairro'];
 const NTV=()=>TV_CH.length;
 const safeLink=v=>/^https?:\/\/\S+$/i.test(v||'')?v:'';
+function youtubeEmbedUrl(url){
+  try{
+    const u=new URL(safeLink(url));let id='';
+    if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+    else if(u.hostname.toLowerCase().includes('youtube.com')){
+      id=u.searchParams.get('v')||'';
+      const m=u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/);if(!id&&m)id=m[1];
+    }
+    return /^[a-zA-Z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0':'';
+  }catch(e){return ''}
+}
 const FEED=[{u:'@sol_da_zona',t:'Rolê de domingo na praia'},{u:'@grau.rj',t:'Escape cromado no fim de semana'},{u:'@bh_dos_bairros',t:'Pão de queijo de madrugada'}];
 const CLIPS=[{u:'@dona.abobora',t:'Dança do capacete'},{u:'@nino.ouricinho',t:'Ouriço faz manobra na rua'}];
 const RECS=['Bora um grau hoje à noite?','Viu o jogo de ontem?','Me manda o endereço da oficina','Tá dentro de casa ou na rua?','Pix enviado, valeu!'];
@@ -3443,8 +3454,8 @@ V.house=id=>{
   b+=row('<b>Entrar na casa</b><br><span class="mut">Veja o interior em 3D</span>',bt('Entrar','enter_home',{id:h.id}));
   return {t:h.name,h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+b};
 };
-const linkBox=(tv,inp)=>'<p class="mut" style="margin-top:10px">Cole o link de qualquer site de vídeo.</p><input id="'+inp+'" placeholder="https://..." value="'+(tv.link||'').replace(/"/g,'&quot;')+'" style="width:100%;margin:6px 0">'+bt('Salvar link','tvsave')+(safeLink(tv.link)?' <a href="'+safeLink(tv.link)+'" target="_blank" rel="noopener">Abrir</a>':'');
-V.tv=id=>{const tv=S.tv||(S.tv={on:0,ch:0});return {t:'TV da casa',h:'<canvas id="tvc" width="320" height="180" style="width:100%;max-width:320px;display:block;border-radius:10px;background:#000"></canvas><p class="mut" style="margin:8px 0">Canal: '+TV_CH[tv.ch%NTV()]+(tv.on?'':' (desligada)')+'</p>'+bt(tv.on?'Desligar':'Ligar','tvp',{id})+' '+bt('Trocar canal','tvc2',{id})+(tv.ch%NTV()===4?linkBox(tv,'tvlink'):'')}};
+const linkBox=(tv,inp)=>{const emb=youtubeEmbedUrl(tv.link);return '<p class="mut" style="margin-top:10px">Cole o link de um vídeo do YouTube e salve para assistir aqui na TV.</p><input id="'+inp+'" placeholder="https://www.youtube.com/watch?v=..." value="'+(tv.link||'').replace(/"/g,'&quot;')+'" style="width:100%;margin:6px 0">'+bt('Salvar link','tvsave')+(safeLink(tv.link)?' <a href="'+safeLink(tv.link)+'" target="_blank" rel="noopener">Abrir no YouTube</a>':'')+(emb?'<div style="margin-top:10px;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"><iframe src="'+emb+'" title="Vídeo do YouTube na TV" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'')};
+V.tv=id=>{const tv=S.tv||(S.tv={on:0,ch:0});return {t:'TV da casa',h:'<canvas id="tvc" width="320" height="180" style="width:100%;max-width:320px;display:block;border-radius:10px;background:#000"></canvas><p class="mut" style="margin:8px 0">Canal: '+TV_CH[tv.ch%NTV()]+(tv.on?'':' (desligada)')+'</p>'+bt(tv.on?'Desligar':'Ligar','tvp',{id})+' '+bt('Trocar canal','tvc2',{id})+linkBox(tv,'tvlink')}};
 V.mis=()=>{
   if(S.mi>=MIS.length)return {t:'Missões',h:'<p class="mut">Você terminou todas as missões das 3 temporadas.</p>'};
   const m=MIS[S.mi];
@@ -3811,7 +3822,7 @@ function hmUpd(){
   renderHmActs();
   if(HBUSY){$('hmPl').textContent=HBUSY.label+'…';set('hmPb',100*(1-HBUSY.left/HBUSY.total))}
 }
-let HH=0,ANA=null,BEB=null,KISS=0;
+let HH=0,ANA=null,BEB=null,KISS=0,HLEGPH=0;
 let GT=480,PARTY=null,PARTYB=0,PNIGHT=false,ANAW=null,BEBW=null;
 function isNight(){return GT>=1260||GT<300}
 function kick(){if(!AC||!S.sound||!COMP)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(COMP);o.start(t);o.stop(t+.22)}catch(e){}}
@@ -4084,6 +4095,11 @@ function updHome(dt){
     HTGT=[AV.position.x,AV.position.z];
     AV.rotation.y=HH;
   }
+  if(!HRIDE&&!nd.sleep&&!HBUSY){
+    HLEGPH+=dt*(andando?8:0);
+    const boneco=AV.userData&&AV.userData.boneco;
+    if(boneco)animPerson(boneco,HLEGPH,andando?Math.min(.85,Math.hypot(mx,my)*.85):0);
+  }
   const k=Math.min(1,dt*4);
   AV.position.x+=(HTGT[0]-AV.position.x)*k;AV.position.z+=(HTGT[1]-AV.position.z)*k;
   AV.position.y+=((HLIE?.85:0)-AV.position.y)*k;
@@ -4130,7 +4146,7 @@ function enterHome(id){
   document.querySelector('#hm .hmtabs').style.display='flex';$('hmActs').style.display='flex';$('camb').hidden=false;$('camb').textContent='Câmera: 1ª pessoa';
   $('game').classList.add('inhome');$('hm').hidden=false;$('hmName').textContent=h.name;
   hx.clearRect(0,0,W,Hh);
-  AV.position.set(5.1,0,-1.4);HLIE=false;HTGT=[5.1,-1.4];HH=Math.PI/2;AV.rotation.y=HH;HPITCH=0;HRIDE=false;HVEL=0;cutting=false;holding=false;
+  AV.position.set(5.1,0,-1.4);HLIE=false;HTGT=[5.1,-1.4];HLEGPH=0;HH=Math.PI/2;AV.rotation.y=HH;HPITCH=0;HRIDE=false;HVEL=0;cutting=false;holding=false;
   $('game').classList.remove('moto');$('camb').hidden=false;$('dash').hidden=true;$('cambio').hidden=true;['mnt','shoot','aim','run','xh','emb','gup','gdn'].forEach(i=>{$(i).hidden=true});
   {const porPerto=pv&&pv.kind==='bike'&&dist(pv.x,pv.z,h.door[0],h.door[1])<40,m=porPerto?motoDeCasa():null;
   if(HMOTO)HMOTO.visible=false;if(m){m.visible=true;m.position.set(3.2,0,-2);m.rotation.y=-Math.PI/2}}
