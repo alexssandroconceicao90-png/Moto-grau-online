@@ -2313,12 +2313,13 @@ function updVeh(dt,sx,sy){
   if(scr){
     pv.v*=Math.max(0,1-dt*.06);emitSpark();emitSpark();
     /* raspar a rabeta vai destruindo a moto: ~25 s seguidos quebram de vez */
-    if(pv.kind==='bike'&&!pv.broken){
-      const antes=pv.hpv==null?100:pv.hpv;vhurt(dt*4);const dep=pv.hpv;
-      if(antes>70&&dep<=70)toast('A rabeta está rachando… ('+Math.max(0,Math.round(dep))+'%)');
-      else if(antes>40&&dep<=40)toast('Rabeta bem destruída! ('+Math.max(0,Math.round(dep))+'%)');
-      else if(antes>15&&dep<=15)toast('Vai quebrar! Pare de raspar!');
-      if(dep<40)emitSpark();
+    if(pv.kind==='bike'){
+      const antes=pv.rabetaDano||0;
+      pv.rabetaDano=Math.min(100,antes+dt*4);
+      const dep=pv.rabetaDano;
+      if(antes<30&&dep>=30)toast('O banco traseiro está arranhando…');
+      else if(antes<65&&dep>=65)toast('A rabeta e a lanterna estão danificadas!');
+      if(dep>35)emitSpark();
     }
   }
   if(pv.kind==='bike'){avariaRabeta(dt);lamaVisual()}
@@ -2471,22 +2472,29 @@ function pontoGrau(){
   g.position.set(MEET.x,0,MEET.z);sc.add(g);
 }catch(e){avisaErro(e,'ponto do grau')}})();
 function avariaRabeta(dt){
-  const dano=100-(pv.hpv==null?100:pv.hpv);let m=pv.avar;
+  const dano=pv.rabetaDano||0;let m=pv.avar;
   if(dano<1){if(m)m.visible=false;return}
   try{
     if(!m){
       m=pv.avar=new T.Group();
-      const a=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x151515}));a.name='queima';m.add(a);
-      const b=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x8a8d92}));b.name='metal';m.add(b);
-      pv.root.add(m);
+      const banco=new T.Mesh(new T.BoxGeometry(.28,.035,.34),new T.MeshStandardMaterial({color:0x090909,roughness:.95}));
+      banco.name='bancoRiscado';banco.position.set(0,(pv.k?.sh||.8)+.115,.72);m.add(banco);
+      const lanterna=new T.Mesh(new T.BoxGeometry(.15,.075,.025),new T.MeshBasicMaterial({color:0x8b1018}));
+      lanterna.name='lanternaQuebrada';lanterna.position.set(0,(pv.k?.sh||.8)+.105,1.125);m.add(lanterna);
+      const trincas=new T.Group();trincas.name='trincas';m.add(trincas);
+      for(let i=0;i<3;i++){
+        const risco=new T.Mesh(new T.BoxGeometry(.012,.008,.11),new T.MeshBasicMaterial({color:0x1a080a}));
+        risco.position.set((i-1)*.035,(pv.k?.sh||.8)+.15,1.14);risco.rotation.y=(i-1)*.22;trincas.add(risco);
+      }
+      pv.k.b.add(m);
     }
-    m.visible=true;const q=Math.min(1,dano/100),rz=((pv.k&&pv.k.rw&&pv.k.rw.parent)?pv.k.rw.getWorldPosition(new T.Vector3()):null);
-    let zz=.95;if(rz){pv.root.worldToLocal(rz);zz=rz.z}
-    const a=m.getObjectByName('queima'),b=m.getObjectByName('metal');
-    a.scale.set(.12+.12*q,.05,.25+.45*q);a.position.set(0,.22,zz+.3+.1*q);
-    b.scale.set(.06+.08*q,.035,.12+.2*q);b.position.set(0,.2,zz+.45+.25*q);
-    pv.fum=(pv.fum||0)-dt;
-    if(dano>45&&Math.abs(pv.v)>3&&pv.fum<=0){pv.fum=.1;emitFlame(pv,.35,'smoke')}
+    m.visible=true;
+    const q=Math.min(1,dano/100);
+    const banco=m.getObjectByName('bancoRiscado'),lanterna=m.getObjectByName('lanternaQuebrada'),trincas=m.getObjectByName('trincas');
+    banco.scale.set(.35+q*.9,1,.45+q*.8);
+    banco.material.color.setHex(dano>65?0x242020:0x090909);
+    lanterna.material.color.setHex(dano>65?0x351014:0x8b1018);
+    trincas.visible=dano>35;
   }catch(e){}
 }
 function updFoot(dt,sx,sy){
