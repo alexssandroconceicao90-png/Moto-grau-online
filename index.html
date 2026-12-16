@@ -292,6 +292,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
       <button id="acel" style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none" hidden>Acelerar</button>
       <button id="cut" style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none">Corte de giro</button>
       <button id="aim" hidden style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none">Mirar</button>
+      <button id="holster" hidden style="height:46px;touch-action:none">Guardar arma</button>
       <button id="run" hidden style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none">Correr</button>
       <button id="emb" style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none" aria-label="Embreagem" hidden>Embreagem</button>
       <button id="gup" style="height:46px;touch-action:none;user-select:none;-webkit-user-select:none" aria-label="Subir marcha" hidden>▲</button>
@@ -2782,7 +2783,7 @@ function updCam0(dt){
   cam.lookAt(t.x+rx,alt+1.2,t.z+rz);
 }
 let AC=null,eo,ef,eg;
-let AIM=false,AIMK=0,AIMP=0,AIM_TARGET=null;
+let AIM=false,AIMK=0,AIMP=0,AIM_TARGET=null,GUN_HOLSTERED=false;
 const GUNS={};
 const FLASHTEX=(()=>{try{const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'#fff7c2');gr.addColorStop(.35,'#ffb938');gr.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)}catch(e){return null}})();
 function gunModel(id){
@@ -2816,7 +2817,7 @@ function gunFire(){
 function updGun(dt){
   if(!AIM)AIMP+=(0-AIMP)*Math.min(1,dt*6);
   updAim(dt);
-  const id=S.weapon,show=mode==='foot'&&!!id;
+  const id=S.weapon,show=mode==='foot'&&!!id&&!GUN_HOLSTERED;
   AIMK+=((AIM&&show?1:0)-AIMK)*Math.min(1,dt*10);
   Object.keys(GUNS).forEach(k=>{if(k!==id)GUNS[k].G.visible=false});
   if(!show){if(GUNS[id]){GUNS[id].G.visible=false;GUNS[id].was=false}return}
@@ -2848,7 +2849,7 @@ function findAimTarget(){
     const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
     if(d<1||d>w.range)continue;
     const forward=(dx*fx+dz*fz)/d;
-    if(forward<.35)continue;
+    if(forward<.88)continue;
     const candidate=d+(1-forward)*w.range*.7;
     if(candidate<score){score=candidate;best={kind:'npc',target:n}}
   }
@@ -3160,7 +3161,7 @@ function drawTV(c0){
 }
 (function tvLoop(){try{drawTV()}catch(e){}requestAnimationFrame(tvLoop)})();
 function doShoot(){
-  if(mode!=='foot'||!S.weapon||shootCD>0)return;
+  if(mode!=='foot'||!S.weapon||GUN_HOLSTERED||shootCD>0)return;
   if(S.ammo<=0){toast('Sem munição');shootCD=.6;return}
   const w=WEAP[S.weapon];S.ammo--;shootCD=w.cd;beep(180,.08);gunshot(pl.x,pl.z);gunFire();
   let heading=pl.h,fx=-Math.sin(heading),fz=-Math.cos(heading);
@@ -3173,7 +3174,7 @@ function doShoot(){
     fx=-Math.sin(heading);fz=-Math.cos(heading);
     if(AIM_TARGET.kind==='npc'){best=AIM_TARGET.target;P=Math.atan2(target.y+1.1-1.2,bd)}
     else{playerTarget=AIM_TARGET.id;hitRegion='head';P=Math.atan2(target.y+1.65-1.2,bd)}
-  }else{
+  }else if(AIM){
     for(const n of NPC){
       if(n.stun>0)continue;const p=n.person.g.position,dx=p.x-pl.x,dz=p.z-pl.z,d=Math.hypot(dx,dz);
       if(d>w.range||d<.5)continue;
@@ -3500,6 +3501,7 @@ V.adm=()=>{
   m.push('<p class="sec">Procurado</p><div style="display:flex;gap:8px;align-items:center">'+bt('Tirar 1','st_m')+'<span style="font-size:20px;letter-spacing:2px;flex:1;text-align:center">'+'★'.repeat(stars)+'<span class="mut">'+'★'.repeat(5-stars)+'</span></span>'+bt('Dar 1','st_p')+'</div><div style="margin-top:8px">'+bt('Zerar procurado','st_0')+' '+bt('Curar vida','hp100')+'</div>');
   m.push('<p class="sec">Veículos e nitro</p>'+VEH.map(v=>row('<b>'+v.n+'</b><br><span class="mut">'+(S.owned.includes(v.id)?'Já tem':'Não tem')+' · nitro '+(S.nitroV&&S.nitroV[v.id]?'ligado':'desligado')+'</span>',(S.owned.includes(v.id)?'':bt('Dar','givev',{id:v.id})+' ')+bt(S.nitroV&&S.nitroV[v.id]?'Tirar nitro':'Dar nitro','nitrov',{id:v.id}))).join(''));
   m.push('<p class="sec">Imóveis</p>'+H.map(h=>row('<b>'+h.name+'</b><br><span class="mut">'+ownerName(h)+(h.forSale?' · à venda':'')+'</span>',bt(h.forSale?'Tirar da venda':'Pôr à venda','h_sale',{id:h.id})+' '+(h.owner==='player'?'':bt('Dar a você','h_me',{id:h.id})))).join(''));
+  m.push('<p class="sec">Dar dinheiro ou veículo pelo nome</p><input id="admTarget" placeholder="Nome do jogador ou NPC" maxlength="20" style="width:100%;margin-bottom:7px"><input id="admGiveAmt" type="number" min="0" step="100" value="1000" placeholder="Valor" style="width:100%;margin-bottom:7px"><div class="grid2">'+bt('Dar dinheiro','adm_name_money','','pri')+bt('Dar moto/carro','adm_name_vehicle')+'</div><select id="admGiveVehicle" style="width:100%;margin:7px 0">'+VEH.map(v=>'<option value="'+v.id+'">'+v.n+'</option>').join('')+'</select><p class="mut">No modo offline, use o nome de um NPC. No online, o comando vai para jogadores da sala.</p>');
   m.push('<p class="sec">NPCs e seu dinheiro</p>'+NPC.map(n=>row('<b>'+n.name+'</b><br><span class="mut">'+ROLEN[n.role]+' · '+fmt(n.money)+'</span>',bt('+','n_add',{id:n.id})+' '+bt('−','n_sub',{id:n.id}))).join(''));
   m.push('<p class="sec">Teleporte</p><div class="grid2">'+POIS.map(p=>bt(p.n,'tp',{id:p.id})).join('')+'</div>');
   m.push('<p class="sec">PIN</p><div>'+bt('Trocar PIN','chpin')+'</div>');
@@ -3616,6 +3618,8 @@ const ACT={
  r_all:()=>{const v=adm();NPC.forEach(n=>n.money=Math.max(0,n.money-v));refresh()},
  n_add:d=>{NPC[d.id].money+=adm();refresh()},
  n_sub:d=>{NPC[d.id].money=Math.max(0,NPC[d.id].money-adm());refresh()},
+ adm_name_money:()=>{const n=String(($('admTarget')||{}).value||'').trim().toLowerCase(),v=Math.max(0,Number(($('admGiveAmt')||{}).value)||0);const p=NPC.find(x=>x.name.toLowerCase()===n);if(p){p.money+=v;save();toast('Dinheiro dado a '+p.name);refresh();return}if(MULTI.role==='host'){let ok=false;for(const [id,c] of MULTI.connections){const q=MULTI.players.get(id);if(q&&q.name.toLowerCase()===n&&c.open){c.send({t:'adm_give_money',amount:v});ok=true}}toast(ok?'Dinheiro enviado ao jogador':'Jogador não encontrado na sala');return}toast('NPC não encontrado no modo offline')},
+ adm_name_vehicle:()=>{const n=String(($('admTarget')||{}).value||'').trim().toLowerCase(),id=String(($('admGiveVehicle')||{}).value||'');const p=NPC.find(x=>x.name.toLowerCase()===n);if(p){p.vehicles=p.vehicles||[];if(!p.vehicles.includes(id))p.vehicles.push(id);save();toast('Veículo dado a '+p.name);return}if(MULTI.role==='host'){let ok=false;for(const [pid,c] of MULTI.connections){const q=MULTI.players.get(pid);if(q&&q.name.toLowerCase()===n&&c.open){c.send({t:'adm_give_vehicle',vehicle:id});ok=true}}toast(ok?'Veículo enviado ao jogador':'Jogador não encontrado na sala');return}toast('NPC não encontrado no modo offline')},
  st_p:()=>{adm();setStars(stars+1);refresh()},
  st_m:()=>{adm();setStars(stars-1);refresh()},
  st_0:()=>{adm();setStars(0);refresh()},
@@ -4681,7 +4685,9 @@ function mpAccept(conn){
       mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
     }else if(data.t==='state'&&member){
       mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
-    }else if(data.t==='hit'&&member&&(data.region==='head'||data.region==='body')&&typeof data.target==='string'){
+    }else if(data.t==='adm_give_money'&&member){S.money+=Math.max(0,Number(data.amount)||0);save();toast('ADM: você recebeu dinheiro')}
+    else if(data.t==='adm_give_vehicle'&&member&&VEH.some(v=>v.id===data.vehicle)){if(!S.owned.includes(data.vehicle))S.owned.push(data.vehicle);save();toast('ADM: você recebeu um veículo')}
+    else if(data.t==='hit'&&member&&(data.region==='head'||data.region==='body')&&typeof data.target==='string'){
       const shooter=MULTI.players.get(id),name=shooter?shooter.name:'Amigo';
       if(data.target===peer.id)playerHit(data.region,name);
       else if(MULTI.connections.has(data.target))mpSafeSend(MULTI.connections.get(data.target),{t:'hit',region:data.region,name});
@@ -4765,6 +4771,8 @@ function mpJoin(slot,name,pass){
         mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
       }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
       else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
+      else if(MULTI.joined&&data.t==='adm_give_money'){S.money+=Math.max(0,Number(data.amount)||0);save();toast('ADM: você recebeu dinheiro')}
+      else if(MULTI.joined&&data.t==='adm_give_vehicle'&&VEH.some(v=>v.id===data.vehicle)){if(!S.owned.includes(data.vehicle))S.owned.push(data.vehicle);save();toast('ADM: você recebeu um veículo')}
       else if(MULTI.joined&&data.t==='hit'&&(data.region==='head'||data.region==='body'))playerHit(data.region,typeof data.name==='string'?data.name.slice(0,20):'Amigo');
       else if(MULTI.joined&&data.t==='left'){mpRemovePlayer(data.id);mpNotice('Um jogador saiu da sala.')}
     });
@@ -5011,7 +5019,13 @@ ACT.marmor=d=>{
 };
 $('shm').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f)f(b.dataset,b)});
 $('run').addEventListener('pointerdown',()=>{RUN=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('run').addEventListener(ev,()=>{RUN=false}));
-$('aim').onclick=()=>{AIM=!AIM;AIM_TARGET=null;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
+$('aim').onclick=()=>{if(GUN_HOLSTERED){toast('Pegue a arma na mão primeiro');return}AIM=!AIM;AIM_TARGET=null;$('aim').textContent=AIM?'Parar de mirar':'Mirar'};
+$('holster').onclick=()=>{
+  GUN_HOLSTERED=!GUN_HOLSTERED;
+  if(GUN_HOLSTERED){AIM=false;AIM_TARGET=null;$('aim').textContent='Mirar'}
+  $('holster').textContent=GUN_HOLSTERED?'Pegar arma':'Guardar arma';
+  toast(GUN_HOLSTERED?'Arma guardada':'Arma na mão');
+};
 /* ===== PM desce da viatura ===== */
 for(const c of CARS){
   if(!c.police)continue;
