@@ -529,6 +529,25 @@ function rodaRua(wr,aro,tipo){
   for(let i=0;i<5;i++){const t=i*Math.PI*2/5+.6;bx(g,.008,.075,.02,'#9aa0a8',.066,Math.cos(t)*.05,Math.sin(t)*.05).rotation.x=t}
   return g;
 }
+/* roda de liga leve de cinco braços da CG da referência */
+function rodaCG(wr,aro,tipo){
+  const g=new T.Group(),tubo=.054,ri=wr-tubo*2+.008,L=ri-.035;
+  const pneu=new T.Mesh(new T.TorusGeometry(wr-tubo,tubo,14,36),mat('#111214'));pneu.rotation.y=Math.PI/2;pneu.material.roughness=.88;g.add(pneu);
+  const aroM=new T.Mesh(new T.TorusGeometry(ri,.023,9,36),mat(aro));aroM.rotation.y=Math.PI/2;g.add(aroM);
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5+.18;
+    const spoke=new T.Mesh(new T.BoxGeometry(.045,L,.052),mat(aro));
+    spoke.position.set(0,Math.cos(a)*L*.48,Math.sin(a)*L*.48);
+    spoke.rotation.x=-a;g.add(spoke);
+    const inset=new T.Mesh(new T.BoxGeometry(.018,L*.68,.018),mat('#e1e4e8'));
+    inset.position.set(.025,Math.cos(a)*L*.48,Math.sin(a)*L*.48);inset.rotation.x=-a;g.add(inset);
+  }
+  cy(g,.055,.16,'#30343a',0,0,0,0,Math.PI/2);
+  cy(g,.03,.2,aro,0,0,0,0,Math.PI/2);
+  const disco=new T.Mesh(new T.CylinderGeometry(.145,.145,.012,36),mat('#bfc5cc'));disco.rotation.z=Math.PI/2;disco.position.x=.075;g.add(disco);
+  const discInner=new T.Mesh(new T.TorusGeometry(.105,.009,6,32),mat('#747b84'));discInner.rotation.y=Math.PI/2;discInner.position.x=.083;g.add(discInner);
+  return g;
+}
 function guidao(st){
   const PR='#141418',PRATA='#8d929a';
   /* guidão, punhos, manetes e retrovisores */
@@ -672,6 +691,34 @@ function corpoCG(s,b,st,wr,sh,sy){
   casca(st,[[-.2,.11,.04,.05],[-.14,.075,.03,.08]],'#20262f',0,1);
   [-1,1].forEach(k=>{TUBO(st,[k*.1,-.11,-.19],[k*.22,-.11,-.19],.01,PR);OVO(st,[k*.245,-.11,-.19],.032,'#ff9d1e',1,.75,1.35)});
   retrovisorPainel(st);
+  if(s.motor==='cg'){
+    /* acabamento clássico da CG Titan azul: farol, tanque, motor e escapamento */
+    casca(st,[[-.31,-.015,-.145,.075],[-.28,.075,-.19,.135],[-.17,.09,-.185,.145],[-.075,.035,-.14,.105]],C,0,1);
+    casca(st,[[-.29,.072,-.11,.012],[-.2,.11,-.13,.018],[-.1,.055,-.095,.012]],'#0d2c75',0,1);
+    OVO(st,[0,-.085,-.294],.082,'#fff0b5',1.12,.9,.48).material.emissive.set('#e8c56b');
+    casca(st,[[-.22,.11,.035,.05],[-.14,.075,.025,.075]],'#17191d',0,1);
+    [-1,1].forEach(k=>{
+      TUBO(st,[k*.1,-.11,-.18],[k*.22,-.11,-.18],.012,PR);
+      OVO(st,[k*.245,-.11,-.18],.034,'#ff9d1e',1,.75,1.3);
+    });
+    /* motor monocilíndrico com aletas de refrigeração bem visíveis */
+    OVO(b,[0,wr+.19,-.12],.145,'#34383d',1,.9,.82);
+    for(let i=0;i<7;i++){
+      const y=wr+.13+i*.027;
+      TUBO(b,[-.105,y,-.17],[.105,y,-.17],.012,'#aeb4bb');
+    }
+    OVO(b,[0,wr+.16,.015],.105,'#24282d',1,.95,.8);
+    OVO(b,[0,wr+.17,.02],.065,'#777e86',1,.95,.8);
+    /* escapamento cromado e ponteira */
+    escape(b,[[.1,wr+.18,-.2],[.15,wr-.08,-.1],[.17,wr-.04,.28],[.2,wr+.08,.91]],.058,'#aeb5bd');
+    TUBO(b,[.205,wr+.07,.72],[.235,wr+.11,.96],.065,'#737b84');
+    TUBO(b,[.236,wr+.11,.96],[.236,wr+.11,1.02],.055,'#25282d');
+    /* amortecedores traseiros cromados com molas pretas */
+    [-1,1].forEach(k=>{
+      TUBO(b,[k*.145,wr+.02,.65],[k*.145,sh-.11,.42],.027,'#b8bec5');
+      mola(b,k*.145,wr+.02,.65,sh-.11,.42,'#17191d',.045);
+    });
+  }
   if(s.faixaCG){
     /* adesivos tricolores da CG azul da referência */
     [-1,1].forEach(k=>{
@@ -856,7 +903,7 @@ function makeBike(s){
   const t=s.t,c=s.c;
   const rua=t==='rua',xre=t==='xre',aro=S.aroP&&S.aroP[s.id]!=null?(S.aroP[s.id]?'#c6ccd4':'#1b1c20'):s.aro,wr={naked:.31,super:.3,trail:.37,big:.38,rua:.33,xre:.37}[t],sh={naked:.8,super:.82,trail:.98,big:1.02,rua:.8,xre:.95}[t],sy=sh+.18,vidro=[];
   const root=new T.Group(),b=new T.Group();b.position.z=-.65;root.add(b);
-  const roda=()=>rua?rodaRua(wr,aro,s.estilo==='naked'||s.estilo==='sport'||s.estilo==='custom'?1:s.estilo==='pop'?-1:0):xre?rodaRaiada(wr,aro,s.adv===2):wheel(wr);const rw=roda();rw.position.set(0,wr,.65);b.add(rw);
+  const roda=()=>s.motor==='cg'?rodaCG(wr,aro,0):rua?rodaRua(wr,aro,s.estilo==='naked'||s.estilo==='sport'||s.estilo==='custom'?1:s.estilo==='pop'?-1:0):xre?rodaRaiada(wr,aro,s.adv===2):wheel(wr);const rw=roda();rw.position.set(0,wr,.65);b.add(rw);
   const st=new T.Group();st.position.set(0,sy,-.5);b.add(st);
   const fw=roda();fw.position.set(0,wr-sy,-.25);st.add(fw);
   if(rua)corpoRua(s,b,st,wr,sh,sy,vidro);else if(xre)corpoXRE(s,b,st,wr,sh,sy,vidro);else{
