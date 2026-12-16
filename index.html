@@ -3784,12 +3784,12 @@ function wake(){S.nd.sleep=false;HLIE=false;HTGT=[-3.9,-3.6]}
 function busyAct(label,secs,fn,id){if(HBUSY){toast('Ocupado: '+HBUSY.label);return}if(S.nd.sleep)return toast('Você está dormindo');HBUSY={label,left:secs,total:secs,fn,id};walk(id)}
 function ytVideoId(raw){
   try{
-    const u=new URL(raw.trim());
-    if(!/(^|\\.)youtube\\.com$/.test(u.hostname)&&u.hostname!=='youtu.be'&&!u.hostname.endsWith('.youtube.com'))return null;
+    const u=new URL(raw.trim()),host=u.hostname.toLowerCase();
+    if(host!=='youtu.be'&&host!=='youtube.com'&&!host.endsWith('.youtube.com'))return null;
     let id='';
-    if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+    if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
     else if(u.pathname==='/watch')id=u.searchParams.get('v')||'';
-    else if(/^\\/(embed|shorts|live)\\//.test(u.pathname))id=u.pathname.split('/')[2]||'';
+    else if(['embed','shorts','live'].includes(u.pathname.split('/')[1]))id=u.pathname.split('/')[2]||'';
     return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
   }catch(e){return null}
 }
