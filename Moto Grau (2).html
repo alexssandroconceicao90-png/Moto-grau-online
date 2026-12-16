@@ -2311,14 +2311,15 @@ function updVeh(dt,sx,sy){
   if(scr&&!pv.scr)toast('Raspando a rabeta!');
   pv.scr=scr;
   if(scr){
-    pv.v*=Math.max(0,1-dt*.06);emitSpark();emitSpark();
-    /* raspar a rabeta vai destruindo a moto: ~25 s seguidos quebram de vez */
+    /* Raspar a rabeta desgasta somente o banco traseiro e a lanterna.
+       O desgaste visual nunca danifica o motor nem reduz a velocidade. */
+    emitSpark();emitSpark();
     if(pv.kind==='bike'){
       const antes=pv.rabetaDano||0;
       pv.rabetaDano=Math.min(100,antes+dt*4);
       const dep=pv.rabetaDano;
       if(antes<30&&dep>=30)toast('O banco traseiro está arranhando…');
-      else if(antes<65&&dep>=65)toast('A rabeta e a lanterna estão danificadas!');
+      else if(antes<65&&dep>=65)toast('A luz traseira está danificada!');
       if(dep>35)emitSpark();
     }
   }
@@ -2481,20 +2482,14 @@ function avariaRabeta(dt){
       banco.name='bancoRiscado';banco.position.set(0,(pv.k?.sh||.8)+.115,.72);m.add(banco);
       const lanterna=new T.Mesh(new T.BoxGeometry(.15,.075,.025),new T.MeshBasicMaterial({color:0x8b1018}));
       lanterna.name='lanternaQuebrada';lanterna.position.set(0,(pv.k?.sh||.8)+.105,1.125);m.add(lanterna);
-      const trincas=new T.Group();trincas.name='trincas';m.add(trincas);
-      for(let i=0;i<3;i++){
-        const risco=new T.Mesh(new T.BoxGeometry(.012,.008,.11),new T.MeshBasicMaterial({color:0x1a080a}));
-        risco.position.set((i-1)*.035,(pv.k?.sh||.8)+.15,1.14);risco.rotation.y=(i-1)*.22;trincas.add(risco);
-      }
       pv.k.b.add(m);
     }
     m.visible=true;
     const q=Math.min(1,dano/100);
-    const banco=m.getObjectByName('bancoRiscado'),lanterna=m.getObjectByName('lanternaQuebrada'),trincas=m.getObjectByName('trincas');
+    const banco=m.getObjectByName('bancoRiscado'),lanterna=m.getObjectByName('lanternaQuebrada');
     banco.scale.set(.35+q*.9,1,.45+q*.8);
     banco.material.color.setHex(dano>65?0x242020:0x090909);
     lanterna.material.color.setHex(dano>65?0x351014:0x8b1018);
-    trincas.visible=dano>35;
   }catch(e){}
 }
 function updFoot(dt,sx,sy){
