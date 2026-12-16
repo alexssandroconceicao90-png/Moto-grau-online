@@ -4359,8 +4359,9 @@ function cityDeco(id){
     const n=id==='rj'?110:30;
     for(let k=0;k<n;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12),hg=rnd(4,6.5);box(x,z,.5,.5,hg,'#7a5230');box(x,z,2.8,2.8,1.4,'#3f9a4a',hg-.2);box(x,z,1.8,1.8,.9,'#4fb35a',hg+.9)}
   }
-  if(id==='bh'){const x=bcc(2),z=bcc(2);box(x,z,6,6,6,'#f3efe6');box(x,z,3,3,14,'#e9e3d6',6);box(x,z,1,1,6,'#b8643c',20);cityUrbanBH()}
+  if(id==='bh'){const x=bcc(2),z=bcc(2);box(x,z,6,6,6,'#f3efe6');box(x,z,3,3,14,'#e9e3d6',6);box(x,z,1,1,6,'#b8643c',20)}
   if(id==='sp'){for(let k=0;k<24;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,.4,.4,6,'#2d3640');box(x,z,3.2,.5,.5,'#2d3640',6);box(x,z,.9,.9,.3,'#f5c542',5.4)}}
+  cityUrbanBH();
 }
 function applyCity(){
   try{
