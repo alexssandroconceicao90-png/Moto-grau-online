@@ -237,7 +237,7 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
   </div>
   <p id="jobline" class="mut" style="margin:0 0 6px;min-height:20px"></p>
   <div id="wrap" style="position:relative;margin:0 auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#B5D4F4">
-    <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5;display:flex;align-items:center;gap:6px"><button id="mpHudInfo" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Sala</button><button id="mpRide" type="button" hidden style="height:34px;background:rgba(10,12,18,.78);color:#fff">Pegar carona</button></div>
+    <div id="mpHud" hidden style="position:absolute;top:8px;left:8px;z-index:5;display:flex;align-items:center;gap:6px"><button id="mpHudInfo" type="button" style="height:34px;background:rgba(10,12,18,.78);color:#fff">Sala</button><button id="mpRide" type="button" hidden style="height:34px;background:rgba(10,12,18,.78);color:#fff">Pegar carona</button><button id="mpSteal" type="button" hidden style="height:34px;background:rgba(10,12,18,.78);color:#fff">Roubar</button></div>
     <div id="dash" hidden style="position:absolute;top:8px;right:8px;z-index:3;background:rgba(10,12,18,.72);color:#fff;border-radius:10px;padding:6px 10px;min-width:104px;pointer-events:none"><div style="font-size:22px;font-weight:600;line-height:1"><span id="gear" title="Marcha">N</span><span id="dv">0</span> <span style="font-size:11px;font-weight:400;opacity:.7">km/h</span></div><div style="height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden"><span id="dbar" style="display:block;height:100%;width:0;background:#ff3b3b"></span></div><div id="cambio" hidden><span id="cmM">MANUAL</span><span id="cmA">AUTO</span></div></div>
     <div id="shm" hidden style="position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(10,12,18,.82);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px">
       <div id="shmN" style="font-size:16px;font-weight:600"></div>
@@ -3261,6 +3261,8 @@ function uiTick(){
   $('run').hidden=mode!=='foot'||!!MULTI.rideWith;
   if(mode!=='foot'||!S.weapon){if(AIM){AIM=false;$('aim').textContent='Mirar'}}
   $('aim').hidden=!(mode==='foot'&&S.weapon);
+  $('holster').hidden=!(mode==='foot'&&S.weapon);
+  $('holster').textContent=GUN_HOLSTERED?'Pegar arma':'Guardar arma';
   $('xh').hidden=!(mode==='foot'&&S.weapon&&AIMK>.5);
   $('xh').style.top=(50-Math.tan(AIMP)/Math.tan(39*Math.PI/180)*50)+'%';
   if(S.weapon)$('shoot').textContent='Atirar ('+S.ammo+')';
@@ -4563,6 +4565,7 @@ function mpNearbyVehicle(){
   return best;
 }
 function mpRideUi(){
+  const steal=$('mpSteal');if(steal)steal.hidden=$('mpHud').hidden||mode!=='foot'||!mpNearbyVehicle();
   const b=$('mpRide');
   if($('mpHud').hidden||$('game').hidden){b.hidden=true;return}
   if(MULTI.rideWith){b.hidden=false;b.textContent='Sair da carona';return}
@@ -4685,6 +4688,10 @@ function mpAccept(conn){
       mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
     }else if(data.t==='state'&&member){
       mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
+    }else if(data.t==='steal_vehicle'&&member&&typeof data.target==='string'){
+      const victim=MULTI.connections.get(data.target);if(victim)mpSafeSend(victim,{t:'vehicle_stolen'});
+    }else if(data.t==='vehicle_stolen'&&member){
+      if(mode==='veh'&&pv){const x=pv.x,z=pv.z,h=pv.h;setMode('foot');pl.x=x+2;pl.z=z;pl.h=h;plP.g.position.set(pl.x,0,pl.z);mpSend();toast('Seu veículo foi roubado!')}
     }else if(data.t==='adm_give_money'&&member){S.money+=Math.max(0,Number(data.amount)||0);save();toast('ADM: você recebeu dinheiro')}
     else if(data.t==='adm_give_vehicle'&&member&&VEH.some(v=>v.id===data.vehicle)){if(!S.owned.includes(data.vehicle))S.owned.push(data.vehicle);save();toast('ADM: você recebeu um veículo')}
     else if(data.t==='hit'&&member&&(data.region==='head'||data.region==='body')&&typeof data.target==='string'){
@@ -4771,6 +4778,7 @@ function mpJoin(slot,name,pass){
         mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
       }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
       else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
+      else if(MULTI.joined&&data.t==='vehicle_stolen'){if(mode==='veh'&&pv){const x=pv.x,z=pv.z,h=pv.h;setMode('foot');pl.x=x+2;pl.z=z;pl.h=h;plP.g.position.set(pl.x,0,pl.z);mpSend();toast('Seu veículo foi roubado!')}}
       else if(MULTI.joined&&data.t==='adm_give_money'){S.money+=Math.max(0,Number(data.amount)||0);save();toast('ADM: você recebeu dinheiro')}
       else if(MULTI.joined&&data.t==='adm_give_vehicle'&&VEH.some(v=>v.id===data.vehicle)){if(!S.owned.includes(data.vehicle))S.owned.push(data.vehicle);save();toast('ADM: você recebeu um veículo')}
       else if(MULTI.joined&&data.t==='hit'&&(data.region==='head'||data.region==='body'))playerHit(data.region,typeof data.name==='string'?data.name.slice(0,20):'Amigo');
@@ -4959,6 +4967,19 @@ function startGame(){
 $('play').onclick=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull();startGame()};
 $('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden;if(!$('mpPanel').hidden&&!MULTI.role)mpList()};
 $('mpRefresh').onclick=mpList;
+$('mpSteal').onclick=()=>{
+  const target=mpNearbyVehicle();if(!target)return toast('Chegue perto de uma moto ou carro');
+  const id=target.vehicle||target.p.vehicle;
+  if(MULTI.role==='host'){
+    const c=MULTI.connections.get(target.id);if(!c)return toast('Jogador desconectado');
+    mpSafeSend(c,{t:'vehicle_stolen'});
+  }else{
+    const c=MULTI.connections.get(MULTI.target);if(!c)return toast('Conexão perdida');
+    mpSafeSend(c,{t:'steal_vehicle',target:target.id});
+  }
+  if(!S.owned.includes(id))S.owned.push(id);
+  S.cur=id;spawnVeh(pl.x,pl.z,pl.h);save();toast('Você roubou o veículo de '+target.p.name+'!');
+};
 $('mpHost').onclick=()=>{
   S.roomName=$('mpName').value.trim().slice(0,20);S.roomPass=$('mpPass').value.trim().slice(0,20);save();
   mpCreate(S.roomName,S.roomPass);
