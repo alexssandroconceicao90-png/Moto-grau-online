@@ -384,13 +384,14 @@ VEH.push(
 {id:'b36',kind:'bike',n:'CG 125 Brasil',t:'rua',c:'#14288c',motor:'cg',brasil:1,aro:'#d7dbe2',det:'#ffd400',banco:'#121214',painel:'dig',top:32,acc:15,turn:2.4,gr:3.2,price:0},
 {id:'b37',kind:'bike',n:'XRE 300 Vermelha',t:'xre',c:'#d5121b',adv:1,bancoVerm:1,aro:'#1b1c20',det:'#f4f5f7',det2:'#121214',banco:'#8c1119',painel:'dig',top:44,acc:20,turn:2.4,gr:2.8,price:0},
 {id:'b38',kind:'bike',n:'XJ6 600 Vermelha',t:'rua',c:'#c4141c',estilo:'naked',coletor:1,aro:'#1b1c20',det:'#f1f3f5',banco:'#121214',painel:'dig',top:54,acc:24,turn:2.4,gr:3.0,price:0},
+{id:'b39',kind:'bike',n:'CRF 1100L Tricolor',t:'xre',c:'#1556c8',adv:2,quadro:'#d5121b',aro:'#1b1c20',det:'#f4f5f7',det2:'#d5121b',banco:'#17181c',painel:'dig',top:56,acc:24,turn:2.4,gr:2.7,price:0},
 {id:'c8',kind:'car',n:'M4 Branca',t:'m4',c:'#eef0f2',top:64,acc:27,turn:1.7,price:0},
 {id:'c9',kind:'car',n:'GT-R Verde Widebody',t:'gtr',c:'#6fbf12',top:68,acc:29,turn:1.7,price:0},
 {id:'c10',kind:'car',n:'Saveiro Cross Cinza',t:'saveiro',c:'#777d86',top:48,acc:18,turn:1.7,price:0},
 {id:'c11',kind:'car',n:'Saveiro Cross Branca',t:'saveiro',c:'#eef0f2',vidroCor:'#9b3fd0',top:48,acc:18,turn:1.7,price:0});
 const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];
 /* as motos dos vídeos entram de graça na garagem; na primeira vez já vem a vermelha */
-['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','c8','c9','c10','c11'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
+['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
 if(!S.v7){S.v7=1;S.cur='b7';save()}
 if(!S.v8){S.v8=1;S.cur='b10';if(!S.look)S.look={c:'bordo',b:'calcajeans',t:'branco',h:'capescuro',o:'nenhum'};save()}
 if(!S.v9){S.v9=1;S.cur='b1';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}
