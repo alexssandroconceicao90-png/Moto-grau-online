@@ -3223,7 +3223,7 @@ function uiTick(){
   const ape=mode==='foot';
   $('dp').style.display=!ape&&S.ctrl==='arrows'?'grid':'none';$('js').style.display=ape||S.ctrl!=='arrows'?'block':'none';
   const naMoto=mode==='veh'&&pv.kind==='bike';
-  $('game').classList.toggle('moto',naMoto);$('camb').hidden=mode!=='veh';$('somb').hidden=false;$('somb').textContent=S.sound?'🔊':'🔇';
+  $('game').classList.toggle('moto',naMoto);$('camb').hidden=mode!=='veh'&&mode!=='home';$('camb').textContent=mode==='home'?((S.homeCam||'fp')==='fp'?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa'):(S.cam==='fp'?'Câmera: 1ª pessoa':S.cam==='ombro'?'Câmera: guidão':'Câmera: 3ª pessoa');$('somb').hidden=false;$('somb').textContent=S.sound?'🔊':'🔇';
   $('troca').hidden=!(mode==='veh'&&pv.kind==='bike'&&!CAIU);
   ['fotob','gestb','chuvab'].forEach(i=>{const b=$(i);if(b)b.hidden=mode==='home'||mode==='shop'||(!!FOTO&&i!=='fotob')});
   $('gear').textContent=naMoto&&manual()?(MARCHA||'N'):mode==='veh'&&kmh>0?Math.min(5,1+Math.floor(kmh/mx*5)):'N';
@@ -4099,7 +4099,7 @@ function enterHome(id){
   buildInterior();
   HID=id;HBUSY=null;HWARD=false;renderWardH();
   setMode('home');
-  document.querySelector('#hm .hmtabs').style.display='flex';$('hmActs').style.display='flex';
+  document.querySelector('#hm .hmtabs').style.display='flex';$('hmActs').style.display='flex';$('camb').hidden=false;$('camb').textContent='Câmera: 1ª pessoa';
   $('game').classList.add('inhome');$('hm').hidden=false;$('hmName').textContent=h.name;
   hx.clearRect(0,0,W,Hh);
   AV.position.set(5.1,0,-1.4);HLIE=false;HTGT=[5.1,-1.4];HH=Math.PI/2;AV.rotation.y=HH;HPITCH=0;HRIDE=false;HVEL=0;cutting=false;holding=false;
@@ -4900,7 +4900,7 @@ $('troca').onclick=()=>{
 const TECLA={w:'u',a:'l',s:'d',d:'r'};
 document.addEventListener('keydown',e=>{if($('game').hidden||mdOpen||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(TECLA[k])K[TECLA[k]]=1;if(e.key==='Shift')holding=true;if(CAIU&&(k==='r'||e.key==='Enter'))levanta()});
 document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(TECLA[k])K[TECLA[k]]=0;if(e.key==='Shift')holding=false});
-$('camb').onclick=()=>{if(mode==='home'){if(HRIDE)return toast('Desça da moto para trocar a câmera');S.homeCam=(S.homeCam||'fp')==='fp'?'tp':'fp';save();return}S.cam=S.cam==='fp'?'ombro':S.cam==='ombro'?'tp':'fp';save();if(mode==='veh')toast(S.cam==='fp'?'Câmera: primeira pessoa':S.cam==='ombro'?'Câmera: perto do guidão':'Câmera: terceira pessoa')};
+$('camb').onclick=()=>{if(mode==='home'){if(HRIDE)return toast('Desça da moto para trocar a câmera');S.homeCam=(S.homeCam||'fp')==='fp'?'tp':'fp';save();$('camb').textContent=S.homeCam==='fp'?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa';toast(S.homeCam==='fp'?'Visão pelos olhos do personagem':'Visão por trás do personagem');return}S.cam=S.cam==='fp'?'ombro':S.cam==='ombro'?'tp':'fp';save();$('camb').textContent=S.cam==='fp'?'Câmera: 1ª pessoa':S.cam==='ombro'?'Câmera: guidão':'Câmera: 3ª pessoa';if(mode==='veh')toast(S.cam==='fp'?'Câmera: primeira pessoa':S.cam==='ombro'?'Câmera: perto do guidão':'Câmera: terceira pessoa')};
 $('cfg2').onclick=()=>{closeModal();if(AC){calaRonco();eg.gain.value=0;if(XG)XG.gain.value=0}running=false;cancelAnimationFrame(raf);save();holding=false;cutting=false;shooting=false;show('menu');setPreview();if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cback').onclick=()=>{show('menu');if(!menuLoop){menuLoop=1;menuAnim()}};
 $('cA').onclick=()=>{S.ctrl='arrows';save();applySet()};
