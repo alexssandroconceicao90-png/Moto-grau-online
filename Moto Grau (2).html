@@ -651,6 +651,49 @@ function corpoXRE(s,b,st,wr,sh,sy,vidro){
     const vv=casca(st,[[-.2,.3,.17,.05],[-.1,.33,.17,.07]],'#10151c',0,1);vv.material.transparent=true;vv.material.opacity=.8;
     [-1,1].forEach(k=>{casca(st,[[-.2,.12,.0,.01],[-.08,.12,.0,.012]],'#1c1d21',k*.24,1);casca(st,[[-.26,.1,-.1,.012],[-.1,.12,-.02,.02]],D,k*.19,1);OVO(st,[k*.2,.06,-.28],.025,'#ff9d1e',.8,.8,1.4)});
   }
+  if(AD===2){
+    /* Africa Twin 1100 tricolor: carenagem alta e angulosa, máscara dupla e bico */
+    const W='#f4f5f7',AZ='#1556c8',VM='#d5121b',ES='#10151c';
+    /* máscara frontal larga com dois faróis LED verticais */
+    casca(st,[[-.47,-.16,-.29,.10],[-.39,-.02,-.31,.18],[-.27,.10,-.24,.21],[-.13,.13,-.22,.19]],ES,0,1);
+    [-1,1].forEach(k=>{
+      const lamp=OVO(st,[k*.083,-.105,-.318],.061,'#eaf4ff',.62,1.45,.35);
+      lamp.material.emissive.set('#b9d8ff');
+      OVO(st,[k*.083,-.105,-.325],.034,'#ffffff',.55,1.3,.3).material.emissive.set('#ffffff');
+      OVO(st,[k*.19,-.015,-.285],.022,'#ff9d1e',.9,.7,1.3);
+    });
+    /* para-brisa alto fumê e moldura superior */
+    const screen=casca(st,[[-.31,.38,.12,.055],[-.24,.53,.24,.095],[-.12,.56,.28,.11],[.0,.49,.23,.10]],'#25364a',0,1);
+    screen.material.transparent=true;screen.material.opacity=.72;screen.material.side=T.DoubleSide;
+    TUBO(st,[-.105,.12,-.19],[-.105,.49,.12],.012,'#9aa0a8');
+    TUBO(st,[.105,.12,-.19],[.105,.49,.12],.012,'#9aa0a8');
+    /* bico dianteiro branco com faixa vermelha */
+    casca(st,[[-.62,-.27,-.37,.035],[-.48,-.19,-.31,.13],[-.31,-.12,-.25,.16]],W,0,1);
+    casca(st,[[-.61,-.265,-.34,.018],[-.46,-.205,-.31,.07],[-.34,-.15,-.26,.09]],VM,0,1);
+    /* tanque musculoso e laterais tricolores, desenhados em painéis separados */
+    casca(b,[[-.48,sh+.09,sh-.14,.025],[-.37,sh+.22,sh-.28,.13],[-.17,sh+.23,sh-.30,.18],[.02,sh+.13,sh-.25,.17]],W,0,1);
+    [-1,1].forEach(k=>{
+      casca(b,[[-.43,sh+.07,sh-.08,.012],[-.32,sh+.16,sh-.22,.075],[-.16,sh+.16,sh-.22,.09],[.0,sh+.09,sh-.18,.07]],AZ,k*.19,1);
+      casca(b,[[-.39,sh-.01,sh-.15,.008],[-.24,sh+.02,sh-.21,.045],[-.08,sh+.0,sh-.16,.035]],VM,k*.245,1);
+      casca(b,[[-.36,sh-.12,sh-.24,.008],[-.19,sh-.12,sh-.25,.04],[-.03,sh-.10,sh-.20,.025]],W,k*.25,1);
+    });
+    /* carenagem inferior branca/vermelha, radiadores e proteções */
+    casca(b,[[-.26,sh-.18,wr+.12,.035],[-.12,sh-.20,wr+.02,.09],[.12,sh-.18,wr+.02,.11],[.28,sh-.12,wr+.10,.045]],W,0,1);
+    [-1,1].forEach(k=>{
+      casca(b,[[-.22,sh-.17,wr+.13,.012],[-.08,sh-.18,wr+.08,.045],[.12,sh-.16,wr+.09,.03]],VM,k*.13,1);
+      bx(b,.018,.19,.18,ES,k*.205,wr+.24,-.02).rotation.z=k*.12;
+      TUBO(b,[k*.2,wr+.1,-.13],[k*.28,wr+.32,-.28],.018,'#c9ced6');
+    });
+    /* quadro tubular vermelho aparente */
+    [-1,1].forEach(k=>{
+      TUBO(b,[k*.12,sh-.12,-.18],[k*.16,wr+.08,.06],.025,VM);
+      TUBO(b,[k*.16,wr+.08,.06],[k*.13,sh-.18,.36],.025,VM);
+      TUBO(b,[k*.13,sh-.18,.36],[k*.12,sh-.12,-.18],.025,VM);
+    });
+    /* detalhes de acabamento e adesivos */
+    bx(b,.025,.012,.19,VM,-.252,sh+.02,-.27).rotation.z=-.12;
+    bx(b,.025,.012,.19,VM,.252,sh+.02,-.27).rotation.z=.12;
+  }
   if(AD===2){casca(b,[[.5,sh-.14,sh-.33,.05],[.62,sh-.08,sh-.34,.08],[.94,sh+.0,sh-.22,.08],[1.0,sh-.02,sh-.17,.04]],'#c9ced6',.23,1);[-1,1].forEach(k=>{TUBO(b,[k*.1,sh-.2,-.35],[k*.27,sh-.2,-.36],.016,'#9aa0a8');TUBO(b,[k*.27,sh-.2,-.36],[k*.26,wr+.02,-.2],.016,'#9aa0a8')})}
   if(s.quadro)[-1,1].forEach(k=>{TUBO(b,[k*.14,sh-.09,.22],[k*.15,sh-.29,.62],.022,s.quadro);TUBO(b,[k*.15,sh-.29,.62],[k*.12,sh-.12,.66],.022,s.quadro)});
   /* banco comprido, rabeta alta e bagageiro */
