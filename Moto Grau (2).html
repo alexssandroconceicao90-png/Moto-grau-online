@@ -354,7 +354,7 @@ try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* celular simples (ex.: Galaxy A12): começa no modo leve, sem sombras nem borda suave; dá para subir em Ajustes */
 const FRACO=(()=>{try{const ua=navigator.userAgent||'';return /SM-[AMF]0\d\d|SM-[AM]1\d\d|SM-A2[0-5]\d|Redmi [0-9A]|Moto E|Moto G(?!\d{2,})|Android [4-9]\b/.test(ua)||(navigator.deviceMemory&&navigator.deviceMemory<=3)}catch(e){return false}})();
-if(FRACO&&!S.leve1){S.leve1=1;S.gfx='baixo';S.shd='baixo';save()}
+if(FRACO&&!S.leve1){S.leve1=1;S.gfx='medio';S.shd='medio';save()}
 
 const VEH=[
 {id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',faixaCG:1,c:'#123fae',rabo:'#123fae',banco:'#17181b',aro:'#c9ced6',det:'#f1f3f5',det2:'#f0d51c',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
@@ -478,7 +478,7 @@ function ajustaNitidez(ms){
   if(ms>250||ms<=0)return;
   FPS_T+=ms;FPS_N++;if(FPS_T<3000)return;
   const media=FPS_T/FPS_N;FPS_T=0;FPS_N=0;
-  const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.5:2),antes=ESCALA;
+  const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.35:1.75),antes=ESCALA;
   if(media>36)ESCALA=Math.max(Math.min(1,.75/base),ESCALA-.15);else if(media<19)ESCALA=Math.min(1,ESCALA+.1);
   if(ESCALA!==antes)gr.setPixelRatio(base*ESCALA);
 }
@@ -1533,9 +1533,12 @@ function menuAnim(){
 }
 
 const gr=(()=>{
-  try{return new T.WebGLRenderer({canvas:$('gc'),antialias:!FRACO,powerPreference:'high-performance'})}
+  try{return new T.WebGLRenderer({canvas:$('gc'),antialias:true,powerPreference:'high-performance'})}
   catch(e){try{return new T.WebGLRenderer({canvas:$('gc'),antialias:false})}catch(e2){document.title='Sem WebGL';throw e2}}
 })();
+gr.outputColorSpace=T.SRGBColorSpace;
+gr.toneMapping=T.ACESFilmicToneMapping;
+gr.toneMappingExposure=1.12;
 /* se o celular perder o contexto gráfico (pouca memória), recarrega o jogo uma vez em vez de ficar preto */
 $('gc').addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(Date.now()-(+sessionStorage.getItem('mgctx')||0)>15000){sessionStorage.setItem('mgctx',Date.now());setTimeout(()=>location.reload(),600)}}catch(_){}});
 gr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));gr.setSize(W,Hh,false);
@@ -3253,11 +3256,11 @@ function applyGfx(force){
     const q=S.gfx||'medio',sh=S.shd||'medio',k=q+'|'+sh;
     if(!force&&GFXK===k)return;GFXK=k;
     const dpr=window.devicePixelRatio||1;
-    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.5):Math.min(dpr,2));ESCALA=1;
+    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.35):Math.min(dpr,1.75));ESCALA=1;
     const on=sh!=='baixo';
     gr.shadowMap.enabled=on;gr.shadowMap.type=T.PCFSoftShadowMap;
     dl.castShadow=on;
-    const ms=sh==='alto'?2048:1024;
+    const ms=sh==='alto'?1536:1024;
     dl.shadow.mapSize.set(ms,ms);
     const c=dl.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=20;c.far=300;c.updateProjectionMatrix();
     if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}
