@@ -427,7 +427,7 @@ const JOBS={
  mototaxi:{n:'Mototáxi',d:'Busque o passageiro na rua e leve até a casa dele. Paga pela distância.'},
  paramedico:{n:'Paramédico',d:'Socorra feridos na rua e leve até o hospital.'}};
 
-function mat(c,e){const m=new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.2});if(e)m.emissive.set(e);return m}
+function mat(c,e){const m=new T.MeshStandardMaterial({color:c,roughness:.5,metalness:.22});if(e)m.emissive.set(e);return m}
 /* DESEMPENHO: junta as pecinhas paradas de cada parte em uma só (mesma aparência, muito menos desenhos) */
 const JMAT={};
 /* peças que o jogo muda depois (braços, roupa, farol de polícia...) ficam separadas */
@@ -478,7 +478,7 @@ function ajustaNitidez(ms){
   if(ms>250||ms<=0)return;
   FPS_T+=ms;FPS_N++;if(FPS_T<3000)return;
   const media=FPS_T/FPS_N;FPS_T=0;FPS_N=0;
-  const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.35:1.75),antes=ESCALA;
+  const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.4:1.85),antes=ESCALA;
   if(media>36)ESCALA=Math.max(Math.min(1,.75/base),ESCALA-.15);else if(media<19)ESCALA=Math.min(1,ESCALA+.1);
   if(ESCALA!==antes)gr.setPixelRatio(base*ESCALA);
 }
@@ -1538,14 +1538,15 @@ const gr=(()=>{
 })();
 gr.outputColorSpace=T.SRGBColorSpace;
 gr.toneMapping=T.ACESFilmicToneMapping;
-gr.toneMappingExposure=1.12;
+gr.toneMappingExposure=1.2;
 /* se o celular perder o contexto gráfico (pouca memória), recarrega o jogo uma vez em vez de ficar preto */
 $('gc').addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(Date.now()-(+sessionStorage.getItem('mgctx')||0)>15000){sessionStorage.setItem('mgctx',Date.now());setTimeout(()=>location.reload(),600)}}catch(_){}});
 gr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));gr.setSize(W,Hh,false);
 const sc=new T.Scene();sc.background=skyTex();sc.fog=new T.Fog(0xDCE6EE,45,210);
 const cam=new T.PerspectiveCamera(62,W/Hh,.05,260);sc.add(cam);
-const HEMI=new T.HemisphereLight(0xdfeaff,0x6f8f4b,.85);sc.add(HEMI);
-const dl=new T.DirectionalLight(0xfff1d6,.9);dl.position.set(60,100,40);sc.add(dl);
+const HEMI=new T.HemisphereLight(0xdfeaff,0x6f8f4b,1.0);sc.add(HEMI);
+const dl=new T.DirectionalLight(0xfff1d6,1.05);dl.position.set(60,100,40);dl.castShadow=true;sc.add(dl);
+const FILL=new T.DirectionalLight(0x9fc8ff,.24);FILL.position.set(-45,35,-55);sc.add(FILL);
 const gnd=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshStandardMaterial({color:0x6f8f4b,roughness:1,metalness:0}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.01;sc.add(gnd);
 
 const SB=[];let LAMPS=null;
@@ -3256,15 +3257,15 @@ function applyGfx(force){
     const q=S.gfx||'medio',sh=S.shd||'medio',k=q+'|'+sh;
     if(!force&&GFXK===k)return;GFXK=k;
     const dpr=window.devicePixelRatio||1;
-    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.35):Math.min(dpr,1.75));ESCALA=1;
+    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.4):Math.min(dpr,1.85));ESCALA=1;
     const on=sh!=='baixo';
     gr.shadowMap.enabled=on;gr.shadowMap.type=T.PCFSoftShadowMap;
     dl.castShadow=on;
-    const ms=sh==='alto'?1536:1024;
+    const ms=sh==='alto'?2048:sh==='medio'?1280:1024;
     dl.shadow.mapSize.set(ms,ms);
     const c=dl.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=20;c.far=300;c.updateProjectionMatrix();
     if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}
-    sc.fog.far=q==='baixo'?150:q==='medio'?190:210;
+    sc.fog.far=q==='baixo'?150:q==='medio'?205:240;
     sc.traverse(o=>{if(o.isMesh){o.castShadow=on;o.receiveShadow=on}});
     gnd.receiveShadow=on;
   }catch(e){}
@@ -4286,7 +4287,7 @@ function tintHex(hex,t,f){const n=typeof hex==='number'?hex:parseInt(String(hex)
 let PKEY='';
 function applyPeriod(){
   const per=periodOf(),P=PERIODS[per],c=cityNow();
-  HEMI.intensity=P.h;dl.intensity=P.d;dl.color.set(P.dc);
+  HEMI.intensity=P.h;dl.intensity=P.d;dl.color.set(P.dc);FILL.intensity=per==='noite'?.14:per==='tarde'?.2:.28;
   if(LAMPS){LAMPS.visible=per==='noite'}
   sc.fog.color.set(tintHex(c.fog,P.t,P.fog));
   const k=CITY_SKY[c.id]||CITY_SKY.loc,tc=document.createElement('canvas');tc.width=2;tc.height=256;const g=tc.getContext('2d');
