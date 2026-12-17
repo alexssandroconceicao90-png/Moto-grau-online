@@ -3257,15 +3257,16 @@ function applyGfx(force){
     const q=S.gfx||'medio',sh=S.shd||'medio',k=q+'|'+sh;
     if(!force&&GFXK===k)return;GFXK=k;
     const dpr=window.devicePixelRatio||1;
-    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.4):Math.min(dpr,1.85));ESCALA=1;
+    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.4):Math.min(dpr,1.9));ESCALA=1;
     const on=sh!=='baixo';
     gr.shadowMap.enabled=on;gr.shadowMap.type=T.PCFSoftShadowMap;
     dl.castShadow=on;
-    const ms=sh==='alto'?2048:sh==='medio'?1280:1024;
+    const ms=sh==='alto'?2560:sh==='medio'?1536:1024;
     dl.shadow.mapSize.set(ms,ms);
-    const c=dl.shadow.camera;c.left=-70;c.right=70;c.top=70;c.bottom=-70;c.near=20;c.far=300;c.updateProjectionMatrix();
+    dl.shadow.bias=-0.00012;dl.shadow.normalBias=.025;dl.shadow.radius=3;
+    const c=dl.shadow.camera;c.left=-60;c.right=60;c.top=60;c.bottom=-60;c.near=10;c.far=280;c.updateProjectionMatrix();
     if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}
-    sc.fog.far=q==='baixo'?150:q==='medio'?205:240;
+    sc.fog.far=q==='baixo'?150:q==='medio'?215:270;
     sc.traverse(o=>{if(o.isMesh){o.castShadow=on;o.receiveShadow=on}});
     gnd.receiveShadow=on;
   }catch(e){}
