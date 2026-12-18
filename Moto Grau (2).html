@@ -4728,6 +4728,11 @@ function mpRemovePlayer(id){
 }
 function mpSetPlayer(id,data){
   if(!data||typeof data!=='object'||!Number.isFinite(data.x)||!Number.isFinite(data.z)||!Number.isFinite(data.h))return;
+  /* pacote leve: nome, cidade, visual etc. só vêm a cada 0,5 s; o resto é lembrado do último pacote completo */
+  if(data.name===undefined){
+    const pr=MULTI.players.get(id);if(!pr||!pr.last)return;
+    for(const k of ['city','name','vehicle','look','helmet','vest'])data[k]=pr.last[k];
+  }
   if(Math.abs(data.x)>5000||Math.abs(data.z)>5000)return;
   const city=CITIES.some(c=>c.id===data.city)?data.city:'loc';
   const name=typeof data.name==='string'?data.name.slice(0,20):'Jogador';
@@ -4749,6 +4754,16 @@ function mpSetPlayer(id,data){
     MULTI.players.set(id,p);sc.add(root);
   }
   p.mode=mode;p.vehicle=vehicle;p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
+  p.last={city:data.city,name:data.name,vehicle:data.vehicle,look:data.look,helmet:data.helmet,vest:data.vest};
+  {
+    const agora=performance.now();
+    if(p.rt!==undefined){
+      const dtp=(agora-p.rt)/1000,dd=Math.hypot(data.x-p.rx,data.z-p.rz);
+      if(dd>12){p.vx=p.vz=0;p.root.position.x=data.x;p.root.position.z=data.z}
+      else if(dtp>.004&&dtp<.4){p.vx=(p.vx||0)*.5+(data.x-p.rx)/dtp*.5;p.vz=(p.vz||0)*.5+(data.z-p.rz)/dtp*.5}
+    }else{p.vx=p.vz=0}
+    p.rx=data.x;p.rz=data.z;p.rt=agora;
+  }
   p.targetY=Number.isFinite(data.y)?Math.max(0,Math.min(400,data.y)):0;
   p.targetWalk=Number.isFinite(data.walk)?clamp(data.walk,0,.7):0;
   p.walkRun=data.run===true;
@@ -4971,12 +4986,12 @@ function mpSend(){
     pitch:mode==='veh'&&pv?pv.root.rotation.x:0,
     roll:mode==='veh'&&pv?pv.root.rotation.z:0,
     pose:mode==='veh'&&pv&&pv.kind==='bike'&&holding&&(S.stunt==='maos'||S.stunt==='pe')?S.stunt:'',
-    helmet:armorCharge('helmet')>0,
-    vest:armorCharge('vest')>0,
-    city:S.city||'loc',
-    look:meuLook(),
-    name:(S.name||'Jogador').slice(0,20)
   };
+  const agora=performance.now(),chave=mode+'|'+(mode==='veh'&&pv?pv.def.id:'');
+  if(!MULTI.fullAt||agora-MULTI.fullAt>500||MULTI.fullKey!==chave){
+    MULTI.fullAt=agora;MULTI.fullKey=chave;
+    state.helmet=armorCharge('helmet')>0;state.vest=armorCharge('vest')>0;state.city=S.city||'loc';state.look=meuLook();state.name=(S.name||'Jogador').slice(0,20);
+  }
   for(const [id,conn] of MULTI.connections){
     if(!conn.open)continue;
     try{conn.send(state)}
@@ -5001,8 +5016,9 @@ function mpTick(dt){
     p.root.visible=p.mode!=='hidden'&&p.city===city;
     if(!p.root.visible)continue;
     if(!p.rideWith){
-      p.root.position.x+=(p.targetX-p.root.position.x)*Math.min(1,dt*MP_SMOOTHING);
-      p.root.position.z+=(p.targetZ-p.root.position.z)*Math.min(1,dt*MP_SMOOTHING);
+      const ex=Math.min(.12,(performance.now()-(p.rt||0))/1000);
+      p.root.position.x+=(p.targetX+(p.vx||0)*ex-p.root.position.x)*Math.min(1,dt*MP_SMOOTHING);
+      p.root.position.z+=(p.targetZ+(p.vz||0)*ex-p.root.position.z)*Math.min(1,dt*MP_SMOOTHING);
       p.root.position.y+=((p.targetY||0)-p.root.position.y)*Math.min(1,dt*MP_SMOOTHING);
       p.root.rotation.y+=angd(p.targetH,p.root.rotation.y)*Math.min(1,dt*MP_SMOOTHING);
     }
