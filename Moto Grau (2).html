@@ -2433,8 +2433,10 @@ function updVeh(dt,sx,sy){
     molaCorpo(mo,'w',-steerS*.4*Math.min(1,sp/10),dt,60*suK(),8*suC());
     molaCorpo(mo,'u',Math.sin(time*13)*.006*vel+(alto?Math.sin(time*5)*.012:0),dt,90*suK(),10*suC());
     pv.lado=mo.l;
-    const chaoS=(st==='grau'&&pitch>.5&&Math.abs(steerS)>.35&&sp>6)?Math.sign(steerS):0;pv.chao=!!chaoS;
-    poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,((st==='pe'||(st==='grau'&&pitch>.7))?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto,chao:chaoS});
+    const gp=st==='grau'&&pitch>.6?(S.gpose||'nenhuma'):'';
+    if(Math.abs(steerS)>.1)pv.ladoMao=Math.sign(steerS);
+    const chaoS=gp==='chao'?(pv.ladoMao||1):0;pv.chao=!!chaoS;
+    poseBike(k,k.st.rotation.y,(st==='maos'||gp==='maos')?'maos':null,((st==='pe'||gp==='pe')?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto,chao:chaoS});
     k.flame.visible=(cutting||LIMITE)&&Math.sin(time*90)>0&&S.cam!=='fp';
   }else{r.rotation.z=-steerS*.04*Math.min(1,Math.abs(pv.v)/20);if(r.userData.wh)r.userData.wh.forEach(w=>{w.rotation.x-=pv.v*dt/.34})}
   if(pv.kind==='bike'||pv.kind==='car'){
@@ -3350,7 +3352,7 @@ function uiTick(){
   const bike=mode==='veh'&&pv.kind==='bike';
   if(!STSEL)$('chips').style.display='none';
   $('st').hidden=!bike;$('cut').hidden=!bike;$('emb').hidden=!bike;$('gup').hidden=$('gdn').hidden=!(bike&&manual());
-  $('cambio').hidden=!bike;$('cmM').classList.toggle('on',manual());$('cmA').classList.toggle('on',!manual());if(bike)$('st').textContent=S.stunt==='grau'||!STUNTS[S.stunt]?'Dar Grau':STUNTS[S.stunt].n.split(' (')[0];$('acel').hidden=!(S.ctrl==='joy'&&mode==='veh');
+  $('cambio').hidden=!bike;$('cmM').classList.toggle('on',manual());$('cmA').classList.toggle('on',!manual());if(bike)$('st').textContent=S.stunt==='grau'||!STUNTS[S.stunt]?'Dar Grau'+((S.gpose&&S.gpose!=='nenhuma')?' + '+(GPOSES.find(x=>x[0]===S.gpose)||['',''])[1]:''):STUNTS[S.stunt].n.split(' (')[0];$('acel').hidden=!(S.ctrl==='joy'&&mode==='veh');
   $('shoot').hidden=!(mode==='foot'&&S.weapon);
   $('run').hidden=mode!=='foot'||!!MULTI.rideWith;
   if(mode!=='foot'||!S.weapon){if(AIM){AIM=false;$('aim').textContent='Mirar'}}
@@ -3736,6 +3738,7 @@ md.addEventListener('click',e=>{
 const _open=openModal;
 openModal=function(t,h){_open(t,h);if(curV&&curV[0]==='mapv')drawFull()};
 
+const GPOSES=[['nenhuma','Normal'],['maos','Sem mãos'],['pe','Em pé'],['chao','Raspar a mão']];
 function chips(){
   const w=$('chips');w.innerHTML='';
   Object.keys(STUNTS).forEach(k=>{
@@ -3743,6 +3746,14 @@ function chips(){
     if(k===S.stunt)b.className='on';
     b.onclick=()=>{S.stunt=k;chips();$('st').textContent='Manobra: '+STUNTS[k].n;save();if(STSEL)stselToggle(false);try{toast('Manobra: '+STUNTS[k].n+' (segure o botão para fazer)')}catch(e){}};w.appendChild(b);
   });
+  if(STSEL){
+    const l=document.createElement('div');l.textContent='Pose durante o grau';l.style.cssText='grid-column:1/-1;font-size:11px;opacity:.8;margin-top:4px';w.appendChild(l);
+    GPOSES.forEach(([k,n])=>{
+      const b=document.createElement('button');b.textContent=n;b.style.cssText='height:34px;font-size:12px;padding:0 4px';
+      if((S.gpose||'nenhuma')===k)b.className='on';
+      b.onclick=()=>{S.gpose=k;S.stunt='grau';save();chips();toast('Grau + '+n+': segure o botão de manobra e o boneco faz');};w.appendChild(b);
+    });
+  }
   $('st').textContent='Manobra: '+STUNTS[S.stunt].n;
 }
 function seg(ids,act){ids.forEach((id,i)=>{$(id).className=i===act?'on':''})}
@@ -5002,7 +5013,7 @@ function mpSend(){
     steer:mode==='veh'&&pv?steerS:0,
     pitch:mode==='veh'&&pv?pv.root.rotation.x:0,
     roll:mode==='veh'&&pv?pv.root.rotation.z:0,
-    pose:mode==='veh'&&pv&&pv.kind==='bike'&&holding&&(S.stunt==='maos'||S.stunt==='pe')?S.stunt:'',
+    pose:mode==='veh'&&pv&&pv.kind==='bike'&&holding&&(S.stunt==='maos'||S.stunt==='pe')?S.stunt:(mode==='veh'&&pv&&pv.kind==='bike'&&holding&&S.stunt==='grau'&&pitch>.6&&(S.gpose==='maos'||S.gpose==='pe')?S.gpose:''),
   };
   const agora=performance.now(),chave=mode+'|'+(mode==='veh'&&pv?pv.def.id:'');
   if(!MULTI.fullAt||agora-MULTI.fullAt>500||MULTI.fullKey!==chave){
