@@ -1089,6 +1089,7 @@ function poseBike(k,phi,pose,up,lado,frente,m){
     const S0=new T.Vector3(xr,py+up+yr*cx-z0*sx,.3+yr*sx+z0*cx);
     let Hd;
     if(pose==='maos')Hd=new T.Vector3(s*.55,k.sh+.62,-.1);
+    else if(m&&m.chao===s)Hd=new T.Vector3(s*.72,.12,-.12);
     else Hd=new T.Vector3(s*k.gx*Math.cos(phi),k.sy+.02,-.5-s*k.gx*Math.sin(phi));
     const E=new T.Vector3((S0.x+Hd.x)/2+s*.11,(S0.y+Hd.y)/2-.05,(S0.z+Hd.z)/2+.03);
     setLimb(k.arms[i],S0,E);setLimb(k.ante[i],E,Hd);k.hands[i].position.copy(Hd);k.hands[i].rotation.y=pose==='maos'?0:phi;
@@ -2350,7 +2351,7 @@ function updVeh(dt,sx,sy){
   stuntCD=Math.max(0,stuntCD-dt);
   if(st&&stuntCD<=0){
     const mm=pontoGrau()?2.5:1;
-    S.money+=STUNTS[st].r*.35*dt*mm;addInf(dt*(1+av/12)*(st==='grau'?1.5:1)*mm);
+    S.money+=STUNTS[st].r*.35*dt*mm;addInf(dt*(1+av/12)*(st==='grau'?1.5:1)*mm*(pv.chao?1.4:1));
     if(st==='stoppie'){
       stuntT+=dt;const lim=d.gr*.6;
       if(stuntT>lim){hurt(12);lossInf();pv.v*=.2;stuntT=0;stuntCD=2;holding=false;toast('Você caiu da manobra!')}
@@ -2432,7 +2433,8 @@ function updVeh(dt,sx,sy){
     molaCorpo(mo,'w',-steerS*.4*Math.min(1,sp/10),dt,60*suK(),8*suC());
     molaCorpo(mo,'u',Math.sin(time*13)*.006*vel+(alto?Math.sin(time*5)*.012:0),dt,90*suK(),10*suC());
     pv.lado=mo.l;
-    poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,(st==='pe'?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto});
+    const chaoS=(st==='grau'&&pitch>.5&&Math.abs(steerS)>.35&&sp>6)?Math.sign(steerS):0;pv.chao=!!chaoS;
+    poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,((st==='pe'||(st==='grau'&&pitch>.7))?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto,chao:chaoS});
     k.flame.visible=(cutting||LIMITE)&&Math.sin(time*90)>0&&S.cam!=='fp';
   }else{r.rotation.z=-steerS*.04*Math.min(1,Math.abs(pv.v)/20);if(r.userData.wh)r.userData.wh.forEach(w=>{w.rotation.x-=pv.v*dt/.34})}
   if(pv.kind==='bike'||pv.kind==='car'){
