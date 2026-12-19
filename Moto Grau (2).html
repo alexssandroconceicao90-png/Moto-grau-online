@@ -2325,7 +2325,12 @@ function updVeh(dt,sx,sy){
   if(Math.abs(pv.v)<.15&&sy===0)pv.v=0;
   pv.v=clamp(pv.v,-top*.25,top);
   if(cutting&&sy>.1)pv.v-=3*dt;
-  const st=(holding||GRAUT>0)&&pv.kind==='bike'&&av>(pitch>.3?3:7)?(holding?S.stunt:'grau'):null;
+  const st=(holding||GRAUT>0)&&pv.kind==='bike'&&av>(pitch>.3?3:5)?(holding?S.stunt:'grau'):null;
+  if(holding&&pv.kind==='bike'){HINTT-=dt;if(HINTT<=0){
+    if(!st){HINTT=2.5;toast('Acelere mais: precisa de uns 20 km/h para fazer a manobra');}
+    else if(stuntCD>0){HINTT=2.5;toast('Manobra recarregando, espere um pouco');}
+    else if(pv.broken){HINTT=2.5;toast('A moto quebrou. Conserte na oficina');}
+  }}else HINTT=0;
   if(st==='drift'&&Math.abs(sx)>.4)emitFlame(pv,1,'smoke');
   if(st==='zigue'&&Math.abs(sx)>.5){const sg=Math.sign(sx);if(pv.zsg&&sg!==pv.zsg){S.money+=60;addInf(8);reactBadge('Zigue-zague! +8')}pv.zsg=sg}
   const isCar=pv.kind==='car',sxd=Math.abs(sx)<.12?0:sx;
@@ -2445,7 +2450,7 @@ function updVeh(dt,sx,sy){
   shadow.position.set(pv.x,gy+.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
 }
 /* ===== clima, lama, modo foto e gestos ===== */
-let STSEL=false,RLD=0,CHUVA=false,CHUVAT=200,RAIN=null,FOTO=null,EM=null;
+let HINTT=0,STSEL=false,RLD=0,CHUVA=false,CHUVAT=200,RAIN=null,FOTO=null,EM=null;
 const V3=new T.Vector3();
 function chuvaLiga(v){
   CHUVA=v;
