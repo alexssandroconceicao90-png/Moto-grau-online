@@ -479,16 +479,16 @@ function ajustaNitidez(ms){
   FPS_T+=ms;FPS_N++;if(FPS_T<3000)return;
   const media=FPS_T/FPS_N;FPS_T=0;FPS_N=0;
   const q=S.gfx||'medio',base=Math.min(window.devicePixelRatio||1,q==='baixo'?1:q==='medio'?1.4:1.85),antes=ESCALA;
-  if(media>36)ESCALA=Math.max(Math.min(1,.75/base),ESCALA-.15);else if(media<19)ESCALA=Math.min(1,ESCALA+.1);
+  if(media>36)ESCALA=Math.max(Math.min(1,1.2/base),ESCALA-.15);else if(media<19)ESCALA=Math.min(1,ESCALA+.1);
   if(ESCALA!==antes)gr.setPixelRatio(base*ESCALA);
 }
 function bx(p,w,h,l,c,x,y,z,e){const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(c,e));m.position.set(x,y,z);p.add(m);return m}
-function cy(p,rt,h,c,x,y,z,rx,rz){const m=new T.Mesh(new T.CylinderGeometry(rt,rt,h,10),mat(c));m.position.set(x,y,z);m.rotation.x=rx||0;m.rotation.z=rz||0;p.add(m);return m}
+function cy(p,rt,h,c,x,y,z,rx,rz){const m=new T.Mesh(new T.CylinderGeometry(rt,rt,h,16),mat(c));m.position.set(x,y,z);m.rotation.x=rx||0;m.rotation.z=rz||0;p.add(m);return m}
 function limb(p,r,c){const m=new T.Mesh(new T.CylinderGeometry(r,r,1,8),mat(c));p.add(m);return m}
 function setLimb(m,a,b){const d=new T.Vector3().subVectors(b,a),L=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
 function wheel(wr){
   const g=new T.Group();
-  const t=new T.Mesh(new T.TorusGeometry(wr-.07,.07,8,24),mat('#222222'));t.rotation.y=Math.PI/2;g.add(t);
+  const t=new T.Mesh(new T.TorusGeometry(wr-.07,.07,12,36),mat('#222222'));t.rotation.y=Math.PI/2;g.add(t);
   const band=new T.Mesh(new T.TorusGeometry(wr-.12,.025,6,24),mat('#E24B4A'));band.rotation.y=Math.PI/2;g.add(band);
   const r=new T.Mesh(new T.CylinderGeometry(wr-.12,wr-.12,.07,16),mat('#B4B2A9'));r.rotation.z=Math.PI/2;g.add(r);
   g.add(new T.Mesh(new T.BoxGeometry(.03,(wr-.1)*2,.03),mat('#5F5E5A')));
@@ -1794,7 +1794,7 @@ function buildWorld(){
   plantar();
 }
 function plantar(){
-  const im=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.95,flatShading:true}),FOLHAS.length);
+  const im=new T.InstancedMesh(new T.IcosahedronGeometry(1,2),new T.MeshStandardMaterial({roughness:.95,flatShading:false}),FOLHAS.length);
   const mt=new T.Matrix4(),col=new T.Color(),q=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
   FOLHAS.forEach((f,i)=>{v1.set(f[0],f[1],f[2]);v2.set(f[3],f[3]*.85,f[3]);mt.compose(v1,q,v2);im.setMatrixAt(i,mt);im.setColorAt(i,col.set(f[4]))});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
