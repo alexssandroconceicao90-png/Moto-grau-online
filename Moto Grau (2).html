@@ -1091,11 +1091,16 @@ function poseBike(k,phi,pose,up,lado,frente,m){
     let Hd;
     if(pose==='maos')Hd=new T.Vector3(s*.55,k.sh+.62,-.1);
     else if(m&&m.chao===s&&m.chaoV){
-      Hd=m.chaoV.clone();const dd=Hd.distanceTo(S0);if(dd>1.2)Hd.copy(S0).addScaledVector(Hd.clone().sub(S0),1.2/dd);
+      Hd=m.chaoV.clone();const dd=Hd.distanceTo(S0);if(dd>1.1)Hd.copy(S0).addScaledVector(Hd.clone().sub(S0),1.1/dd);
     }
     else Hd=new T.Vector3(s*k.gx*Math.cos(phi),k.sy+.02,-.5-s*k.gx*Math.sin(phi));
-    const E=new T.Vector3((S0.x+Hd.x)/2+s*.11,(S0.y+Hd.y)/2-.05,(S0.z+Hd.z)/2+.03);
+    const reto=!!(m&&m.chao===s&&m.chaoV);
+    const gasM=(!reto&&pose!=='maos'&&m&&s===1)?(m.gas||0):0,embM=(!reto&&pose!=='maos'&&m&&s===-1)?(m.emb||0):0;
+    if(gasM){Hd.y+=gasM*.012;Hd.z+=gasM*.018}
+    if(embM){Hd.z+=embM*.03;Hd.y+=embM*.01;Hd.x-=s*embM*.012}
+    const E=new T.Vector3((S0.x+Hd.x)/2+(reto?s*.02:s*.11),(S0.y+Hd.y)/2-(reto?0:.05)+gasM*.035+embM*.03,(S0.z+Hd.z)/2+(reto?0:.03));
     setLimb(k.arms[i],S0,E);setLimb(k.ante[i],E,Hd);k.hands[i].position.copy(Hd);k.hands[i].rotation.y=pose==='maos'?0:phi;
+    k.hands[i].rotation.x=-gasM*.75+embM*.55;
   });
 }
 /* carros das fotos: carroceria lisa, rodas raiadas, rebaixados */
@@ -2447,7 +2452,10 @@ function updVeh(dt,sx,sy){
       W.y=GH(W.x,W.z)+.04;chaoV=r.worldToLocal(W);
     }
     const emPe=st==='pe'||gp==='pe';
-    poseBike(k,k.st.rotation.y,(st==='maos'||gp==='maos')?'maos':null,(emPe?.4:0)+mo.u,mo.l,mo.f+(emPe?.22:0),{tw:mo.w,alto,chao:chaoS,chaoV,pe:emPe});
+    pv.gh=(pv.gh||0)+(Math.max(0,cutting?1:sy)-(pv.gh||0))*Math.min(1,dt*14);
+    pv.eh=(pv.eh||0)+((EMB?1:0)-(pv.eh||0))*Math.min(1,dt*18);
+    const gasAnim=Math.max(0,Math.min(1,pv.gh+(cutting||LIMITE?Math.sin(time*75)*.22:0))),embAnim=pv.eh;
+    poseBike(k,k.st.rotation.y,(st==='maos'||gp==='maos')?'maos':null,(emPe?.4:0)+mo.u,mo.l,mo.f+(emPe?.22:0),{tw:mo.w,alto,chao:chaoS,chaoV,pe:emPe,gas:gasAnim,emb:embAnim});
     k.flame.visible=(cutting||LIMITE)&&Math.sin(time*90)>0&&S.cam!=='fp';
   }else{r.rotation.z=-steerS*.04*Math.min(1,Math.abs(pv.v)/20);if(r.userData.wh)r.userData.wh.forEach(w=>{w.rotation.x-=pv.v*dt/.34})}
   if(pv.kind==='bike'||pv.kind==='car'){
@@ -5524,4 +5532,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v36 · pé no banco e mão no chão</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v37 · mãos no acelerador e embreagem</div></body></html>
