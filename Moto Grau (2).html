@@ -3461,7 +3461,7 @@ function applyGfx(force){
     const q=S.gfx||'medio',sh=S.shd||'medio',k=q+'|'+sh;
     if(!force&&GFXK===k)return;GFXK=k;
     const dpr=window.devicePixelRatio||1;
-    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.4):Math.min(dpr,1.9));ESCALA=1;
+    gr.setPixelRatio(q==='baixo'?1:q==='medio'?Math.min(dpr,1.25):Math.min(dpr,1.7));ESCALA=1;
     const on=sh!=='baixo';
     gr.shadowMap.enabled=on;gr.shadowMap.type=T.PCFSoftShadowMap;
     dl.castShadow=on;
@@ -4799,7 +4799,7 @@ ACT.givekid=d=>{const id=d.id,sl=kidSlot(id);if(sl===null)return;S.owned=S.owned
 ACT.setname=()=>{const v=(($('pname')||{}).value||'').trim().slice(0,20);S.name=v||'Jogador';save();toast('Nome salvo: '+S.name);refresh()};
 
 const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',busy:false,joined:false,timer:0,retry:0,scan:null,scanTimer:0,room:'',pass:'',slot:0,target:''};
-const MP_SEND_INTERVAL=.02,MP_SMOOTHING=26;
+const MP_SEND_INTERVAL=1/30,MP_SMOOTHING=20;
 MULTI.rideWith='';MULTI.rideSeat=-1;
 const MP_PREFIX='motograu-sala-',MP_SALAS=16,MP_MAX=8;
 const MP_CAR_SEATS=[[.35,.45,.25],[-.35,.45,-.55],[.35,.45,-.55]],MP_BIKE_SEATS=[[0,.25,.65]];
@@ -5189,7 +5189,7 @@ function mpTick(dt){
     p.root.visible=p.mode!=='hidden'&&p.city===city;
     if(!p.root.visible)continue;
     if(!p.rideWith){
-      const ex=Math.min(.12,(performance.now()-(p.rt||0))/1000);
+      const ex=Math.min(.09,(performance.now()-(p.rt||0))/1000);
       p.root.position.x+=(p.targetX+(p.vx||0)*ex-p.root.position.x)*Math.min(1,dt*MP_SMOOTHING);
       p.root.position.z+=(p.targetZ+(p.vz||0)*ex-p.root.position.z)*Math.min(1,dt*MP_SMOOTHING);
       p.root.position.y+=((p.targetY||0)-p.root.position.y)*Math.min(1,dt*MP_SMOOTHING);
@@ -5735,4 +5735,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v42 · iluminação e cidade aprimoradas</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v43 · cidade, multiplayer e otimização</div></body></html>
