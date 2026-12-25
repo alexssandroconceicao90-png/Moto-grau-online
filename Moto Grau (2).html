@@ -2075,7 +2075,7 @@ function levanta(){
 }
 /* ===== Embreagem e câmbio ===== */
 let EMB=false,EMBA=false,EMBRPM=0,MARCHA=0,GRAUT=0,LIMITE=false;
-const RELACAO=[0,.24,.43,.62,.81,1],FORCA=[0,1.4,1.2,1.05,.95,.85];
+const RELACAO=[0,.38,.58,.75,.90,1],FORCA=[0,1.4,1.2,1.05,.95,.85];
 const manual=()=>S.cambio==='manual';
 function mudaMarcha(d){
   if(mode!=='veh'||!pv||pv.kind!=='bike'||!manual())return;
