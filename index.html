@@ -2378,10 +2378,10 @@ function updVeh(dt,sx,sy){
     const alto=pitch>.45;
     const mo=pv.mo||(pv.mo={l:0,lv:0,f:0,fv:0,w:0,wv:0,u:0,uv:0,v0:pv.v}),acel=dt>0?clamp((pv.v-mo.v0)/dt,-30,30):0;mo.v0=pv.v;
     const vel=Math.min(1,sp/16);
-    molaCorpo(mo,'l',alto?.2+Math.sin(time*1.7)*.09+steerS*.14:steerS*(.1+.28*vel),dt,70*suK(),9*suC());
-    molaCorpo(mo,'f',clamp(acel*.012,-.3,.3)+(alto?-.16:0),dt,55*suK(),8*suC());
+    molaCorpo(mo,'l',alto?.24+Math.sin(time*1.7)*.12+steerS*.14:steerS*(.1+.28*vel),dt,70*suK(),9*suC());
+    molaCorpo(mo,'f',clamp(acel*.016,-.34,.34)+(alto?-.19:0),dt,55*suK(),8*suC());
     molaCorpo(mo,'w',-steerS*.4*Math.min(1,sp/10),dt,60*suK(),8*suC());
-    molaCorpo(mo,'u',Math.sin(time*13)*.006*vel+(alto?Math.sin(time*5)*.012:0),dt,90*suK(),10*suC());
+    const fx=pv.x-Math.sin(pv.h)*.25,fz=pv.z-Math.cos(pv.h)*.25,rx=pv.x+Math.sin(pv.h)*.65,rz=pv.z+Math.cos(pv.h)*.65;const impacto=clamp(((GH(fx,fz)+GH(rx,rz))*.5-gy)*.45,-.09,.09);molaCorpo(mo,'u',impact+Math.sin(time*13)*.018*vel+(alto?Math.sin(time*5)*.035:0),dt,90*suK(),10*suC());
     pv.lado=mo.l;
     poseBike(k,k.st.rotation.y,st==='maos'?'maos':null,(st==='pe'?.2:0)+mo.u,mo.l,mo.f,{tw:mo.w,alto});
     k.flame.visible=(cutting||LIMITE)&&Math.sin(time*90)>0&&S.cam!=='fp';
@@ -2480,7 +2480,7 @@ function updFoto(dt,sx,sy){
   $('fup').hidden=true;$('fdn').hidden=true;
 })();
 /* regulagens, ponto de grau */
-const suK=()=>{const v=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:50),0,100);return .62+v*.0108},suC=()=>{const v=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:50),0,100);return .72+v*.0062};
+const suK=()=>{const v=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:22),0,100);return .35+v*.006},suC=()=>{const v=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:22),0,100);return .35+v*.003};
 const relA=()=>S.rel==='curta'?1.25:S.rel==='longa'?.8:1,relT=()=>S.rel==='curta'?.92:S.rel==='longa'?1.1:1;
 const MEET={x:rc(2),z:rc(4),r:12};let MEETIN=false;
 function pontoGrau(){
@@ -3686,7 +3686,7 @@ function chips(){
 function seg(ids,act){ids.forEach((id,i)=>{$(id).className=i===act?'on':''})}
 function applySet(){
   seg(['cA','cB'],S.ctrl==='arrows'?0:1);seg(['kA','kB'],S.cam==='fp'?0:1);seg(['mA','mB'],S.map==='small'?0:1);seg(['sA','sB'],S.sound?0:1);
-  $('sv').textContent=S.sens.toFixed(1);$('sens').value=S.sens;const sv=clamp(Number.isFinite(S.suspVal)?S.suspVal:50,0,100);$('susp').value=sv;$('suspV').textContent=sv<34?sv+'% · Macio':sv>66?sv+'% · Duro':sv+'% · Equilibrado';
+  $('sv').textContent=S.sens.toFixed(1);$('sens').value=S.sens;const sv=clamp(Number.isFinite(S.suspVal)?S.suspVal:22,0,100);$('susp').value=sv;$('suspV').textContent=sv<34?sv+'% · Macio':sv>66?sv+'% · Duro':sv+'% · Equilibrado';
   $('dp').style.display=S.ctrl==='arrows'?'grid':'none';$('js').style.display=S.ctrl==='arrows'?'none':'block';
 }
 function show(w){['menu','cfg','game'].forEach(k=>{$(k).hidden=k!==w});orient()}
