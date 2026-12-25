@@ -337,6 +337,9 @@ function onMud(x,z){return Math.abs(x)<=MUDROAD+8&&Math.abs(z)<=MUDROAD+8&&(Math
 const LAKE={x0:72,x1:108,z0:12,z1:48},DOCK={x0:66,x1:88,z0:27,z1:33},SHORE={x:60,z:30};
 const inLake=(x,z)=>x>LAKE.x0&&x<LAKE.x1&&z>LAKE.z0&&z<LAKE.z1;
 const inWater=(x,z)=>inLake(x,z)&&!(x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1);
+const POOLS=[];
+const inPool=(x,z)=>{for(let i=0;i<POOLS.length;i++){const p=POOLS[i];if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)return true}return false};
+const inAgua=(x,z)=>inWater(x,z)||inPool(x,z);
 const KL=v=>v.kind==='bike'?'Moto':v.kind==='boat'?'Barco':v.kind==='plane'?'Avião':'Carro';
 const TRACK={x0:400,x1:3400};
 let TRK=null;
@@ -1669,6 +1672,60 @@ function casaTipo(x,z,w,d,h,y0,tipo){
   box(x,z+d/2+.04,1.5,.12,2.3,'#4a3322',y0);
   box(x-w*.3,z+d/2+.04,1.7,.12,1.2,'#8fb8d6',y0+1.3);box(x+w*.3,z+d/2+.04,1.7,.12,1.2,'#8fb8d6',y0+1.3);
 }
+function piscina(x,z,w,d,deckW,deckD){
+  box(x,z,deckW,deckD,.06,'#dcd5c4',.1);
+  box(x,z,w,d,.06,'#3fb7e8',.12);
+  const rc2='#f4f1ea';
+  box(x,z+d/2+.25,w+1,.5,.1,rc2,.12);box(x,z-d/2-.25,w+1,.5,.1,rc2,.12);
+  box(x+w/2+.25,z,.5,d,.1,rc2,.12);box(x-w/2-.25,z,.5,d,.1,rc2,.12);
+  box(x+w/2-.6,z+d/2+.9,.15,.15,.5,'#c0c4c8',.2);
+  box(x-w/2+1.5,z-d/2-1.6,.9,2.2,.35,'#f7f3ea',.16);box(x-w/2+3,z-d/2-1.6,.9,2.2,.35,'#f7f3ea',.16);
+  box(x+w/2-1.2,z-d/2-1.6,.2,.2,2,'#7b5a3a',.16);box(x+w/2-1.2,z-d/2-1.6,2.2,2.2,.2,'#d94f4f',2.1);
+  POOLS.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
+}
+function casaBonita(x,z,cz,pool){
+  const wall=pick(['#f2e6cf','#e8d5b5','#d9e6ef','#f0d9d3','#dfe9d2','#f4efe2','#e9dcc0']),roof=pick(['#a4492f','#8b3f2c','#7a5238','#5f6670']);
+  box(x,z,14.3,9.3,.5,'#8d8a83',0);
+  box(x,z,14,9,4.4,wall,.5);
+  box(x,z,15.6,10.6,.5,roof,4.9);box(x,z,12.4,7.6,.5,roof,5.4);box(x,z,9,4.8,.5,roof,5.9);box(x,z,5,1.4,.5,'#5a2d1e',6.4);
+  box(x,z+4.55,2.3,.1,2.9,'#f3f0ea',.5);box(x,z+4.58,1.6,.12,2.6,'#5a3c28',.5);
+  box(x,z+5.5,3.8,1.9,.2,'#c9c3b6',3.4);box(x-1.7,z+6.3,.3,.3,2.9,'#faf8f2',.5);box(x+1.7,z+6.3,.3,.3,2.9,'#faf8f2',.5);
+  for(const sx of[-1,1]){
+    box(x+sx*4.4,z+4.52,2.6,.1,1.9,'#f3f0ea',1.6);box(x+sx*4.4,z+4.58,2.1,.12,1.5,'#8fb8d6',1.8);
+    box(x+sx*7.05,z,.1,2.8,1.9,'#f3f0ea',1.6);box(x+sx*7.06,z,.12,2.2,1.5,'#8fb8d6',1.8);
+    box(x+sx*5.8,z+6.9,1.5,1.5,1.1,'#3f7a3a',0);box(x+sx*7.4,z+5.6,1.1,1.1,.9,'#4c8c45',0);
+  }
+  box(x,z+8,1.8,6,.02,'#d8d2c2',.13);
+  box(x-5.6,cz+20,7,.3,1,'#e7e1d3',0);box(x+5.6,cz+20,7,.3,1,'#e7e1d3',0);
+  box(x-2.2,cz+20,.5,.5,1.4,'#cfc8b6',0);box(x+2.2,cz+20,.5,.5,1.4,'#cfc8b6',0);
+  if(pool)piscina(x,cz-1.5,8,5,11.5,8.5);
+}
+function buildMansoes(cx,cz,j){
+  const lista={
+    1:[['Mansão Vista Linda',1800000],['Mansão Jardim Real',2100000]],
+    3:[['Mansão do Barão Teixeira',2400000],['Mansão do Rei do Asfalto',3000000]],
+    5:[['Mansão Sol Nascente',2700000],['Mansão Villa Bianca',3300000]]}[j];
+  [[-1,-1],[1,1]].forEach(([sx,sz],q)=>{
+    const [nm,base]=lista[q],mx=cx+sx*11,mz=cz+sz*10,wall=q?'#f5efe2':'#efe6d4';
+    box(mx,mz,20.8,16.8,.5,'#9a968c',0);
+    box(mx,mz,20,16,4,wall,.5);solid(mx,mz,20,16);
+    box(mx,mz,18,14,3.6,wall,4.5);
+    box(mx,mz+9.3,13.5,3,.3,'#f1efe8',4.4);
+    for(let c=-2;c<=2;c++)box(mx+c*2.9,mz+10.4,.7,.7,3.9,'#faf8f2',.5);
+    box(mx,mz+9.3,13.5,.15,.9,'#e8e3d6',4.7);
+    box(mx,mz+8.05,3.4,.2,3.3,'#4a3828',.5);box(mx,mz+8.02,4,.15,3.6,'#faf8f2',.5);
+    for(const dx of[-6.5,-3.6,3.6,6.5]){box(mx+dx,mz+8.05,2.2,.14,2,'#8fb8d6',1.4);box(mx+dx,mz+7.9,2.6,.1,2.4,'#faf8f2',1.3)}
+    for(const dx of[-6,-3,0,3,6]){box(mx+dx,mz+7.05,1.9,.14,1.8,'#8fb8d6',5.3);box(mx+dx,mz+6.95,2.3,.1,2.2,'#faf8f2',5.2)}
+    box(mx,mz,22,18,.6,'#6b4a3a',8.1);box(mx,mz,17.5,13.5,.6,'#78523f',8.7);box(mx,mz,12,8,.6,'#6b4a3a',9.3);box(mx,mz,6,2.5,.6,'#4d3226',9.9);
+    box(mx-10.4,mz,.1,10,2.2,'#8fb8d6',1.2);box(mx+10.4,mz,.1,10,2.2,'#8fb8d6',1.2);
+    const pz=sz<0?cz+12:cz-10;
+    piscina(mx,pz,14,7,18,11);
+    for(const dx of[-9.5,9.5]){arvore(mx+dx,pz+(sz<0?7:-7));box(mx+dx*.7,pz+(sz<0?-7:7),2,1.4,1.1,'#3f7a3a',0)}
+    const id=H.length,h={id,name:nm,x:mx,z:mz,door:[mx,mz+11],owner:'banco',forSale:false,base,price:base,mansao:true};
+    h.sign=label('À VENDA','#2f8f3b',7);h.sign.position.set(mx,11.5,mz+3);h.sign.visible=false;sc.add(h.sign);
+    H.push(h);
+  });
+}
 function buildMorro(cx,cz){
   const g=new T.PlaneGeometry(48,48,24,24);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new T.Color();
@@ -1755,24 +1812,16 @@ function buildWorld(){
       o.beam.position.set(o.x,0,o.z);sc.add(o.beam);
       const lb=label(poi.n,'#14161a',14,true);lb.position.set(cx,19,cz+13);sc.add(lb);
       POIS.push(o);
-    }else if(i===5&&j===3){
-      for(const [sx,sz,nm,base] of [[-1,-1,'Mansão do Barão Teixeira',2400000],[1,1,'Mansão do Rei do Asfalto',3000000]]){
-        const mx=cx+sx*11,mz=cz+sz*10;
-        box(mx,mz,20,16,7,'#EFE9DC');solid(mx,mz,20,16);
-        box(mx,mz,20.6,16.6,.8,'#8C6A4A',7);
-        box(mx,mz+8.25,3.2,.2,3.4,'#4a3828',0);
-        const id=H.length,h={id,name:nm,x:mx,z:mz,door:[mx,mz+9],owner:'banco',forSale:false,base,price:base};
-        h.sign=label('À VENDA','#2f8f3b',7);h.sign.position.set(mx,7,mz+3);h.sign.visible=false;sc.add(h.sign);
-        H.push(h);
-      }
+    }else if(i===5&&(j===1||j===3||j===5)){
+      buildMansoes(cx,cz,j);
     }else if(res&&i===0&&j===4){
       buildMorro(cx,cz);
     }else if(res){
       for(const sx of[-1,1]){
         const hx0=cx+sx*11,hz0=cz+10,tp=Math.random();
-        if(tp<.3){casaTipo(hx0,hz0,14,9,4.5,0,'mad')}
-        else if(tp<.6){casaTipo(hx0,hz0,14,9,4.5,0,'blo')}
-        else{box(hx0,hz0,14,9,4.5,pick(HC));box(hx0,hz0,15.6,10.6,.7,pick(RC),4.5)}
+        if(tp<.15){casaTipo(hx0,hz0,14,9,4.5,0,'mad')}
+        else if(tp<.3){casaTipo(hx0,hz0,14,9,4.5,0,'blo')}
+        else{casaBonita(hx0,hz0,cz,Math.random()<.6)}
         solid(hx0,hz0,14,9);
         box(hx0,hz0+4.55,1.6,.12,2.6,'#5a3c28',0);
         box(hx0-4,hz0+4.55,2,.12,1.4,'#8fb8d6',1.6);box(hx0+4,hz0+4.55,2,.12,1.4,'#8fb8d6',1.6);
@@ -2600,7 +2649,7 @@ function updFoot(dt,sx,sy){
   if(Math.abs(sx)<.12)sx=0;if(Math.abs(sy)<.12)sy=0;
   const am=AIM&&S.weapon?1:0;
   let mag=0,alvoV;
-  const swimNow=inWater(pl.x,pl.z),agua=swimNow?.45:1;
+  const swimNow=inAgua(pl.x,pl.z),agua=swimNow?.45:1;
   if(am){
     AIMP=clamp(AIMP+sy*2.2*dt,-.6,.6);pl.h-=sx*3.6*S.sens*dt;camH=pl.h;alvoV=0;
   }else{
@@ -2615,7 +2664,7 @@ function updFoot(dt,sx,sy){
   /* a câmera acompanha devagar quando anda para a frente e você não está mexendo nela */
   if(!am&&sp>1&&sy>.3&&time-OLHA_T>1)camH+=angd(pl.h,camH)*Math.min(1,dt*1.4*sy);
   hitSolids(pl,.5);
-  if(swimNow&&!pl.sw){pl.sw=true;toast(S.fam?'Você está nadando. A família vai junto!':'Você está nadando')}else if(!swimNow)pl.sw=false;
+  if(swimNow&&!pl.sw){pl.sw=true;toast(inPool(pl.x,pl.z)?(S.fam?'Você está na piscina. A família vai junto!':'Você está na piscina'):(S.fam?'Você está nadando. A família vai junto!':'Você está nadando'))}else if(!swimNow)pl.sw=false;
   pl.fase=(pl.fase||0)+sp*dt*(sp>4.5?1.75:2.4);
   const passo=Math.min(1,sp/1.6),amp=Math.min(.95,.34+sp*.075)*passo;
   plP.g.position.set(pl.x,GH(pl.x,pl.z)+(swimNow?-.55:Math.abs(Math.cos(pl.fase))*.05*passo),pl.z);
@@ -3421,7 +3470,9 @@ function mapStatic(){
   }
   g.fillStyle='#2b7fb8';g.fillRect(LAKE.x0+200,LAKE.z0+200,LAKE.x1-LAKE.x0,LAKE.z1-LAKE.z0);
   g.fillStyle='#8a6a45';g.fillRect(DOCK.x0+200,DOCK.z0+200,DOCK.x1-DOCK.x0,DOCK.z1-DOCK.z0);
-  g.fillStyle='#c9b48a';H.forEach(h=>g.fillRect(h.x+200-7,h.z+200-4.5,14,9));
+  g.fillStyle='#c9b48a';H.forEach(h=>{if(!h.mansao)g.fillRect(h.x+200-7,h.z+200-4.5,14,9)});
+  g.fillStyle='#e0b43c';H.forEach(h=>{if(h.mansao){g.fillRect(h.x+200-10,h.z+200-8,20,16);g.strokeStyle='#5a4310';g.lineWidth=1;g.strokeRect(h.x+200-10,h.z+200-8,20,16)}});
+  g.fillStyle='#3fb7e8';POOLS.forEach(p=>g.fillRect(p.x0+200,p.z0+200,p.x1-p.x0,p.z1-p.z0));
   return g.canvas;
 }
 /* ===== Ícones do mapa (sem texto) ===== */
@@ -4043,14 +4094,14 @@ function updWalkers(dt){
   ANAW.visible=!!f.outAna;
   const ax=pl.x+cs*1+sn*.6,az=pl.z-sn*1+cs*.6,kk=Math.min(1,dt*6);
   const ax0=ANAW.position.x,az0=ANAW.position.z;
-  ANAW.position.x+=(ax-ANAW.position.x)*kk;ANAW.position.z+=(az-ANAW.position.z)*kk;ANAW.position.y=inWater(pl.x,pl.z)?-.55:0;ANAW.rotation.y=h;
+  ANAW.position.x+=(ax-ANAW.position.x)*kk;ANAW.position.z+=(az-ANAW.position.z)*kk;ANAW.position.y=inAgua(pl.x,pl.z)?-.55:0;ANAW.rotation.y=h;
   animPerson(ANAW,time*9,Math.min(.7,Math.hypot(ANAW.position.x-ax0,ANAW.position.z-az0)/Math.max(dt,.001)*.25));
   if(f.outBaby&&f.baby){
     if(!BEBW){BEBW=mkFig(0xf5d3a8,0x7a5a3c);sc.add(BEBW)}
     BEBW.visible=true;BEBW.scale.setScalar(clamp(.45+f.baby.m*.0458,.45,1));
     const bx=pl.x-cs+sn*.6,bz=pl.z+sn+cs*.6;
     const bx0=BEBW.position.x,bz0=BEBW.position.z;
-    BEBW.position.x+=(bx-BEBW.position.x)*kk;BEBW.position.z+=(bz-BEBW.position.z)*kk;BEBW.position.y=inWater(pl.x,pl.z)?-.55:0;BEBW.rotation.y=h;
+    BEBW.position.x+=(bx-BEBW.position.x)*kk;BEBW.position.z+=(bz-BEBW.position.z)*kk;BEBW.position.y=inAgua(pl.x,pl.z)?-.55:0;BEBW.rotation.y=h;
     animPerson(BEBW,time*11,Math.min(.7,Math.hypot(BEBW.position.x-bx0,BEBW.position.z-bz0)/Math.max(dt,.001)*.3));
   }else if(BEBW)BEBW.visible=false;
 }const HSOL=[[-5,-3.6,1.2,1],[-4.4,.6,.5,.85],[-6.55,-.5,.5,1],[-6,3.6,.45,.45],[-3.2,4.5,.8,.45],[-5.8,1.8,.8,.8],[5.5,-4.2,.5,.5],[3.2,-4.5,1.2,.5],[1.5,-.2,.9,.6],[3.6,1.9,.6,1.2]];
@@ -5532,4 +5583,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v38 · mão no chão reta</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v39 · casas, mansões e piscinas</div></body></html>
