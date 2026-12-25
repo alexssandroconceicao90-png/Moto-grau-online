@@ -1039,14 +1039,14 @@ function montarPainel(s,st){
     return {cv,tex,tipo:s.painel,k:''};
   }catch(e){return null}
 }
-function pintaPainel(k,kmh,marcha){
-  const p=k&&k.painel;if(!p)return;const key=kmh+'|'+marcha;if(p.k===key)return;p.k=key;
+function pintaPainel(k,kmh,marcha,rpm=0){
+  const p=k&&k.painel;if(!p)return;const key=kmh+'|'+marcha+'|'+Math.round(rpm*100);if(p.k===key)return;p.k=key;
   const x=p.cv.getContext('2d');if(!x)return;
   if(p.tipo==='ana'){
     x.fillStyle='#0b0c0e';x.fillRect(0,0,128,72);x.strokeStyle='#e9ecf2';x.lineWidth=2;
     x.beginPath();x.arc(64,56,46,Math.PI,0);x.stroke();
     for(let i=0;i<=8;i++){const a=Math.PI+i*Math.PI/8;x.beginPath();x.moveTo(64+Math.cos(a)*38,56+Math.sin(a)*38);x.lineTo(64+Math.cos(a)*45,56+Math.sin(a)*45);x.stroke()}
-    const a=Math.PI+Math.min(1,kmh/180)*Math.PI;x.strokeStyle='#ff3b3b';x.lineWidth=4;x.beginPath();x.moveTo(64,56);x.lineTo(64+Math.cos(a)*40,56+Math.sin(a)*40);x.stroke();
+    const a=Math.PI+clamp(rpm,0,1)*Math.PI;x.strokeStyle='#ff3b3b';x.lineWidth=4;x.beginPath();x.moveTo(64,56);x.lineTo(64+Math.cos(a)*40,56+Math.sin(a)*40);x.stroke();
     x.fillStyle='#e9ecf2';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText(kmh+'  '+marcha,64,70);
   }else{
     x.fillStyle='#1c46d8';x.fillRect(0,0,128,72);x.fillStyle='#eaf2ff';
@@ -2552,7 +2552,8 @@ function updVeh(dt,sx,sy){
     r.rotation.z=-steerS*.35*Math.min(1,sp/20);pv.nod=(pv.nod||0)+(((sy<-.05&&pv.v>.5)?PHYS.diveK:(sy>.05&&pv.v>.5?-PHYS.squatK:0))-(pv.nod||0))*Math.min(1,dt*PHYS.nodRate);r.rotation.x=(pitch>0?pitch:pitch*.5)+pv.nod;
     k.fw.rotation.x-=pv.v*dt/k.wr;k.rw.rotation.x-=pv.v*dt/k.wr;
     k.st.rotation.y=-steerS*.35;
-    pintaPainel(k,Math.round(sp*3.6),man?(MARCHA||'N'):sp<.3?'N':Math.min(5,1+Math.floor(sp/pv.def.top*5)));
+    const rpmPainel=man?(MARCHA?clamp(sp/(pv.def.top*RELACAO[MARCHA]),0,1):(sy>.05?.72:.08)):clamp(sp/pv.def.top,0,1);
+    pintaPainel(k,Math.round(sp*3.6),man?(MARCHA||'N'):sp<.3?'N':Math.min(5,1+Math.floor(sp/pv.def.top*5)),rpmPainel);
     const alto=pitch>.45;
     const mo=pv.mo||(pv.mo={l:0,lv:0,f:0,fv:0,w:0,wv:0,u:0,uv:0,v0:pv.v}),acel=dt>0?clamp((pv.v-mo.v0)/dt,-30,30):0;mo.v0=pv.v;
     const vel=Math.min(1,sp/16);
