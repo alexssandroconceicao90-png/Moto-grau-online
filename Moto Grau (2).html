@@ -4444,7 +4444,7 @@ function doExitHome(){
   HRIDE=false;HVEL=0;cutting=false;$('game').classList.remove('homeride','casafp');$('dash').hidden=true;$('camb').hidden=true;
   $('hm').hidden=true;$('game').classList.remove('inhome');if(ANA)ANA.visible=false;if(BEB){BEB.visible=false;BEB.userData.arm.rotation.x=0}
   setMode('foot');
-  if(S.fam){S.fam.outAna=true;S.fam.outBaby=!!(S.fam.baby&&(S.fam.pass==='baby'||S.fam.pass==='both'))}
+  if(S.fam){S.fam.outAna=!!(S.fam.pass==='ana'||S.fam.pass==='both');S.fam.outBaby=!!(S.fam.baby&&(S.fam.pass==='baby'||S.fam.pass==='both'))}
   if(h){pl.x=h.door[0];pl.z=h.door[1];pl.h=0}
   save();toast('Você saiu de casa');
 }
