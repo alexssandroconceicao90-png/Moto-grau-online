@@ -4803,7 +4803,7 @@ const MULTI={peer:null,connections:new Map(),players:new Map(),sendT:0,role:'',b
 const MP_SEND_INTERVAL=1/100,MP_SMOOTHING=20;
 MULTI.rideWith='';MULTI.rideSeat=-1;
 const MP_PREFIX='motograu-sala-',MP_SALAS=16,MP_MAX=8;
-const MP_CAR_SEATS=[[.35,.45,.25],[-.35,.45,-.55],[.35,.45,-.55]],MP_BIKE_SEATS=[[0,.25,.65]];
+const MP_CAR_SEATS=[[.35,.45,.25],[-.35,.45,-.55],[.35,.45,-.55]],MP_BIKE_SEATS=[[0,.08,.65]];
 function mpStatus(message){$('mpStatus').textContent=message}
 function mpNotice(message){mpStatus(message);if(!$('game').hidden)toast(message)}
 function mpText(value,fallback){return (typeof value==='string'?value.trim().slice(0,20):'')||fallback}
@@ -5736,4 +5736,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v47 · correção de dinheiro no multiplayer</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v48 · ajuste da altura do passageiro na garupa</div></body></html>
