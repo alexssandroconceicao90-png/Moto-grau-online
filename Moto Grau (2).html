@@ -2552,7 +2552,10 @@ function updVeh(dt,sx,sy){
     r.rotation.z=-steerS*.35*Math.min(1,sp/20);pv.nod=(pv.nod||0)+(((sy<-.05&&pv.v>.5)?PHYS.diveK:(sy>.05&&pv.v>.5?-PHYS.squatK:0))-(pv.nod||0))*Math.min(1,dt*PHYS.nodRate);r.rotation.x=(pitch>0?pitch:pitch*.5)+pv.nod;
     k.fw.rotation.x-=pv.v*dt/k.wr;k.rw.rotation.x-=pv.v*dt/k.wr;
     k.st.rotation.y=-steerS*.35;
-    const rpmPainel=man?(MARCHA?clamp(sp/(pv.def.top*RELACAO[MARCHA]),0,1):(sy>.05?.72:.08)):clamp(sp/pv.def.top,0,1);
+    const acelerador=clamp(sy,0,1),rpmBase=man?(MARCHA?sp/(pv.def.top*RELACAO[MARCHA]):0):sp/pv.def.top;
+    const rpmAlvo=clamp(Math.max(rpmBase*.82,acelerador*((EMB||!MARCHA)? .82:.38)),0,1);
+    k.rpmVis=(k.rpmVis??.08)+(rpmAlvo-(k.rpmVis??.08))*Math.min(1,dt*(rpmAlvo>(k.rpmVis??.08)?8:4));
+    const rpmPainel=k.rpmVis;
     pintaPainel(k,Math.round(sp*3.6),man?(MARCHA||'N'):sp<.3?'N':Math.min(5,1+Math.floor(sp/pv.def.top*5)),rpmPainel);
     const alto=pitch>.45;
     const mo=pv.mo||(pv.mo={l:0,lv:0,f:0,fv:0,w:0,wv:0,u:0,uv:0,v0:pv.v}),acel=dt>0?clamp((pv.v-mo.v0)/dt,-30,30):0;mo.v0=pv.v;
@@ -4464,8 +4467,8 @@ function attachPassengers(){
   }
   const r=pv.root,bike=pv.kind==='bike',rd=famRiders(bike);
   r.userData.pax=[];
-  if(rd.includes('ana')){const f=mkFig(0xd98aa5,0x3b2a22);f.position.set(bike?0:-.35,bike?.45:.45,bike?.3:.25);sitPose(f);r.add(f);r.userData.pax.push(f)}
-  if(rd.includes('k1')&&S.fam.baby){const f=mkFig(0xf5d3a8,0x7a5a3c,.5);f.position.set(bike?0:.4,bike?.3:.2,bike?.1:.2);sitPose(f);r.add(f);r.userData.pax.push(f)}
+  if(rd.includes('ana')){const f=mkFig(0xd98aa5,0x3b2a22);f.position.set(bike?0:-.35,bike?.12:.45,bike?-.35:.25);sitPose(f);r.add(f);r.userData.pax.push(f)}
+  if(rd.includes('k1')&&S.fam.baby){const f=mkFig(0xf5d3a8,0x7a5a3c,.5);f.position.set(bike?0:.4,bike?.08:.2,bike?-.35:.2);sitPose(f);r.add(f);r.userData.pax.push(f)}
 }
 $('hmSair').onclick=exitHome;
 $('hmMoto').onclick=()=>{HRIDE?descerDaMoto():montarNaMoto()};
