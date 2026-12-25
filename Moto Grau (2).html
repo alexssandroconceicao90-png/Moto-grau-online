@@ -5671,10 +5671,10 @@ document.addEventListener('keyup',e=>{
   const st=document.createElement('style');st.textContent='#saojoaoFx .sjFlags{position:absolute;top:7%;left:0;width:100%;text-align:center;font-size:clamp(20px,4vw,38px);filter:drop-shadow(0 2px 3px #000)}#saojoaoFx .sjLights{position:absolute;top:15%;left:0;width:100%;text-align:center;font-size:clamp(15px,3vw,27px);color:#ffe36b;text-shadow:0 0 9px #ffb300}#saojoaoFx .sjConfetti{position:absolute;top:25%;left:0;width:100%;text-align:center;font-size:25px;color:#ffdc72;opacity:.9;animation:sjFloat 3s ease-in-out infinite alternate}@keyframes sjFloat{to{transform:translateY(18px)}}';
   document.head.appendChild(st);
   S.saojoao=S.saojoao||{flags:false,lights:false,confetti:false};
-  const items=[['flags','Bandeirinhas coloridas',450,'🚩'],['lights','Cordão de luzes juninas',650,'💡'],['confetti','Brilho e confetes de festa',300,'🎊']];
+  const items=[['flags','Bandeirinhas coloridas',450,'🚩'],['lights','Cordão de luzes juninas',650,'💡'],['confetti','Brilho e confetes de festa',300,'🎊'],['pops','Bombinhas cenográficas (simuladas)',500,'✨']];
   function draw(){
     $('sjMoney').textContent='Seu dinheiro: '+fmt(S.money);
-    $('sjItems').innerHTML=items.map(([id,name,price,emoji])=>{const owned=!!S.saojoao[id];return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#ffffff16"><span>'+emoji+' <b>'+name+'</b><br><small>'+(owned?'Comprado · toque para '+(S.saojoao[id+'On']?'desativar':'ativar'):'Preço: '+fmt(price))+'</small></span><button data-sj="'+id+'" style="min-height:36px">'+(owned?(S.saojoao[id+'On']?'Desativar':'Ativar'):'Comprar')+'</button></div>'}).join('');
+    $('sjItems').innerHTML=items.map(([id,name,price,emoji])=>{const owned=!!S.saojoao[id];return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#ffffff16"><span>'+emoji+' <b>'+name+'</b><br><small>'+(owned?(id==='pops'?'Comprado · efeito visual de festa':'Comprado · toque para '+(S.saojoao[id+'On']?'desativar':'ativar')):'Preço: '+fmt(price))+'</small></span><span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button data-sj="'+id+'" style="min-height:36px">'+(owned?(id==='pops'?'Comprado':(S.saojoao[id+'On']?'Desativar':'Ativar')):'Comprar')+'</button>'+(owned&&id==='pops'?'<button data-sj-pop="1" style="min-height:36px">Soltar efeito</button>':'')+'</span></div>'}).join('');
     fx.hidden=!(S.saojoao.flagsOn||S.saojoao.lightsOn||S.saojoao.confettiOn);
     fx.querySelector('.sjFlags').hidden=!S.saojoao.flagsOn;
     fx.querySelector('.sjLights').hidden=!S.saojoao.lightsOn;
@@ -5682,7 +5682,16 @@ document.addEventListener('keyup',e=>{
   }
   open.onclick=()=>{panel.hidden=false;draw()};
   $('sjClose').onclick=()=>{panel.hidden=true};
+  function showPop(){
+    if(!S.saojoao.pops)return;
+    const burst=document.createElement('div');burst.style.cssText='position:absolute;inset:0;z-index:12;pointer-events:none;display:grid;place-items:center;overflow:hidden';
+    burst.innerHTML='<div class="sjFlash"></div><div class="sjPuff">☁️</div><div class="sjBurst">✦　✧　✦<br>　✧　✦</div><div class="sjPopText">PÁ! 🎉</div>';
+    fx.appendChild(burst);fx.hidden=false;
+    setTimeout(()=>burst.remove(),1100);
+  }
+  st.textContent+='#saojoaoFx .sjFlash{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff8b0;box-shadow:0 0 55px 35px #ffd34d;animation:sjFlash .35s ease-out forwards}#saojoaoFx .sjPuff{position:absolute;font-size:clamp(45px,12vw,90px);opacity:0;animation:sjPuff 1s ease-out forwards}#saojoaoFx .sjBurst{position:absolute;color:#ffe47a;font-size:clamp(25px,7vw,48px);text-shadow:0 0 12px #ff9c2e;animation:sjBurst .8s ease-out forwards}#saojoaoFx .sjPopText{position:absolute;margin-top:130px;color:#fff4bb;font-weight:900;font-size:24px;text-shadow:0 2px 5px #000;animation:sjText .8s ease-out forwards}@keyframes sjFlash{to{transform:scale(18);opacity:0}}@keyframes sjPuff{0%{opacity:0;transform:scale(.2)}25%{opacity:.9}100%{opacity:0;transform:scale(1.8) translateY(-35px)}}@keyframes sjBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}30%{opacity:1}100%{opacity:0;transform:scale(2) rotate(25deg)}}@keyframes sjText{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}';
   $('sjItems').addEventListener('click',e=>{
+    if(e.target.closest('[data-sj-pop]')){showPop();return}
     const b=e.target.closest('[data-sj]');if(!b)return;
     const id=b.dataset.sj,item=items.find(x=>x[0]===id);if(!item)return;
     if(!S.saojoao[id]){if(S.money<item[2])return toast('Dinheiro insuficiente');S.money-=item[2];S.saojoao[id]=true;S.saojoao[id+'On']=true;toast(item[1]+' comprado!')}
