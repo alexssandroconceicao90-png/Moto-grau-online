@@ -1664,15 +1664,15 @@ const gr=(()=>{
 })();
 gr.outputColorSpace=T.SRGBColorSpace;
 gr.toneMapping=T.ACESFilmicToneMapping;
-gr.toneMappingExposure=1.2;
+gr.toneMappingExposure=1.28;
 /* se o celular perder o contexto gráfico (pouca memória), recarrega o jogo uma vez em vez de ficar preto */
 $('gc').addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(Date.now()-(+sessionStorage.getItem('mgctx')||0)>15000){sessionStorage.setItem('mgctx',Date.now());setTimeout(()=>location.reload(),600)}}catch(_){}});
 gr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));gr.setSize(W,Hh,false);
-const sc=new T.Scene();sc.background=skyTex();sc.fog=new T.Fog(0xDCE6EE,45,210);
+const sc=new T.Scene();sc.background=skyTex();sc.fog=new T.Fog(0xDCE6EE,48,235);
 const cam=new T.PerspectiveCamera(62,W/Hh,.05,260);sc.add(cam);
-const HEMI=new T.HemisphereLight(0xdfeaff,0x6f8f4b,1.0);sc.add(HEMI);
-const dl=new T.DirectionalLight(0xfff1d6,1.05);dl.position.set(60,100,40);dl.castShadow=true;sc.add(dl);
-const FILL=new T.DirectionalLight(0x9fc8ff,.24);FILL.position.set(-45,35,-55);sc.add(FILL);
+const HEMI=new T.HemisphereLight(0xe8f1ff,0x687d55,1.08);sc.add(HEMI);
+const dl=new T.DirectionalLight(0xfff4df,1.12);dl.position.set(60,100,40);dl.castShadow=true;sc.add(dl);
+const FILL=new T.DirectionalLight(0xa9d4ff,.3);FILL.position.set(-45,35,-55);sc.add(FILL);
 const gnd=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshStandardMaterial({color:0x6f8f4b,roughness:1,metalness:0}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.01;sc.add(gnd);
 
 const SB=[];let LAMPS=null;
@@ -1681,7 +1681,7 @@ const solids=[];
 function solid(cx,cz,w,d){solids.push([cx-w/2,cx+w/2,cz-d/2,cz+d/2])}
 let STATIC_IM=null;
 function buildStatic(){
-  const n=SB.length,im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.85,metalness:.05}),n);
+  const n=SB.length,im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.78,metalness:.04}),n);
   const mt=new T.Matrix4(),col=new T.Color(),q=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
   SB.forEach((b,i)=>{v1.set(b[0],b[1],b[2]);v2.set(b[3],b[4],b[5]);mt.compose(v1,q,v2);im.setMatrixAt(i,mt);im.setColorAt(i,col.set(b[6]))});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;
@@ -3470,7 +3470,7 @@ function applyGfx(force){
     dl.shadow.bias=-0.00012;dl.shadow.normalBias=.025;dl.shadow.radius=3;
     const c=dl.shadow.camera;c.left=-60;c.right=60;c.top=60;c.bottom=-60;c.near=10;c.far=280;c.updateProjectionMatrix();
     if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}
-    sc.fog.far=q==='baixo'?150:q==='medio'?215:270;
+    sc.fog.far=q==='baixo'?160:q==='medio'?235:300;
     sc.traverse(o=>{if(o.isMesh){o.castShadow=on;o.receiveShadow=on}});
     gnd.receiveShadow=on;
   }catch(e){}
@@ -5735,4 +5735,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v41 · personagem com proporções humanas</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v42 · iluminação e cidade aprimoradas</div></body></html>
