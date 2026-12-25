@@ -4927,7 +4927,7 @@ function mpSetPlayer(id,data){
     p={root,tag,key,mode,vehicle,person,vehicleModel,targetX:data.x,targetZ:data.z,targetH:data.h,targetWalk:0,walkPhase:0,walkRun:false,sitting:false,city,name};
     MULTI.players.set(id,p);sc.add(root);
   }
-  p.mode=mode;p.vehicle=vehicle;p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;
+  p.mode=mode;p.vehicle=vehicle;p.targetX=data.x;p.targetZ=data.z;p.targetH=data.h;p.city=city;p.name=name;
   p.last={city:data.city,name:data.name,vehicle:data.vehicle,look:data.look,helmet:data.helmet,vest:data.vest};
   {
     const agora=performance.now();
@@ -5736,4 +5736,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v46 · seleção de motos exclusiva ADM</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v47 · correção de dinheiro no multiplayer</div></body></html>
