@@ -360,7 +360,7 @@ const FRACO=(()=>{try{const ua=navigator.userAgent||'';return /SM-[AMF]0\d\d|SM-
 if(FRACO&&!S.leve1){S.leve1=1;S.gfx='medio';S.shd='medio';save()}
 
 const VEH=[
-{id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',faixaCG:1,c:'#123fae',rabo:'#123fae',banco:'#17181b',aro:'#c9ced6',det:'#f1f3f5',det2:'#f0d51c',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
+{id:'b1',kind:'bike',n:'CG 160',t:'rua',motor:'cg',start:1,protetor:1,escEsp:1,c:'#13369f',lat:'#15171b',rabo:'#17181b',banco:'#17181b',aro:'#17181b',det:'#f1f3f5',det2:'#f0d51c',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
 {id:'b2',kind:'bike',n:'Naked 300',t:'naked',c:'#378ADD',top:40,acc:19,turn:2.3,gr:2.6,price:12000},
 {id:'b3',kind:'bike',n:'Naked 700',t:'naked',c:'#7F77DD',top:46,acc:23,turn:2.2,gr:2,price:28000},
 {id:'b4',kind:'bike',n:'Trail 300',t:'trail',c:'#BA7517',top:38,acc:17,turn:2.2,gr:2.8,price:18000},
@@ -377,13 +377,13 @@ const VEH=[
 {id:'c6',kind:'car',n:'Esportivo Turbo GT',t:'sport',c:'#1F6FB2',top:58,acc:24,turn:1.7,price:120000},
 {id:'c7',kind:'car',n:'Roadster Neon',t:'sport',c:'#E6E23A',top:62,acc:25,turn:1.8,price:150000}];
 VEH.push(
-{id:'b7',kind:'bike',n:'Rua 160 Vermelha',t:'rua',protetor:1,c:'#d5121b',banco:'#151517',aro:'#1b1c20',det:'#d5121b',painel:'dig',top:40,acc:19,turn:2.4,gr:3,price:0},
+{id:'b7',kind:'bike',n:'Rua 160 Vermelha',t:'rua',start:1,protetor:1,lat:'#15171b',c:'#d5121b',banco:'#151517',aro:'#1b1c20',det:'#d5121b',painel:'dig',top:40,acc:19,turn:2.4,gr:3,price:0},
 {id:'b8',kind:'bike',n:'Street 300 Branca',t:'rua',estilo:'naked',c:'#f1f3f5',banco:'#1672d4',aro:'#e8c214',det:'#1672d4',painel:'dig',top:46,acc:22,turn:2.3,gr:2.6,price:0},
-{id:'b9',kind:'bike',n:'Rua 160 Preta',t:'rua',c:'#141519',banco:'#1c1d21',aro:'#1b1c20',det:'#d5121b',painel:'ana',top:40,acc:19,turn:2.4,gr:3,price:0},
+{id:'b9',kind:'bike',n:'Rua 160 Preta',t:'rua',start:1,c:'#141519',banco:'#1c1d21',aro:'#1b1c20',det:'#d5121b',painel:'ana',top:40,acc:19,turn:2.4,gr:3,price:0},
 {id:'b10',kind:'bike',n:'Naked Amarela',t:'rua',estilo:'naked',c:'#ffc400',banco:'#121214',aro:'#1b1c20',det:'#121214',rabo:'#141418',painel:'dig',sport:1,top:44,acc:21,turn:2.4,gr:3,price:0},
 {id:'b13',kind:'bike',n:'Naked 660 Branca',t:'rua',estilo:'naked',alforje:1,c:'#f4f5f7',banco:'#121214',aro:'#1b1c20',det:'#121214',rabo:'#141418',painel:'dig',sport:1,top:46,acc:22,turn:2.3,gr:2.8,price:0},
-{id:'b11',kind:'bike',n:'Rua Branca',t:'rua',c:'#f1f3f5',banco:'#121214',aro:'#c6ccd4',det:'#d5121b',rabo:'#141418',painel:'dig',alta:1,top:40,acc:20,turn:2.5,gr:3.2,price:0},
-{id:'b12',kind:'bike',n:'CG Prata',t:'rua',c:'#9aa1ab',banco:'#121214',aro:'#1b1c20',det:'#2a2c31',painel:'dig',alta:1,top:42,acc:20,turn:2.4,gr:3.3,price:0},
+{id:'b11',kind:'bike',n:'Rua Branca',t:'rua',start:1,c:'#f1f3f5',banco:'#121214',aro:'#c6ccd4',det:'#d5121b',rabo:'#141418',painel:'dig',alta:1,top:40,acc:20,turn:2.5,gr:3.2,price:0},
+{id:'b12',kind:'bike',n:'CG Prata',t:'rua',start:1,raio:1,c:'#a9b0ba',rabo:'#141418',banco:'#121214',aro:'#dfe3e8',det:'#2a2c31',painel:'dig',alta:1,top:42,acc:20,turn:2.4,gr:3.3,price:0},
 {id:'b14',kind:'bike',n:'XRE 300 2022',t:'xre',c:'#17181c',det:'#ffd400',det2:'#e83e8c',banco:'#141418',aro:'#1b1c20',painel:'dig',top:44,acc:20,turn:2.4,gr:2.8,price:0},
 {id:'b15',kind:'bike',n:'Pop 110 Branca',t:'rua',estilo:'pop',c:'#f4f5f7',banco:'#121214',aro:'#1b1c20',det:'#d5121b',painel:'ana',top:30,acc:14,turn:2.6,gr:3.2,price:0},
 {id:'b16',kind:'bike',n:'Fazer 250 Vermelha',t:'rua',c:'#a3121c',estilo:'naked',aro:'#1b1c20',det:'#f1f3f5',banco:'#121214',painel:'dig',top:42,acc:19,turn:2.4,gr:3.0,price:0},
@@ -395,7 +395,7 @@ VEH.push(
 {id:'b22',kind:'bike',n:'CBR 1000 Tricolor',t:'rua',c:'#f1f3f5',estilo:'sport',ouro:1,aro:'#c9a44a',det:'#d5121b',det2:'#1d3f9e',banco:'#121214',painel:'dig',top:66,acc:30,turn:2.4,gr:3.0,price:0},
 {id:'b23',kind:'bike',n:'Bandit 1250 Prata',t:'rua',c:'#9aa1ab',estilo:'naked',aro:'#1b1c20',det:'#f1f3f5',banco:'#121214',painel:'dig',top:58,acc:26,turn:2.4,gr:3.0,price:0},
 {id:'b24',kind:'bike',n:'Biz 125 Preta',t:'rua',c:'#17181c',estilo:'pop',aro:'#b9bec6',det:'#8d929a',banco:'#121214',painel:'dig',top:30,acc:14,turn:2.4,gr:3.2,price:0},
-{id:'b25',kind:'bike',n:'CG 160 Start',t:'rua',c:'#d5121b',motor:'cg',aro:'#d7dbe2',det:'#121214',banco:'#121214',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
+{id:'b25',kind:'bike',n:'CG 160 Start',t:'rua',c:'#d5121b',motor:'cg',start:1,protetor:1,lat:'#15171b',rabo:'#17181b',aro:'#17181b',det:'#121214',banco:'#121214',painel:'dig',top:36,acc:17,turn:2.4,gr:3.2,price:0},
 {id:'b26',kind:'bike',n:'XJ6 600 Branca',t:'rua',c:'#f1f3f5',estilo:'naked',coletor:1,aro:'#1b1c20',det:'#d5121b',banco:'#121214',painel:'dig',top:54,acc:24,turn:2.4,gr:3.0,price:0},
 {id:'b27',kind:'bike',n:'XT 660 Branca',t:'xre',c:'#f1f3f5',adv:1,aro:'#1b1c20',det:'#121214',det2:'#121214',banco:'#121214',painel:'dig',top:52,acc:23,turn:2.4,gr:2.9,price:0},
 {id:'b28',kind:'bike',n:'GSX-S 750 Azul',t:'rua',c:'#1556c8',estilo:'naked',aro:'#1b1c20',det:'#f1f3f5',banco:'#121214',painel:'dig',top:58,acc:27,turn:2.4,gr:3.0,price:0},
@@ -564,9 +564,9 @@ function rodaCG(wr,aro,tipo){
     const a=i*Math.PI*2/5+.18;
     const spoke=new T.Mesh(new T.BoxGeometry(.045,L,.052),mat(aro));
     spoke.position.set(0,Math.cos(a)*L*.48,Math.sin(a)*L*.48);
-    spoke.rotation.x=-a;g.add(spoke);
+    spoke.rotation.x=a;g.add(spoke);
     const inset=new T.Mesh(new T.BoxGeometry(.018,L*.68,.018),mat('#e1e4e8'));
-    inset.position.set(.025,Math.cos(a)*L*.48,Math.sin(a)*L*.48);inset.rotation.x=-a;g.add(inset);
+    inset.position.set(.025,Math.cos(a)*L*.48,Math.sin(a)*L*.48);inset.rotation.x=a;g.add(inset);
   }
   cy(g,.055,.16,'#30343a',0,0,0,0,Math.PI/2);
   cy(g,.03,.2,aro,0,0,0,0,Math.PI/2);
@@ -718,10 +718,17 @@ function corpoXRE(s,b,st,wr,sh,sy,vidro){
 }
 /* casca lisa: seções [z, topo, base, meia largura] da frente para trás */
 function casca(p,sec,c,x,brilho,ft,fb){
-  const v=[],idx=[],N=8;ft=ft||.6;fb=fb||.55;
-  sec.forEach(([z,t,bt,w])=>{const h=t-bt;[[-w*ft,t],[w*ft,t],[w,t-h*.3],[w,bt+h*.3],[w*fb,bt],[-w*fb,bt],[-w,bt+h*.3],[-w,t-h*.3]].forEach(([px,py])=>v.push(px,py,z))});
-  for(let i=0;i<sec.length-1;i++)for(let j=0;j<N;j++){const A=i*N+j,B=A+N,C=(i+1)*N+(j+1)%N,D=i*N+(j+1)%N;idx.push(A,B,C,A,C,D)}
-  [[0,false],[sec.length-1,true]].forEach(([i,fim])=>{const base=v.length/3;for(let j=0;j<N;j++){const o=(i*N+j)*3;v.push(v[o],v[o+1],v[o+2])}for(let j=1;j<N-1;j++)fim?idx.push(base,base+j+1,base+j):idx.push(base,base+j,base+j+1)});
+  ft=ft||.6;fb=fb||.55;
+  const SUB=FRACO?1:3,RS=FRACO?1:2,M=sec.length;
+  const cr=(a,b2,c2,d,t)=>.5*((2*b2)+(-a+c2)*t+(2*a-5*b2+4*c2-d)*t*t+(-a+3*b2-3*c2+d)*t*t*t);
+  let S2=sec;
+  if(SUB>1&&M>=3){S2=[];for(let i=0;i<M-1;i++){const q0=sec[Math.max(0,i-1)],q1=sec[i],q2=sec[i+1],q3=sec[Math.min(M-1,i+2)];for(let u=0;u<SUB;u++){const t=u/SUB;S2.push([0,1,2,3].map(k=>cr(q0[k],q1[k],q2[k],q3[k],t)))}}S2.push(sec[M-1].slice());
+    S2.forEach(q=>{if(q[3]<.003)q[3]=.003;if(q[1]-q[2]<.004)q[2]=q[1]-.004})}
+  const v=[],idx=[],B=8,N=B*RS;
+  S2.forEach(([z,t,bt,w])=>{const h=t-bt;const P=[[-w*ft,t],[w*ft,t],[w,t-h*.3],[w,bt+h*.3],[w*fb,bt],[-w*fb,bt],[-w,bt+h*.3],[-w,t-h*.3]];
+    for(let j=0;j<B;j++){const a0=P[(j+B-1)%B],a1=P[j],a2=P[(j+1)%B],a3=P[(j+2)%B];for(let u=0;u<RS;u++){const tt=u/RS;v.push(cr(a0[0],a1[0],a2[0],a3[0],tt),cr(a0[1],a1[1],a2[1],a3[1],tt),z)}}});
+  for(let i=0;i<S2.length-1;i++)for(let j=0;j<N;j++){const A=i*N+j,B2=A+N,C=(i+1)*N+(j+1)%N,D=i*N+(j+1)%N;idx.push(A,B2,C,A,C,D)}
+  [[0,false],[S2.length-1,true]].forEach(([i,fim])=>{const base=v.length/3;for(let j=0;j<N;j++){const o=(i*N+j)*3;v.push(v[o],v[o+1],v[o+2])}for(let j=1;j<N-1;j++)fim?idx.push(base,base+j+1,base+j):idx.push(base,base+j,base+j+1)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();
   const m=new T.Mesh(g,mat(c));m.material.roughness=brilho?.24:.6;m.position.x=x||0;p.add(m);return m;
 }
@@ -840,6 +847,70 @@ function corpoCG(s,b,st,wr,sh,sy){
   TUBO(b,[.245,wr+.0,.5],[.262,wr+.075,.86],.016,CR);
   if(s.protetor)[-1,1].forEach(k=>{TUBO(b,[k*.07,sh-.2,-.33],[k*.27,sh-.26,-.36],.017,PR);TUBO(b,[k*.27,sh-.26,-.36],[k*.27,wr+.02,-.27],.017,PR);TUBO(b,[k*.27,wr+.02,-.27],[k*.08,wr-.01,-.18],.017,PR)});
 }
+/* roda de liga preta de 10 raios com disco dourado (CG 160 Start) */
+function rodaStart(wr,aro,tras){
+  const g=new T.Group(),tubo=.05,ri=wr-tubo*2+.012,L=ri-.03;
+  const pneu=new T.Mesh(new T.TorusGeometry(wr-tubo,tubo,14,40),mat('#101113'));pneu.rotation.y=Math.PI/2;pneu.material.roughness=.9;g.add(pneu);
+  const aroM=new T.Mesh(new T.TorusGeometry(ri,.02,8,40),mat('#2a2d33'));aroM.material.roughness=.3;aroM.rotation.y=Math.PI/2;g.add(aroM);
+  const lab=new T.Mesh(new T.TorusGeometry(ri+.012,.006,6,40),mat('#d9dde2'));lab.rotation.y=Math.PI/2;lab.position.x=.015;g.add(lab);
+  for(let i=0;i<10;i++){const a=i*Math.PI*2/10+.15;
+    const sp=new T.Mesh(new T.BoxGeometry(.034,L,.034),mat('#4c505a'));sp.position.set(0,Math.cos(a)*L*.5,Math.sin(a)*L*.5);sp.rotation.x=a;sp.material.roughness=.35;g.add(sp);
+    const br=new T.Mesh(new T.BoxGeometry(.01,L*.8,.012),mat('#6b7079'));br.position.set(.018,Math.cos(a)*L*.5,Math.sin(a)*L*.5);br.rotation.x=a;g.add(br)}
+  cy(g,.055,.14,'#2a2c31',0,0,0,0,Math.PI/2);cy(g,.03,.19,'#b9bec6',0,0,0,0,Math.PI/2);
+  if(tras)cy(g,.1,.08,'#8d929a',.03,0,0,0,Math.PI/2);else{const d=new T.Mesh(new T.CylinderGeometry(.13,.13,.008,32),mat('#b99a54'));d.rotation.z=Math.PI/2;d.position.x=.072;g.add(d);
+  const d2=new T.Mesh(new T.CylinderGeometry(.075,.075,.012,20),mat('#2a2c31'));d2.rotation.z=Math.PI/2;d2.position.x=.075;g.add(d2);
+  const d3=new T.Mesh(new T.TorusGeometry(.105,.008,5,28),mat('#6e6240'));d3.rotation.y=Math.PI/2;d3.position.x=.078;g.add(d3)}
+  return g;
+}
+/* roda de raios finos com aro cromado e freio a tambor (CG 160 prata) */
+function rodaArame(wr){
+  const g=new T.Group(),tubo=.05,ri=wr-tubo*2+.012,n=FRACO?10:18;
+  const pneu=new T.Mesh(new T.TorusGeometry(wr-tubo,tubo,14,40),mat('#101113'));pneu.rotation.y=Math.PI/2;pneu.material.roughness=.9;g.add(pneu);
+  const aroM=new T.Mesh(new T.TorusGeometry(ri,.016,8,40),mat('#dfe3e8'));aroM.rotation.y=Math.PI/2;aroM.material.roughness=.2;g.add(aroM);
+  for(let i=0;i<n;i++){const a=i*Math.PI*2/n,dd=i%2?.3:-.3,x0=i%2?.04:-.04;
+    TUBO(g,[x0,Math.cos(a)*.055,Math.sin(a)*.055],[0,Math.cos(a+dd)*ri,Math.sin(a+dd)*ri],.0045,'#d3d8de')}
+  cy(g,.1,.07,'#c3c9d0',0,0,0,0,Math.PI/2);cy(g,.075,.1,'#9aa0a8',0,0,0,0,Math.PI/2);cy(g,.03,.19,'#dfe3e8',0,0,0,0,Math.PI/2);
+  return g;
+}
+/* CG 160 Start/Fan: tanque esculpido, farol angular com viseira, laterais e rabeta */
+function corpoStart(s,b,st,wr,sh,sy,vidro){
+  const C=s.c,PR='#141418',FE='#2a2c31',CR='#d4d9df',LAT=s.lat||C,RB=s.rabo||'#17181b',A=s.alta?.05:0,hy=wr-sy,hz=-.25;
+  garfo(st,wr,sy);paralama(st,hy,hz,wr+.03,-.85,1.0,.074,C);
+  casca(st,[[-.3,-.03,-.16,.065],[-.27,.05,-.2,.12],[-.19,.075,-.205,.135],[-.09,.035,-.15,.1]],'#15171b',0,1,.95,.9);
+  casca(st,[[-.325,.03,-.145,.075],[-.31,.045,-.16,.105],[-.285,.05,-.17,.11]],'#2a2e36',0,1,.95,.9);
+  casca(st,[[-.352,.02,-.135,.07],[-.335,.038,-.15,.1],[-.31,.042,-.16,.102]],'#f4f8ff',0,1,.95,.9).material.emissive.set('#c9d4e6');
+  casca(st,[[-.345,-.015,-.015,.001],[-.34,-.012,-.02,.07]],'#aeb4bb',0,1,.9,.9);
+  const vz=casca(st,[[-.26,.125,.045,.045],[-.2,.175,.07,.085],[-.12,.16,.06,.08],[-.07,.1,.04,.05]],'#10151c',0,1);vz.material.transparent=true;vz.material.opacity=.82;vidro.push(vz);
+  [-1,1].forEach(k=>{TUBO(st,[k*.1,-.11,-.19],[k*.22,-.11,-.19],.01,PR);OVO(st,[k*.245,-.11,-.19],.034,'#ff9d1e',1,.75,1.3)});
+  retrovisorPainel(st);
+  /* tanque, painel preto e tampa */
+  casca(b,[[-.47,sh+.1,sh-.02,.07],[-.4,sh+.19,sh-.09,.15],[-.28,sh+.225,sh-.11,.18],[-.14,sh+.2,sh-.1,.17],[-.03,sh+.1,sh-.07,.12],[.05,sh+.05,sh-.05,.085]],C,0,1);
+  casca(b,[[-.33,sh+.24,sh+.2,.035],[-.18,sh+.23,sh+.19,.05],[.0,sh+.11,sh+.06,.035]],PR);
+  cy(b,.045,.02,PR,0,sh+.245,-.27);
+  [-1,1].forEach(k=>{
+    casca(b,[[-.5,sh+.03,sh-.1,.014],[-.4,sh+.13,sh-.25,.045],[-.26,sh+.08,sh-.31,.05],[-.1,sh-.03,sh-.23,.025]],C,k*.185,1);
+    casca(b,[[-.2,sh-.03,sh-.27,.022],[-.04,sh-.05,sh-.3,.05],[.18,sh-.07,sh-.27,.05],[.36,sh-.08,sh-.19,.03]],LAT,k*.15,1);
+    casca(b,[[.3,sh-.04,sh-.14,.04],[.5,sh-.01,sh-.1,.045],[.72,sh+.04+A,sh-.04+A,.03],[.9,sh+.09+A,sh+.03+A,.015]],LAT,k*.1,1);
+  });
+  /* banco preto e rabeta */
+  casca(b,[[.02,sh+.05,sh-.045,.085],[.14,sh+.01,sh-.07,.118],[.3,sh+.02,sh-.065,.122],[.46,sh+.055+A,sh-.03+A,.11],[.64,sh+.085+A,sh+.015+A,.075]],s.banco);
+  casca(b,[[.4,sh-.02+A,sh-.11,.1],[.6,sh+.03+A,sh-.06+A,.1],[.8,sh+.09+A*1.5,sh+.02+A,.07],[.95,sh+.13+A*1.5,sh+.08+A,.03]],RB,0,1);
+  [-1,1].forEach(k=>{TUBO(b,[k*.135,sh-.02+A*.3,.5],[k*.135,sh+.075+A,.76],.012,PR);TUBO(b,[k*.135,sh+.075+A,.76],[k*.075,sh+.13+A*1.6,.96],.012,PR)});
+  TUBO(b,[-.075,sh+.13+A*1.6,.96],[.075,sh+.13+A*1.6,.96],.012,PR);
+  traseira(b,sh+.06+A*1.6,.94,.34);
+  bx(b,.12,.025,.36,PR,0,wr+.31+A,.84).rotation.x=-.2-A*2;
+  mecanica(b,wr,sh,sy);
+  [-1,1].forEach(k=>mola(b,k*.13,wr+.02,.66,sh-.08,.5,'#16181c',.042));
+  if(s.escEsp){
+    TUBO(b,[.1,wr+.22,-.2],[.15,wr-.07,-.14],.026,'#cfd4da');TUBO(b,[.15,wr-.07,-.14],[.17,wr-.05,.1],.026,'#cfd4da');
+    TUBO(b,[.17,wr-.05,.06],[.2,wr+.03,.62],.056,'#15161a');TUBO(b,[.19,wr+.02,.48],[.2,wr+.03,.55],.058,'#e8c21c');
+    OVO(b,[.2,wr+.03,.63],.052,'#2a2c31',1,1,.35);
+  }else{
+    escape(b,[[.1,wr+.22,-.2],[.165,wr-.07,-.17],[.18,wr-.045,.3],[.2,wr+.1,.99]],.064,'#2a2c31');
+    TUBO(b,[.245,wr+.0,.5],[.262,wr+.075,.86],.016,CR);
+  }
+  if(s.protetor)[-1,1].forEach(k=>{TUBO(b,[k*.07,sh-.2,-.33],[k*.27,sh-.26,-.36],.017,CR);TUBO(b,[k*.27,sh-.26,-.36],[k*.27,wr+.02,-.27],.017,CR);TUBO(b,[k*.27,wr+.02,-.27],[k*.08,wr-.01,-.18],.017,CR)});
+}
 /* naked: tanque largo com abas em bico, farol baixo e rabeta curta levantada */
 function corpoNaked(s,b,st,wr,sh,sy){
   const C=s.c,PR='#141418',FE='#2a2c31',CR='#c9ced6',hy=wr-sy,hz=-.25;
@@ -950,7 +1021,7 @@ function corpoCustom(s,b,st,wr,sh,sy){
   traseira(b,sh-.1,.92,.24);
 }
 function corpoRua(s,b,st,wr,sh,sy,vidro){
-  ({naked:corpoNaked,pop:corpoPop,sport:corpoSport,custom:corpoCustom}[s.estilo]||corpoCG)(s,b,st,wr,sh,sy,vidro);
+  (s.start?corpoStart:({naked:corpoNaked,pop:corpoPop,sport:corpoSport,custom:corpoCustom}[s.estilo]||corpoCG))(s,b,st,wr,sh,sy,vidro);
   const PR='#141418';
   if(s.coletor){OVO(st,[0,-.05,-.27],.1,'#b9bec6',1,1,.6);OVO(st,[0,-.05,-.31],.078,'#f4f8ff',1,1,.4).material.emissive.set('#a8b0bd')}
   if(s.coletor)for(let i=0;i<4;i++){const x=-.09+i*.06;TUBO(b,[x,wr+.25,-.23],[x*1.1,wr+.02,-.3],.022,'#8a7152');TUBO(b,[x*1.1,wr+.02,-.3],[x*.6,wr-.11,-.12],.022,'#8a7152')}
@@ -989,7 +1060,7 @@ function makeBike(s){
   const t=s.t,c=s.c;
   const rua=t==='rua',xre=t==='xre',aro=S.aroP&&S.aroP[s.id]!=null?(S.aroP[s.id]?'#c6ccd4':'#1b1c20'):s.aro,wr={naked:.31,super:.3,trail:.37,big:.38,rua:.33,xre:.37}[t],sh={naked:.8,super:.82,trail:.98,big:1.02,rua:.8,xre:.95}[t],sy=sh+.18,vidro=[];
   const root=new T.Group(),b=new T.Group();b.position.z=-.65;root.add(b);
-  const roda=()=>s.motor==='cg'?rodaCG(wr,aro,0):rua?rodaRua(wr,aro,s.estilo==='naked'||s.estilo==='sport'||s.estilo==='custom'?1:s.estilo==='pop'?-1:0):xre?rodaRaiada(wr,aro,s.adv===2):wheel(wr);const rw=roda();rw.position.set(0,wr,.65);b.add(rw);
+  const roda=(tr)=>s.raio?rodaArame(wr):s.start?rodaStart(wr,aro,tr):s.motor==='cg'?rodaCG(wr,aro,0):rua?rodaRua(wr,aro,s.estilo==='naked'||s.estilo==='sport'||s.estilo==='custom'?1:s.estilo==='pop'?-1:0):xre?rodaRaiada(wr,aro,s.adv===2):wheel(wr);const rw=roda(true);rw.position.set(0,wr,.65);b.add(rw);
   const st=new T.Group();st.position.set(0,sy,-.5);b.add(st);
   const fw=roda();fw.position.set(0,wr-sy,-.25);st.add(fw);
   if(rua)corpoRua(s,b,st,wr,sh,sy,vidro);else if(xre)corpoXRE(s,b,st,wr,sh,sy,vidro);else{
@@ -5583,4 +5654,4 @@ buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v39 · casas, mansões e piscinas</div></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v40 · motos mais bonitas (CG)</div></body></html>
