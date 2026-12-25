@@ -2185,7 +2185,7 @@ function buildCabin(){
   CABP=makePerson({skin:'#C98F66',hat:'player',acc:true,look:meuLook()});CAB.add(CABP.g);
 }
 let SEATS=[],SEATED=null;
-function sitPose(p){p.legs.forEach(l=>{l.rotation.x=-1.5});p.arms.forEach(a=>{a.rotation.x=-.5})}
+function sitPose(p){p.legs.forEach(l=>{l.rotation.x=-1.05;l.userData.knee.rotation.x=1.05;l.rotation.z=0});p.arms.forEach(a=>{a.rotation.x=-.28;a.rotation.z=0})}
 function sitDown(sd){SEATED=sd;sd.used=true;CABPX=sd.x;CABPZ=sd.z;CABP.g.position.set(sd.x,.9,sd.z);CABP.g.rotation.y=0;sitPose(CABP);toast('Você sentou. Toque em Levantar para andar.')}
 function standUp(){if(!SEATED)return;SEATED.used=false;SEATED=null;CABPX=0;CABPZ=SEATED?CABPZ:CABPZ;CABP.g.position.set(CABPX,0,CABPZ);CABP.g.rotation.y=0;toast('Você se levantou')}
 function updCabin(dt){
@@ -4467,8 +4467,8 @@ function attachPassengers(){
   }
   const r=pv.root,bike=pv.kind==='bike',rd=famRiders(bike);
   r.userData.pax=[];
-  if(rd.includes('ana')){const f=mkFig(0xd98aa5,0x3b2a22);f.position.set(bike?0:-.35,bike?.12:.45,bike?-.35:.25);sitPose(f);r.add(f);r.userData.pax.push(f)}
-  if(rd.includes('k1')&&S.fam.baby){const f=mkFig(0xf5d3a8,0x7a5a3c,.5);f.position.set(bike?0:.4,bike?.08:.2,bike?-.35:.2);sitPose(f);r.add(f);r.userData.pax.push(f)}
+  if(rd.includes('ana')){const f=mkFig(0xd98aa5,0x3b2a22);f.position.set(bike?0:-.35,bike?.08:.45,bike?-.48:.25);f.rotation.y=0;sitPose(f);r.add(f);r.userData.pax.push(f)}
+  if(rd.includes('k1')&&S.fam.baby){const f=mkFig(0xf5d3a8,0x7a5a3c,.5);f.position.set(bike?0:.4,bike?.06:.2,bike?-.48:.2);f.rotation.y=0;sitPose(f);r.add(f);r.userData.pax.push(f)}
 }
 $('hmSair').onclick=exitHome;
 $('hmMoto').onclick=()=>{HRIDE?descerDaMoto():montarNaMoto()};
@@ -5654,6 +5654,42 @@ document.addEventListener('keyup',e=>{
   if(e.key===' ')holding=false;
   if(e.key==='c'||e.key==='C')cutting=false;
 });
+/* ===== Loja de São João: cosméticos seguros e efeitos de festa ===== */
+(function(){
+  const bar=$('bar'),game=$('game');
+  if(!bar||!game)return;
+  bar.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
+  const open=document.createElement('button');open.id='saojoaoBtn';open.textContent='Arraiá';open.style.cssText='height:42px;background:#7b351f;color:#fff;border-color:#f4c45e;font-weight:800';
+  bar.appendChild(open);
+  const panel=document.createElement('div');panel.id='saojoaoPanel';panel.hidden=true;
+  panel.style.cssText='position:absolute;inset:8% 8%;z-index:30;overflow:auto;padding:14px;border:2px solid #f4c45e;border-radius:16px;background:linear-gradient(145deg,#402018,#172b35);color:#fff;box-shadow:0 12px 40px #000b';
+  panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px;color:#ffe08a">🎉 LOJA DE SÃO JOÃO</b><button id="sjClose">Fechar</button></div><p style="margin:8px 0;color:#ffe8c2">Decorações e efeitos visuais de festa para sua cidade.</p><p id="sjMoney" style="margin-bottom:10px;font-weight:800"></p><div id="sjItems" style="display:grid;gap:8px"></div>';
+  game.appendChild(panel);
+  const fx=document.createElement('div');fx.id='saojoaoFx';fx.hidden=true;fx.style.cssText='position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden';
+  fx.innerHTML='<div class="sjFlags">🚩 🎏 🚩 🎏 🚩 🎏 🚩 🎏 🚩</div><div class="sjLights">●　●　●　●　●　●　●　●　●</div><div class="sjConfetti">✦　✧　✦　✧　✦　✧　✦</div>';
+  game.appendChild(fx);
+  const st=document.createElement('style');st.textContent='#saojoaoFx .sjFlags{position:absolute;top:7%;left:0;width:100%;text-align:center;font-size:clamp(20px,4vw,38px);filter:drop-shadow(0 2px 3px #000)}#saojoaoFx .sjLights{position:absolute;top:15%;left:0;width:100%;text-align:center;font-size:clamp(15px,3vw,27px);color:#ffe36b;text-shadow:0 0 9px #ffb300}#saojoaoFx .sjConfetti{position:absolute;top:25%;left:0;width:100%;text-align:center;font-size:25px;color:#ffdc72;opacity:.9;animation:sjFloat 3s ease-in-out infinite alternate}@keyframes sjFloat{to{transform:translateY(18px)}}';
+  document.head.appendChild(st);
+  S.saojoao=S.saojoao||{flags:false,lights:false,confetti:false};
+  const items=[['flags','Bandeirinhas coloridas',450,'🚩'],['lights','Cordão de luzes juninas',650,'💡'],['confetti','Brilho e confetes de festa',300,'🎊']];
+  function draw(){
+    $('sjMoney').textContent='Seu dinheiro: '+fmt(S.money);
+    $('sjItems').innerHTML=items.map(([id,name,price,emoji])=>{const owned=!!S.saojoao[id];return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#ffffff16"><span>'+emoji+' <b>'+name+'</b><br><small>'+(owned?'Comprado · toque para '+(S.saojoao[id+'On']?'desativar':'ativar'):'Preço: '+fmt(price))+'</small></span><button data-sj="'+id+'" style="min-height:36px">'+(owned?(S.saojoao[id+'On']?'Desativar':'Ativar'):'Comprar')+'</button></div>'}).join('');
+    fx.hidden=!(S.saojoao.flagsOn||S.saojoao.lightsOn||S.saojoao.confettiOn);
+    fx.querySelector('.sjFlags').hidden=!S.saojoao.flagsOn;
+    fx.querySelector('.sjLights').hidden=!S.saojoao.lightsOn;
+    fx.querySelector('.sjConfetti').hidden=!S.saojoao.confettiOn;
+  }
+  open.onclick=()=>{panel.hidden=false;draw()};
+  $('sjClose').onclick=()=>{panel.hidden=true};
+  $('sjItems').addEventListener('click',e=>{
+    const b=e.target.closest('[data-sj]');if(!b)return;
+    const id=b.dataset.sj,item=items.find(x=>x[0]===id);if(!item)return;
+    if(!S.saojoao[id]){if(S.money<item[2])return toast('Dinheiro insuficiente');S.money-=item[2];S.saojoao[id]=true;S.saojoao[id+'On']=true;toast(item[1]+' comprado!')}
+    else S.saojoao[id+'On']=!S.saojoao[id+'On'];
+    save();draw();
+  });
+})();
 buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
 </script>
