@@ -5673,8 +5673,33 @@ document.addEventListener('keyup',e=>{
   S.saojoao=S.saojoao||{flags:false,lights:false,confetti:false};
   const items=[['flags','Bandeirinhas coloridas',450,'🚩'],['lights','Cordão de luzes juninas',650,'💡'],['confetti','Brilho e confetes de festa',300,'🎊'],['pops','Lançador de confetes cenográfico',500,'🎉'],['lighter','Isqueiro cenográfico',150,'🔥']];
   function draw(){
-    $('sjMoney').textContent='Seu dinheiro: '+fmt(S.money);
-    $('sjItems').innerHTML=items.map(([id,name,price,emoji])=>{const owned=!!S.saojoao[id];return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#ffffff16"><span>'+emoji+' <b>'+name+'</b><br><small>'+(owned?(id==='pops'?'Na mão · use o botão abaixo':id==='lighter'?'Comprado · item de brincadeira':'Comprado · toque para '+(S.saojoao[id+'On']?'desativar':'ativar')):'Preço: '+fmt(price))+'</small></span><span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button data-sj="'+id+'" style="min-height:36px">'+(owned?(id==='pops'||id==='lighter'?'Comprado':(S.saojoao[id+'On']?'Desativar':'Ativar')):'Comprar')+'</button>'+'</span></div>'}).join('');
+    $('sjMoney').textContent='Seu dinheiro: '+fmt(Number(S.money)||0);
+    $('sjItems').innerHTML=items.map(([id,name,price,emoji])=>{
+      const owned=!!S.saojoao[id];
+      const label=owned?(id==='pops'?'Na mão · use o botão abaixo':id==='lighter'?'Comprado':'Comprado · toque para '+(S.saojoao[id+'On']?'desativar':'ativar')):'Preço: '+fmt(price);
+      const action=owned?(id==='pops'||id==='lighter'?'Comprado':(S.saojoao[id+'On']?'Desativar':'Ativar')):'Comprar';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#ffffff16"><span>'+emoji+' <b>'+name+'</b><br><small>'+label+'</small></span><button type="button" data-sj="'+id+'" style="min-height:40px;min-width:88px;touch-action:manipulation">'+action+'</button></div>';
+    }).join('');
+    $('sjItems').querySelectorAll('button[data-sj]').forEach(btn=>{
+      btn.onclick=ev=>{
+        ev.preventDefault();ev.stopPropagation();
+        const id=btn.dataset.sj,item=items.find(x=>x[0]===id);
+        if(!item)return;
+        if(!S.saojoao[id]){
+          const cash=Number(S.money)||0;
+          if(cash<item[2]){toast('Dinheiro insuficiente: '+fmt(cash));return}
+          S.money=cash-item[2];
+          S.saojoao[id]=true;
+          if(id!=='pops'&&id!=='lighter')S.saojoao[id+'On']=true;
+          toast(item[1]+' comprado!');
+        }else if(id==='pops'||id==='lighter'){
+          toast('Você já comprou este item!');
+        }else{
+          S.saojoao[id+'On']=!S.saojoao[id+'On'];
+        }
+        save();draw();
+      };
+    });
     fx.hidden=!(S.saojoao.flagsOn||S.saojoao.lightsOn||S.saojoao.confettiOn);
     fx.querySelector('.sjFlags').hidden=!S.saojoao.flagsOn;
     fx.querySelector('.sjLights').hidden=!S.saojoao.lightsOn;
@@ -5704,14 +5729,6 @@ document.addEventListener('keyup',e=>{
     setTimeout(()=>burst.remove(),1400);
   }
   st.textContent+='.sjFlash{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff8b0;box-shadow:0 0 65px 45px #ffd34d;animation:sjFlash .45s ease-out forwards}.sjPuff{position:absolute;font-size:clamp(65px,18vw,130px);opacity:0;animation:sjPuff 1.15s ease-out forwards}.sjBurst{position:absolute;color:#ffe47a;font-size:clamp(38px,10vw,68px);font-weight:900;text-shadow:0 0 16px #ff9c2e;animation:sjBurst .9s ease-out forwards}.sjPopText{position:absolute;margin-top:170px;color:#fff4bb;font-weight:900;font-size:clamp(25px,7vw,40px);text-shadow:0 2px 6px #000;animation:sjText .9s ease-out forwards}@keyframes sjFlash{to{transform:scale(22);opacity:0}}@keyframes sjPuff{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.1) translateY(-45px)}}@keyframes sjBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}30%{opacity:1}100%{opacity:0;transform:scale(2.4) rotate(25deg)}}@keyframes sjText{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}';
-  $('sjItems').addEventListener('click',e=>{
-    const b=e.target.closest('[data-sj]');if(!b)return;
-    const id=b.dataset.sj,item=items.find(x=>x[0]===id);if(!item)return;
-    if(!S.saojoao[id]){if(S.money<item[2])return toast('Dinheiro insuficiente');S.money-=item[2];S.saojoao[id]=true;S.saojoao[id+'On']=true;toast(item[1]+' comprado!')}
-    else if(id==='pops'||id==='lighter'){toast('Você já comprou este item!')}
-    else S.saojoao[id+'On']=!S.saojoao[id+'On'];
-    save();draw();
-  });
   updateHand();
 })();
 buildATMs();
