@@ -5683,13 +5683,15 @@ document.addEventListener('keyup',e=>{
   open.onclick=()=>{panel.hidden=false;draw()};
   $('sjClose').onclick=()=>{panel.hidden=true};
   function showPop(){
-    if(!S.saojoao.pops)return;
-    const burst=document.createElement('div');burst.style.cssText='position:absolute;inset:0;z-index:12;pointer-events:none;display:grid;place-items:center;overflow:hidden';
+    if(!S.saojoao.pops){toast('Compre as bombinhas primeiro!');return}
+    const burst=document.createElement('div');
+    burst.setAttribute('aria-hidden','true');
+    burst.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:none;display:grid;place-items:center;overflow:hidden;background:transparent';
     burst.innerHTML='<div class="sjFlash"></div><div class="sjPuff">☁️</div><div class="sjBurst">✦　✧　✦<br>　✧　✦</div><div class="sjPopText">PÁ! 🎉</div>';
-    fx.appendChild(burst);fx.hidden=false;
-    setTimeout(()=>burst.remove(),1100);
+    document.body.appendChild(burst);
+    setTimeout(()=>burst.remove(),1400);
   }
-  st.textContent+='#saojoaoFx .sjFlash{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff8b0;box-shadow:0 0 55px 35px #ffd34d;animation:sjFlash .35s ease-out forwards}#saojoaoFx .sjPuff{position:absolute;font-size:clamp(45px,12vw,90px);opacity:0;animation:sjPuff 1s ease-out forwards}#saojoaoFx .sjBurst{position:absolute;color:#ffe47a;font-size:clamp(25px,7vw,48px);text-shadow:0 0 12px #ff9c2e;animation:sjBurst .8s ease-out forwards}#saojoaoFx .sjPopText{position:absolute;margin-top:130px;color:#fff4bb;font-weight:900;font-size:24px;text-shadow:0 2px 5px #000;animation:sjText .8s ease-out forwards}@keyframes sjFlash{to{transform:scale(18);opacity:0}}@keyframes sjPuff{0%{opacity:0;transform:scale(.2)}25%{opacity:.9}100%{opacity:0;transform:scale(1.8) translateY(-35px)}}@keyframes sjBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}30%{opacity:1}100%{opacity:0;transform:scale(2) rotate(25deg)}}@keyframes sjText{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}';
+  st.textContent+='.sjFlash{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff8b0;box-shadow:0 0 65px 45px #ffd34d;animation:sjFlash .45s ease-out forwards}.sjPuff{position:absolute;font-size:clamp(65px,18vw,130px);opacity:0;animation:sjPuff 1.15s ease-out forwards}.sjBurst{position:absolute;color:#ffe47a;font-size:clamp(38px,10vw,68px);font-weight:900;text-shadow:0 0 16px #ff9c2e;animation:sjBurst .9s ease-out forwards}.sjPopText{position:absolute;margin-top:170px;color:#fff4bb;font-weight:900;font-size:clamp(25px,7vw,40px);text-shadow:0 2px 6px #000;animation:sjText .9s ease-out forwards}@keyframes sjFlash{to{transform:scale(22);opacity:0}}@keyframes sjPuff{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.1) translateY(-45px)}}@keyframes sjBurst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}30%{opacity:1}100%{opacity:0;transform:scale(2.4) rotate(25deg)}}@keyframes sjText{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}';
   $('sjItems').addEventListener('click',e=>{
     if(e.target.closest('[data-sj-pop]')){showPop();return}
     const b=e.target.closest('[data-sj]');if(!b)return;
