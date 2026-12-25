@@ -1,7 +1,7 @@
 
 # Moto Grau
 
-Jogo hospedado pelo GitHub Pages: <https://alexssandroconceicao90-png.github.io/Moto-grau-online/Moto%20Grau%20(2).html>
+Jogo hospedado pelo GitHub Pages:https://alexssandroconceicao90-png.github.io/Moto-grau-online/Moto%20Grau%20(2).html?v=38&utm_source=chatgpt.com
 
 ## Multiplayer online (salas)
 
