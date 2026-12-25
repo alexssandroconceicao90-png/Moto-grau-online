@@ -4527,23 +4527,23 @@ const FAV_COL=['#c9825a','#e0a0a0','#8fb4d8','#e6cf6a','#9bc49a','#b5744e','#f0e
 function cityLandmark(id){
   const cx=bcc(4),cz=bcc(0);
   if(id==='rj'){
-    for(let k=0;k<90;k++){
-      const x=cx-21+rnd(0,42),z=cz-21+rnd(0,42),w=rnd(3,5.5),d=rnd(3,5),h=rnd(3,9.5),c=pick(FAV_COL);
+    for(let k=0;k<170;k++){
+      const x=cx-21+rnd(0,42),z=cz-21+rnd(0,42),w=rnd(3.5,6.2),d=rnd(3.8,5.8),h=rnd(4,13),c=pick(FAV_COL);
       box(x,z,w,d,h,c);solid(x,z,w,d);
       box(x,z,w+.3,d+.3,.25,'#5a4a42',h);
       if(k%3===0)box(x+w/2+.4,z,.8,1.6,h*.5,'#8a8a88');
     }
     for(let k=0;k<8;k++){const x=cx-18+rnd(0,36),z=cz-18+rnd(0,36);box(x,z,7,.05,.05,'#2d2d2d',rnd(3,6))}
   }else if(id==='sp'){
-    for(let k=0;k<14;k++){
-      const x=cx-17+rnd(0,34),z=cz-17+rnd(0,34),w=rnd(9,13),d=rnd(9,13),h=rnd(40,78),c=pick(['#5f7f9c','#7fa3c0','#3d5870','#9fb8cc']);
+    for(let k=0;k<30;k++){
+      const x=cx-17+rnd(0,34),z=cz-17+rnd(0,34),w=rnd(9,15),d=rnd(9,15),h=rnd(48,100),c=pick(['#5f7f9c','#7fa3c0','#3d5870','#9fb8cc']);
       box(x,z,w,d,h,c);solid(x,z,w,d);
       for(let y=4;y<h-2;y+=5)box(x,z,w+.1,d+.1,.4,'#26323d',y);
       box(x,z,w+.4,d+.4,.6,'#2b333c',h);
     }
   }else if(id==='bh'){
-    for(let k=0;k<36;k++){
-      const x=cx-18+rnd(0,36),z=cz-18+rnd(0,36),w=rnd(6,9),d=rnd(5,8),h=rnd(4,6.5),c=pick(['#f4d9a6','#f0c8a0','#e9b8a0','#dfe9b0','#f7e6c4']);
+    for(let k=0;k<78;k++){
+      const x=cx-18+rnd(0,36),z=cz-18+rnd(0,36),w=rnd(6,10),d=rnd(5,9),h=rnd(5,9),c=pick(['#f4d9a6','#f0c8a0','#e9b8a0','#dfe9b0','#f7e6c4']);
       box(x,z,w,d,h,c);solid(x,z,w,d);
       box(x,z,w+.5,d+.5,.6,'#8b4a32',h);
     }
@@ -4552,9 +4552,9 @@ function cityLandmark(id){
 let GCITY=null,BASE_COPY=null;
 const CITY_LOOK={
   loc:{hk:1,pal:null},
-  rj:{hk:.6,pal:['#f2c14e','#e76f51','#2a9d8f','#f4a261','#e9c46a','#ffb4a2','#90be6d','#48cae4'],roof:null},
-  sp:{hk:2.4,pal:['#7f8c99','#9aa5b1','#5b6b7a','#c3ccd5','#4a5563']},
-  bh:{hk:1.15,pal:['#f4d9a6','#e9b872','#d9a06b','#f7e6c4','#c98b57','#e8d3a8'],roof:'#b5532e'}
+  rj:{hk:1.05,pal:['#f2c14e','#e76f51','#2a9d8f','#f4a261','#e9c46a','#ffb4a2','#90be6d','#48cae4'],roof:null},
+  sp:{hk:2.9,pal:['#7f8c99','#9aa5b1','#5b6b7a','#c3ccd5','#4a5563']},
+  bh:{hk:1.45,pal:['#f4d9a6','#e9b872','#d9a06b','#f7e6c4','#c98b57','#e8d3a8'],roof:'#b5532e'}
 };
 function favelaRJ(){
   /* comunidade em encosta: casas coloridas, lajes, vielas e escadaria */
@@ -4612,7 +4612,7 @@ function cityUrbanBH(){
     const b=BASE_COPY?BASE_COPY[i]:SB[i];
     const [x,y,z,w,h,d]=b;
     if(h<4||w<7||d<7||w>38||d>38)continue;
-    const floors=Math.max(1,Math.min(5,Math.floor(h/3.1)));
+    const floors=Math.max(1,Math.min(8,Math.floor(h/3.1)));
     const cols=Math.max(1,Math.min(4,Math.floor(w/4.2)));
     const front=z+d/2+.045;
     for(let f=0;f<floors;f++)for(let q=0;q<cols;q++){
