@@ -1,0 +1,62 @@
+name: Add facial customization
+on:
+  push:
+    paths:
+      - "patch-face-custom.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add facial editor
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          app_old="['Barbearia','ph_barb','#b77942','✂']];"
+          app_new="['Barbearia','ph_barb','#b77942','✂'],['Rosto','ph_face','#7c8ee8','☺']];"
+          if app_old not in s: raise SystemExit("App da barbearia não encontrada; etapa 2 precisa terminar primeiro")
+          if "V.ph_face=" in s: raise SystemExit("Editor facial já existe")
+          s=s.replace(app_old,app_new,1)
+          old="  bola(g,.15,skin,0,1.75,0,.95,1.12,1);"
+          new="""  const FACE=S.face||{shape:'oval',eyes:'castanhos',nose:'medio',mouth:'normal'};
+            const headScale=FACE.shape==='redondo'?[1.08,1.02,1.02]:FACE.shape==='quadrado'?[1.04,1.08,1.03]:[.95,1.12,1];
+            bola(g,.15,skin,0,1.75,0,...headScale);"""
+          if old not in s: raise SystemExit("Cabeça não encontrada")
+          s=s.replace(old,new,1)
+          old="bola(g,.014,'#34251f',k*.052,1.775,-.157,.9,.9,.5);"
+          new="bola(g,.014,FACE.eyes==='azuis'?'#3979c8':FACE.eyes==='verdes'?'#43865a':FACE.eyes==='pretos'?'#171514':'#34251f',k*.052,1.775,-.157,.9,.9,.5);"
+          if old not in s: raise SystemExit("Íris não encontrada")
+          s=s.replace(old,new,1)
+          old="bola(g,.024,skin,0,1.735,-.158,.85,1.25,.75);"
+          new="bola(g,.024,skin,0,1.735,-.158,FACE.nose==='fino'?.58:FACE.nose==='largo'?1.2:.85,FACE.nose==='curto'?.8:1.25,.75);"
+          if old not in s: raise SystemExit("Nariz não encontrado")
+          s=s.replace(old,new,1)
+          old="bx(g,.052,.009,.009,'#8f514d',0,1.674,-.145);"
+          new="bx(g,FACE.mouth==='fino'?.035:FACE.mouth==='largo'?.07:.052,.009,.009,'#8f514d',0,1.674,-.145);"
+          if old not in s: raise SystemExit("Boca não encontrada")
+          s=s.replace(old,new,1)
+          old="  vestirBoneco(plP,look);"
+          new="  vestirBoneco(plP,look);"
+          if old not in s: raise SystemExit("applyOut não encontrado")
+          face="""V.ph_face=()=>{const f=S.face||{shape:'oval',eyes:'castanhos',nose:'medio',mouth:'normal'};return {t:'Personalizar rosto',h:'<p class="mut">Escolha cada detalhe e veja as mudanças no personagem.</p>'+row('<b>Formato do rosto</b>','<select id="faceShape" style="width:100%"><option value="oval">Oval</option><option value="redondo">Redondo</option><option value="quadrado">Quadrado</option></select>')+row('<b>Cor dos olhos</b>','<select id="faceEyes" style="width:100%"><option value="castanhos">Castanhos</option><option value="pretos">Pretos</option><option value="azuis">Azuis</option><option value="verdes">Verdes</option></select>')+row('<b>Nariz</b>','<select id="faceNose" style="width:100%"><option value="medio">Médio</option><option value="fino">Fino</option><option value="largo">Largo</option><option value="curto">Curto</option></select>')+row('<b>Boca</b>','<select id="faceMouth" style="width:100%"><option value="normal">Normal</option><option value="fino">Fina</option><option value="largo">Larga</option></select>')+bt('Aplicar e salvar','face_save','','pri')}};\n"""
+          anchor="const ACT={"
+          if anchor not in s: raise SystemExit("ACT não encontrada")
+          s=s.replace(anchor,face+anchor,1)
+          marker="md.addEventListener('click',e=>{const b=e.target.closest('[data-a]');"
+          handler="""ACT.face_save=()=>{const val=id=>$(id).value;S.face={shape:val('faceShape'),eyes:val('faceEyes'),nose:val('faceNose'),mouth:val('faceMouth')};applyOut();save();toast('Rosto personalizado e salvo!');view('ph_face')};\n"""
+          if marker not in s: raise SystemExit("Listener não encontrado")
+          s=s.replace(marker,handler+marker,1)
+          p.write_text(s,encoding="utf-8")
+          print("Personalização facial adicionada.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add facial customization options"
+          git push
