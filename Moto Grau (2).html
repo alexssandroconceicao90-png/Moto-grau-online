@@ -2524,7 +2524,7 @@ function updFlames(dt){
 function updVeh(dt,sx,sy){
   if(pv.kind==='plane'){updPlane(dt,sx,sy);return}
   if(pv.broken)sy=0;
-  const d=pv.def,nz=!!(S.nitro||(S.nitroV&&S.nitroV[d.id]))&&sy>.9,top=d.top*(nz?1.35:1)*relT();throttle=Math.max(0,sy);
+  const d=pv.def,nz=!!(S.nitroOn&&(S.nitro||(S.nitroV&&S.nitroV[d.id])))&&sy>.9,top=d.top*(nz?1.35:1)*relT();throttle=Math.max(0,sy);
   if(pv.root.userData.nfx){pv.root.userData.nfx.visible=nz&&pv.v>3;pv.root.userData.nfx.scale.set(1,1,.7+Math.random()*.6)}
   const av=Math.abs(pv.v);
   const moto=pv.kind==='bike',man=moto&&manual();
@@ -3609,6 +3609,7 @@ function uiTick(){
   $('xh').style.top=(50-Math.tan(AIMP)/Math.tan(39*Math.PI/180)*50)+'%';
   if(S.weapon)$('shoot').textContent='Atirar ('+S.ammo+')';
   $('mnt').hidden=mode==='home';
+  {const nb=$('nitroBtn');if(nb){const hn=!!S.nitro||!!(S.nitroV&&pv&&S.nitroV[pv.def.id]);nb.hidden=!(mode==='veh'&&hn);nb.textContent=S.nitroOn?'Nitro: ligado':'Ativar nitro';}}
   $('mnt').textContent=mode==='veh'?(pv.kind==='bike'?'Sair da moto':pv.kind==='boat'?'Sair do barco':pv.kind==='plane'?'Sair do avião':'Sair do carro'):'Montar';
 }
 function drawHud(){
@@ -5691,7 +5692,7 @@ $('mnt').onclick=()=>{
   if(mode==='cabin')return toast('Você está no avião');
   if(mode==='veh'){
     if(pv.alt>0.2)return toast('Pouse antes de sair');
-    if(Math.abs(pv.v)>=10)return toast('Pare o veículo antes de sair');
+    pv.v=0; // parar o veículo ao sair para não bloquear o botão
     fxExit(pv.x,pv.alt+1.3,pv.z);
     pl.x=pv.x+Math.cos(pv.h)*-2.2;pl.z=pv.z+Math.sin(pv.h)*2.2;pl.h=pv.h;pv.v=0;holding=false;cutting=false;
     setMode('foot');camH=pl.h;plP.g.position.set(pl.x,0,pl.z);
@@ -5706,6 +5707,7 @@ $('mnt').onclick=()=>{
   }
   uiTick();
 };
+const nitroBtn=document.createElement('button');nitroBtn.id='nitroBtn';nitroBtn.textContent='Ativar nitro';nitroBtn.style.cssText='height:46px;background:#087f9b;color:#fff;font-weight:800;border:1px solid #66e6ff';nitroBtn.hidden=true;$('mnt').parentNode.appendChild(nitroBtn);nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};
 $('phone').onclick=()=>view('phone');
 $('mapb').onclick=()=>view('mapv');
 $('admb').onclick=()=>view(adminOK?'adm':'pin');
