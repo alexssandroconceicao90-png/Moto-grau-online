@@ -2169,7 +2169,8 @@ function updLevanta(dt){
 function updQueda(dt){
   if(CAIU.lev!=null)return updLevanta(dt);
   CAIU.t+=dt;pv.v*=Math.max(0,1-dt*2.5);
-  const x0=pv.x,z0=pv.z;pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;
+  const x0=pv.x,z0=pv.z;const slip=isCar&&carDrift&&av>5?-steerS*.42:0;pv.x+=-Math.sin(pv.h+slip)*pv.v*dt;pv.z+=-Math.cos(pv.h+slip)*pv.v*dt;
+  if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.18)emitFlame(pv,1.4,'smoke');
   if(hitSolids(pv,pv.r)||inWater(pv.x,pv.z)){pv.x=x0;pv.z=z0;pv.v=0}
   const k=Math.min(1,dt*7);
   pitch+=(0-pitch)*k;
@@ -2581,7 +2582,7 @@ function updVeh(dt,sx,sy){
   const steer=st==='maos'?0:sxd*S.sens*(st==='pe'?.6:1);
   steerS+=(steer-steerS)*Math.min(1,dt*(isCar?12:8));
   const tr=d.turn*steerS*(isCar?Math.max(clamp(av/6,0,1),.35):clamp(av/6,0,1))*(1-av/top*(isCar?.3:.5))*(isCar?1.3:1);
-  pv.h-=tr*dt*(pv.v>=0?1:-1);
+  pv.h-=tr*dt*(pv.v>=0?1:-1)*(isCar&&carDrift&&av>5?1.8:1);
   const px0=pv.x,pz0=pv.z;
   pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;
   if(pv.kind==='boat'){if(!inWater(pv.x,pv.z)){pv.x=px0;pv.z=pz0;pv.v*=.2}}
@@ -3622,6 +3623,7 @@ function uiTick(){
   if(S.weapon)$('shoot').textContent='Atirar ('+S.ammo+')';
   $('mnt').hidden=mode==='home';
   {const nb=$('nitroBtn');if(nb){const hn=!!S.nitro||!!(S.nitroV&&pv&&S.nitroV[pv.def.id]);nb.hidden=!(mode==='veh'&&hn);nb.textContent=S.nitroOn?'Nitro: ligado':'Ativar nitro';}}
+  if($('carDriftBtn'))$('carDriftBtn').hidden=!(mode==='veh'&&pv&&pv.kind==='car');
   $('mnt').textContent=mode==='veh'?(pv.kind==='bike'?'Sair da moto':pv.kind==='boat'?'Sair do barco':pv.kind==='plane'?'Sair do avião':'Sair do carro'):'Montar';
 }
 function drawHud(){
@@ -5724,6 +5726,10 @@ $('mnt').onclick=()=>{
   uiTick();
 };
 const nitroBtn=document.createElement('button');nitroBtn.id='nitroBtn';nitroBtn.textContent='Ativar nitro';nitroBtn.style.cssText='height:46px;background:#087f9b;color:#fff;font-weight:800;border:1px solid #66e6ff';nitroBtn.hidden=true;$('mnt').parentNode.appendChild(nitroBtn);nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};
+let carDrift=false;
+const carDriftBtn=document.createElement('button');carDriftBtn.id='carDriftBtn';carDriftBtn.textContent='Cavalo de pau';carDriftBtn.style.cssText='height:46px;background:#a34b16;color:#fff;font-weight:800;border:1px solid #ffb16b';carDriftBtn.hidden=true;$('mnt').parentNode.appendChild(carDriftBtn);
+carDriftBtn.onclick=()=>{if(mode!=='veh'||!pv||pv.kind!=='car')return;carDrift=!carDrift;carDriftBtn.textContent=carDrift?'Parar cavalo de pau':'Cavalo de pau';carDriftBtn.style.background=carDrift?'#b42318':'#a34b16';toast(carDrift?'Cavalo de pau ativado!':'Derrapagem desligada');};
+
 $('phone').onclick=()=>view('phone');
 $('mapb').onclick=()=>view('mapv');
 $('admb').onclick=()=>view(adminOK?'adm':'pin');
