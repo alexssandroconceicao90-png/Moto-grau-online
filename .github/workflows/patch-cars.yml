@@ -30,8 +30,34 @@ jobs:
           old_script = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
           if old_script not in s: raise SystemExit("Não encontrei a inclusão do Three.js.")
           s=s.replace(old_script, old_script+'\n<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>',1)
-          old_make = "function makeVeh(def){\\n  if(def.kind==='plane')return {root:planeModel(def),k:null};\\n  if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}\\n  if(def.kind==='boat')return {root:boatModel(def),k:null};\\n  return {root:carModel(def),k:null};\\n}"
-          new_make = "const GLB_CACHE={};\\nfunction loadCarGLB(def,root){\\n  if(!def.modeloGLB||!T.GLTFLoader)return;\\n  const url='https://raw.githubusercontent.com/alexssandroconceicao90-png/Moto-grau-online/main/'+def.modeloGLB;\\n  const loader=new T.GLTFLoader();\\n  loader.load(url,gltf=>{\\n    const model=gltf.scene;\\n    const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());\\n    const longest=Math.max(size.x,size.y,size.z)||1,scale=4.5/longest;\\n    model.scale.setScalar(scale);\\n    model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);\\n    root.clear();root.add(model);root.userData.glbLoaded=true;\\n  },undefined,err=>console.warn('Falha ao carregar modelo GLB:',def.n,err));\\n}\\nfunction makeVeh(def){\\n  if(def.kind==='plane')return {root:planeModel(def),k:null};\\n  if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}\\n  if(def.kind==='boat')return {root:boatModel(def),k:null};\\n  if(def.modeloGLB){const root=new T.Group();loadCarGLB(def,root);return {root,k:null};}\\n  return {root:carModel(def),k:null};\\n}"\n          if old_make not in s: raise SystemExit("Não encontrei makeVeh esperado; nenhuma alteração feita.")
+          old_make = """function makeVeh(def){
+            if(def.kind==='plane')return {root:planeModel(def),k:null};
+            if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}
+            if(def.kind==='boat')return {root:boatModel(def),k:null};
+            return {root:carModel(def),k:null};
+          }"""
+          new_make = """const GLB_CACHE={};
+          function loadCarGLB(def,root){
+            if(!def.modeloGLB||!T.GLTFLoader)return;
+            const url='https://raw.githubusercontent.com/alexssandroconceicao90-png/Moto-grau-online/main/'+def.modeloGLB;
+            const loader=new T.GLTFLoader();
+            loader.load(url,gltf=>{
+              const model=gltf.scene;
+              const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
+              const longest=Math.max(size.x,size.y,size.z)||1,scale=4.5/longest;
+              model.scale.setScalar(scale);
+              model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+              root.clear();root.add(model);root.userData.glbLoaded=true;
+            },undefined,err=>console.warn('Falha ao carregar modelo GLB:',def.n,err));
+          }
+          function makeVeh(def){
+            if(def.kind==='plane')return {root:planeModel(def),k:null};
+            if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}
+            if(def.kind==='boat')return {root:boatModel(def),k:null};
+            if(def.modeloGLB){const root=new T.Group();loadCarGLB(def,root);return {root,k:null};}
+            return {root:carModel(def),k:null};
+          }"""
+          if old_make not in s: raise SystemExit("Não encontrei makeVeh esperado; nenhuma alteração feita.")
           s=s.replace(old_make,new_make,1)
           p.write_text(s,encoding="utf-8")
           print("Patch aplicado; tamanho:",p.stat().st_size)
