@@ -1378,6 +1378,7 @@ function loadCarGLB(def,root){
   const loader=new T.GLTFLoader();
   loader.load(url,gltf=>{
     const model=gltf.scene;
+    model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados com o sentido de avanço
     const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
     const longest=Math.max(size.x,size.y,size.z)||1,scale=4.5/longest;
     model.scale.setScalar(scale);
