@@ -1,0 +1,41 @@
+name: Add character barbershop
+on:
+  push:
+    paths:
+      - "patch-barber.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add barbershop app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="['Clipes','ph_clipes','#2c3e50','K']];"
+          new="['Clipes','ph_clipes','#2c3e50','K'],['Barbearia','ph_barb','#b77942','✂']];"
+          if old not in s: raise SystemExit("Lista de apps do celular não encontrada")
+          if "V.ph_barb=" in s: raise SystemExit("Barbearia já existe")
+          s=s.replace(old,new,1)
+          anchor="const ACT={"
+          barb="""V.ph_barb=()=>({t:'Barbearia',h:'<p class="mut">Personalize o visual do seu personagem. As escolhas ficam salvas.</p>'+row('<b>Seu dinheiro</b>',fmt(S.money))+row('<b>Cabelo</b><br><span class="mut">Escolha um estilo</span>','<select id="barbHair" style="width:100%"><option value="curto">Curto</option><option value="degradê">Degradê</option><option value="social">Social</option><option value="cacheado">Cacheado</option><option value="crespo">Crespo</option><option value="raspado">Raspado</option></select>')+row('<b>Cor do cabelo</b>','<select id="barbColor" style="width:100%"><option value="#1c1410">Preto</option><option value="#4b3024">Castanho</option><option value="#9a673d">Castanho claro</option><option value="#d0b16b">Loiro</option><option value="#777777">Grisalho</option></select>')+bt('Salvar cabelo','barb_save','','pri')});\n"""
+          if anchor not in s: raise SystemExit("ACT não encontrada")
+          s=s.replace(anchor,barb+anchor,1)
+          marker="md.addEventListener('click',e=>{const b=e.target.closest('[data-a]');"
+          handler="""ACT.barb_save=()=>{const h=$('barbHair'),c=$('barbColor');if(!h||!c)return;S.hairStyle=h.value;S.hairColor=c.value;save();toast('Visual salvo! Na próxima etapa vamos aplicar os cortes no modelo 3D.');view('ph_barb')};\n"""
+          if marker not in s: raise SystemExit("Listener de ações não encontrado")
+          s=s.replace(marker,handler+marker,1)
+          p.write_text(s,encoding="utf-8")
+          print("Barbearia adicionada ao celular.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add character barbershop menu"
+          git push
