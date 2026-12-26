@@ -16,12 +16,13 @@ jobs:
           from pathlib import Path
           p = Path("Moto Grau (2).html")
           s = p.read_text(encoding="utf-8")
-          old = "const model=gltf.scene;\\n    const box="
-          new = "const model=gltf.scene;\\n    model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados com o sentido de avanço\\n    const box="
-          if old not in s: raise SystemExit("Trecho do carregador GLB não encontrado; nenhuma alteração feita.")
+          needle = "    const model=gltf.scene;"
+          replacement = needle + "\n    model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados com o sentido de avanço"
           if "model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados" in s:
               raise SystemExit("Correção já aplicada.")
-          s = s.replace(old, new, 1)
+          if needle not in s:
+              raise SystemExit("Linha do modelo GLB não encontrada; nenhuma alteração feita.")
+          s = s.replace(needle, replacement, 1)
           p.write_text(s, encoding="utf-8")
           print("Direção dos modelos GLB adicionados alinhada.")
           PY
