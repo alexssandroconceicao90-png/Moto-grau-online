@@ -1,8 +1,8 @@
-name: Patch vehicle exit and nitro controls
+name: Improve character face
 on:
   push:
     paths:
-      - "patch-cars.trigger"
+      - "patch-face.trigger"
 permissions:
   contents: write
 jobs:
@@ -10,33 +10,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch vehicle exit and nitro
+      - name: Add detailed 3D face
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("Moto Grau (2).html")
           s = p.read_text(encoding="utf-8")
-          changes = [
-              ("    if(Math.abs(pv.v)>=10)return toast('Pare o veículo antes de sair');",
-               "    pv.v=0; // parar o veículo ao sair para não bloquear o botão"),
-              ("const d=pv.def,nz=!!(S.nitro||(S.nitroV&&S.nitroV[d.id]))&&sy>.9,top=d.top*(nz?1.35:1)*relT();",
-               "const d=pv.def,nz=!!(S.nitroOn&&(S.nitro||(S.nitroV&&S.nitroV[d.id])))&&sy>.9,top=d.top*(nz?1.35:1)*relT();"),
-              ("  $('mnt').hidden=mode==='home';",
-               "  $('mnt').hidden=mode==='home';\n  {const nb=$('nitroBtn');if(nb){const hn=!!S.nitro||!!(S.nitroV&&pv&&S.nitroV[pv.def.id]);nb.hidden=!(mode==='veh'&&hn);nb.textContent=S.nitroOn?'Nitro: ligado':'Ativar nitro';}}"),
-              ("$('phone').onclick=()=>view('phone');",
-               "const nitroBtn=document.createElement('button');nitroBtn.id='nitroBtn';nitroBtn.textContent='Ativar nitro';nitroBtn.style.cssText='height:46px;background:#087f9b;color:#fff;font-weight:800;border:1px solid #66e6ff';nitroBtn.hidden=true;$('mnt').parentNode.appendChild(nitroBtn);nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};\n$('phone').onclick=()=>view('phone');")
-          ]
-          for old, new in changes:
-              if old not in s:
-                  raise SystemExit("Trecho não encontrado: " + old[:100])
-              s=s.replace(old,new,1)
-          p.write_text(s, encoding="utf-8")
-          print("Saída do veículo e botão de nitro atualizados.")
+          old = "  bx(g,.06,.012,.01,'#6e3b32',0,1.675,-.135);"
+          new = """  /* rosto 3D mais detalhado: olhos, íris, nariz, sobrancelhas e boca */
+            [-1,1].forEach(k=>{
+              bola(g,.027,'#f4eee5',k*.052,1.775,-.139,1,.78,.42);
+              bola(g,.014,'#34251f',k*.052,1.775,-.157,.9,.9,.5);
+              bola(g,.006,'#111318',k*.052,1.775,-.163);
+              bx(g,.058,.012,.012,'#39251e',k*.052,1.817,-.145).rotation.z=k*.12;
+            });
+            bola(g,.024,skin,0,1.735,-.158,.85,1.25,.75);
+            bola(g,.009,'#9b6254',0,1.723,-.169,1,.7,.7);
+            bx(g,.052,.009,.009,'#8f514d',0,1.674,-.145);
+            bx(g,.035,.008,.008,'#c27b70',0,1.663,-.146);"""
+          if old not in s:
+              raise SystemExit("Ponto de inserção do rosto não encontrado")
+          if "rosto 3D mais detalhado" in s:
+              raise SystemExit("Detalhes do rosto já foram aplicados")
+          s=s.replace(old,new,1)
+          p.write_text(s,encoding="utf-8")
+          print("Detalhes faciais 3D adicionados.")
           PY
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "Moto Grau (2).html"
-          git commit -m "Fix car exit and add toggleable nitro button"
+          git commit -m "Improve 3D character face details"
           git push
