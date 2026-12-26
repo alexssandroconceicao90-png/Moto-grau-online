@@ -10,22 +10,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Remove incorrect GLB rotation
+      - name: Align added GLB cars with game forward direction
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("Moto Grau (2).html")
           s = p.read_text(encoding="utf-8")
-          old = "model.rotation.y=Math.PI; // alinhar a frente do modelo com o sentido de avanço do veículo\n    "
-          if old not in s: raise SystemExit("Rotação anterior não encontrada; nenhuma alteração feita.")
-          s = s.replace(old, "", 1)
+          old = "const model=gltf.scene;\\n    const box="
+          new = "const model=gltf.scene;\\n    model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados com o sentido de avanço\\n    const box="
+          if old not in s: raise SystemExit("Trecho do carregador GLB não encontrado; nenhuma alteração feita.")
+          if "model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados" in s:
+              raise SystemExit("Correção já aplicada.")
+          s = s.replace(old, new, 1)
           p.write_text(s, encoding="utf-8")
-          print("Rotação extra removida dos modelos GLB.")
+          print("Direção dos modelos GLB adicionados alinhada.")
           PY
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "Moto Grau (2).html"
-          git commit -m "Add Honda Integra and NSX GLB vehicles"
+          git commit -m "Fix forward direction of added GLB cars"
           git push
