@@ -1,0 +1,46 @@
+name: Add car cavalo de pau drift
+on:
+  push:
+    paths:
+      - "patch-drift.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add arcade drift button
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          anchor="nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};"
+          if anchor not in s: raise SystemExit("Botão de nitro não encontrado")
+          if "carDriftBtn" in s: raise SystemExit("Botão de cavalo de pau já existe")
+          s=s.replace(anchor,anchor+"""
+          let carDrift=false;
+          const carDriftBtn=document.createElement('button');carDriftBtn.id='carDriftBtn';carDriftBtn.textContent='Cavalo de pau';carDriftBtn.style.cssText='height:46px;background:#a34b16;color:#fff;font-weight:800;border:1px solid #ffb16b';carDriftBtn.hidden=true;$('mnt').parentNode.appendChild(carDriftBtn);
+          carDriftBtn.onclick=()=>{if(mode!=='veh'||!pv||pv.kind!=='car')return;carDrift=!carDrift;carDriftBtn.textContent=carDrift?'Parar cavalo de pau':'Cavalo de pau';carDriftBtn.style.background=carDrift?'#b42318':'#a34b16';toast(carDrift?'Cavalo de pau ativado!':'Derrapagem desligada');};
+          """,1)
+          ui="if($('carDriftBtn'))$('carDriftBtn').hidden=!(mode==='veh'&&pv&&pv.kind==='car');"
+          marker="{const nb=$('nitroBtn');if(nb){const hn=!!S.nitro||!!(S.nitroV&&pv&&S.nitroV[pv.def.id]);nb.hidden=!(mode==='veh'&&hn);nb.textContent=S.nitroOn?'Nitro: ligado':'Ativar nitro';}}"
+          if marker not in s: raise SystemExit("Atualização de HUD não encontrada")
+          s=s.replace(marker,marker+"\n  "+ui,1)
+          turn="pv.h-=tr*dt*(pv.v>=0?1:-1);"
+          if turn not in s: raise SystemExit("Cálculo de direção não encontrado")
+          s=s.replace(turn,"pv.h-=tr*dt*(pv.v>=0?1:-1)*(isCar&&carDrift&&av>5?1.8:1);",1)
+          move="pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;"
+          if move not in s: raise SystemExit("Movimento do veículo não encontrado")
+          s=s.replace(move,"const slip=isCar&&carDrift&&av>5?-steerS*.42:0;pv.x+=-Math.sin(pv.h+slip)*pv.v*dt;pv.z+=-Math.cos(pv.h+slip)*pv.v*dt;\n  if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.18)emitFlame(pv,1.4,'smoke');",1)
+          p.write_text(s,encoding="utf-8")
+          print("Botão de cavalo de pau e derrapagem arcade adicionados.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add car cavalo de pau drift button"
+          git push
