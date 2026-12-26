@@ -1,4 +1,4 @@
-name: Fix GLB car forward direction
+name: Patch vehicle exit and nitro controls
 on:
   push:
     paths:
@@ -10,26 +10,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Align added GLB cars with game forward direction
+      - name: Patch vehicle exit and nitro
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("Moto Grau (2).html")
           s = p.read_text(encoding="utf-8")
-          needle = "    const model=gltf.scene;"
-          replacement = needle + "\n    model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados com o sentido de avanço"
-          if "model.rotation.y=Math.PI; // alinhar a frente dos GLB adicionados" in s:
-              raise SystemExit("Correção já aplicada.")
-          if needle not in s:
-              raise SystemExit("Linha do modelo GLB não encontrada; nenhuma alteração feita.")
-          s = s.replace(needle, replacement, 1)
+          changes = [
+              ("    if(Math.abs(pv.v)>=10)return toast('Pare o veículo antes de sair');",
+               "    pv.v=0; // parar o veículo ao sair para não bloquear o botão"),
+              ("const d=pv.def,nz=!!(S.nitro||(S.nitroV&&S.nitroV[d.id]))&&sy>.9,top=d.top*(nz?1.35:1)*relT();",
+               "const d=pv.def,nz=!!(S.nitroOn&&(S.nitro||(S.nitroV&&S.nitroV[d.id])))&&sy>.9,top=d.top*(nz?1.35:1)*relT();"),
+              ("  $('mnt').hidden=mode==='home';",
+               "  $('mnt').hidden=mode==='home';\n  {const nb=$('nitroBtn');if(nb){const hn=!!S.nitro||!!(S.nitroV&&pv&&S.nitroV[pv.def.id]);nb.hidden=!(mode==='veh'&&hn);nb.textContent=S.nitroOn?'Nitro: ligado':'Ativar nitro';}}"),
+              ("$('phone').onclick=()=>view('phone');",
+               "const nitroBtn=document.createElement('button');nitroBtn.id='nitroBtn';nitroBtn.textContent='Ativar nitro';nitroBtn.style.cssText='height:46px;background:#087f9b;color:#fff;font-weight:800;border:1px solid #66e6ff';nitroBtn.hidden=true;$('mnt').parentNode.appendChild(nitroBtn);nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};\n$('phone').onclick=()=>view('phone');")
+          ]
+          for old, new in changes:
+              if old not in s:
+                  raise SystemExit("Trecho não encontrado: " + old[:100])
+              s=s.replace(old,new,1)
           p.write_text(s, encoding="utf-8")
-          print("Direção dos modelos GLB adicionados alinhada.")
+          print("Saída do veículo e botão de nitro atualizados.")
           PY
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "Moto Grau (2).html"
-          git commit -m "Fix forward direction of added GLB cars"
+          git commit -m "Fix car exit and add toggleable nitro button"
           git push
