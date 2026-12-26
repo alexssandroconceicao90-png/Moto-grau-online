@@ -1,0 +1,72 @@
+name: Patch Integra and NSX
+on:
+  push:
+    paths:
+      - "patch-cars.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Honda cars and GLB loading
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          if "id:'c12'" in s or "GLTFLoader" in s:
+              raise SystemExit("Patch already applied or partially present; stopping safely.")
+          old = "id:'c11',kind:'car',n:'Saveiro Cross Branca',t:'saveiro',c:'#eef0f2',vidroCor:'#9b3fd0',top:48,acc:18,turn:1.7,price:0});"
+          new = """id:'c11',kind:'car',n:'Saveiro Cross Branca',t:'saveiro',c:'#eef0f2',vidroCor:'#9b3fd0',top:48,acc:18,turn:1.7,price:0},
+          {id:'c12',kind:'car',n:'Honda Integra DC2 Type-R 1995',t:'glb',modeloGLB:'honda_integra_dc2_type-r_1995.glb',c:'#eeeeee',top:58,acc:25,turn:1.8,price:0},
+          {id:'c13',kind:'car',n:'Honda NSX 1990',t:'glb',modeloGLB:'honda_nsx_1990.glb',c:'#d71920',top:68,acc:30,turn:1.8,price:0});"""
+          if old not in s: raise SystemExit("Não encontrei o final esperado da lista VEH; nenhuma alteração feita.")
+          s=s.replace(old,new,1)
+          old_owned = "'c8','c9','c10','c11'].forEach"
+          if old_owned not in s: raise SystemExit("Não encontrei a lista de veículos gratuitos; nenhuma alteração feita.")
+          s=s.replace(old_owned, "'c8','c9','c10','c11','c12','c13'].forEach",1)
+          old_script = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+          if old_script not in s: raise SystemExit("Não encontrei a inclusão do Three.js.")
+          s=s.replace(old_script, old_script+'\n<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>',1)
+          old_make = """function makeVeh(def){
+            if(def.kind==='plane')return {root:planeModel(def),k:null};
+            if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}
+            if(def.kind==='boat')return {root:boatModel(def),k:null};
+            return {root:carModel(def),k:null};
+          }"""
+          new_make = """const GLB_CACHE={};
+          function loadCarGLB(def,root){
+            if(!def.modeloGLB||!T.GLTFLoader)return;
+            const url='https://raw.githubusercontent.com/alexssandroconceicao90-png/Moto-grau-online/main/'+def.modeloGLB;
+            const loader=new T.GLTFLoader();
+            loader.load(url,gltf=>{
+              const model=gltf.scene;
+              const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
+              const longest=Math.max(size.x,size.y,size.z)||1,scale=4.5/longest;
+              model.scale.setScalar(scale);
+              model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+              root.clear();root.add(model);
+              root.userData.glbLoaded=true;
+            },undefined,err=>console.warn('Falha ao carregar modelo GLB:',def.n,err));
+          }
+          function makeVeh(def){
+            if(def.kind==='plane')return {root:planeModel(def),k:null};
+            if(def.kind==='bike'){const k=makeBike(def);return {root:k.root,k}}
+            if(def.kind==='boat')return {root:boatModel(def),k:null};
+            if(def.modeloGLB){const root=new T.Group();loadCarGLB(def,root);return {root,k:null};}
+            return {root:carModel(def),k:null};
+          }"""
+          if old_make not in s: raise SystemExit("Não encontrei makeVeh esperado; nenhuma alteração feita.")
+          s=s.replace(old_make,new_make,1)
+          p.write_text(s,encoding="utf-8")
+          print("Patch aplicado; tamanho:",p.stat().st_size)
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add Honda Integra and NSX GLB vehicles"
+          git push
