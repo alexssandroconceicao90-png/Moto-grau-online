@@ -5504,7 +5504,7 @@ $('troca').onclick=()=>{
   if(mode!=='veh'||CAIU)return;
   if(Math.abs(pv.v)>3)return toast('Pare a moto para trocar');
   if(pv.roubada)return toast('Entregue a moto roubada primeiro');
-  const motos=S.owned.filter(id=>vdef(id).kind==='bike');if(motos.length<2)return toast('Você só tem uma moto');
+  const motos=VEH.filter(v=>v.kind==='bike').map(v=>v.id);if(motos.length<2)return toast('Você só tem uma moto');
   useVeh(motos[(motos.indexOf(S.cur)+1)%motos.length]);uiTick();
 };
 const TECLA={w:'u',a:'l',s:'d',d:'r'};
