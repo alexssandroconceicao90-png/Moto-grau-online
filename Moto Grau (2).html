@@ -4617,12 +4617,12 @@ $('wrap').addEventListener('click',e=>{
 });
 
 /* ===== Cidades e viagens ===== */
-const CITIES=[{id:'loc',n:'Cidade Grau',fog:0xbfd3b4},{id:'rj',n:'Rio de Janeiro',fog:0xBFE3EC},{id:'sp',n:'São Paulo',fog:0xB9C3CE},{id:'bh',n:'Belo Horizonte',fog:0xE8DCC4},{id:'paris',n:'Paris - França',fog:0xB8C8D8},{id:'usa',n:'Estados Unidos - Nova York',fog:0x9EADBD}];
+const CITIES=[{id:'loc',n:'Cidade Grau',fog:0xbfd3b4},{id:'rj',n:'Rio de Janeiro',fog:0xBFE3EC},{id:'sp',n:'São Paulo',fog:0xB9C3CE},{id:'bh',n:'Belo Horizonte',fog:0xE8DCC4},{id:'paris',n:'Paris - França',fog:0xB8C8D8},{id:'usa',n:'Estados Unidos - Nova York',fog:0x9EADBD},{id:'portugal',n:'Portugal - Lisboa',fog:0xB8C8D8}];
 let TRV=null;
 function cityNow(){return CITIES.find(c=>c.id===(S.city||'loc'))||CITIES[0]}
-const CITY_TINT={loc:null,rj:['#ff7a3c',.3],sp:['#6e7884',.6],bh:['#d9a25a',.4],paris:['#879bb5',.35],usa:['#71849a',.5]};
-const CITY_GROUND={loc:'#6f8f4b',rj:'#e8cc8e',sp:'#4a4f56',bh:'#8c7b52',paris:'#71836a',usa:'#626b65'};
-const CITY_SKY={loc:['#0f47b5','#5fb0ee','#ffd9a8','#ff8a5c'],rj:['#1f6fd0','#ffa46a','#ffe2b0'],sp:['#5d6b7a','#9aa5b1','#cfd5db'],bh:['#b8763a','#f0c890','#fbeed6'],paris:['#536d91','#a9c2d8','#e5d9c8'],usa:['#344d70','#829dbb','#d5dce4']};
+const CITY_TINT={loc:null,rj:['#ff7a3c',.3],sp:['#6e7884',.6],bh:['#d9a25a',.4],paris:['#879bb5',.35],usa:['#71849a',.5],portugal:['#d9b47d',.28]};
+const CITY_GROUND={loc:'#6f8f4b',rj:'#e8cc8e',sp:'#4a4f56',bh:'#8c7b52',paris:'#71836a',usa:'#626b65',portugal:'#b9a47a'};
+const CITY_SKY={loc:['#0f47b5','#5fb0ee','#ffd9a8','#ff8a5c'],rj:['#1f6fd0','#ffa46a','#ffe2b0'],sp:['#5d6b7a','#9aa5b1','#cfd5db'],bh:['#b8763a','#f0c890','#fbeed6'],paris:['#536d91','#a9c2d8','#e5d9c8'],usa:['#344d70','#829dbb','#d5dce4'],portugal:['#397aa3','#9fc9df','#f5d8aa']};
 let SKYK=null,SIGN=null;
 const PERIODS={dia:{n:'Dia',h:.85,d:.9,dc:0xfff1d6,t:[1,1,1],fog:1},tarde:{n:'Tarde',h:.7,d:.75,dc:0xffb070,t:[1,.82,.62],fog:.9},noite:{n:'Noite',h:.32,d:.12,dc:0x7f9cff,t:[.16,.18,.3],fog:.2}};
 function periodOf(){return GT>=1080||GT<360?'noite':GT>=720?'tarde':'dia'}
@@ -4673,6 +4673,9 @@ function cityLandmark(id){
   }else if(id==='usa'){
     /* Quarteirões de Nova York e arranha-céus de Manhattan. */
     for(let k=0;k<42;k++){const x=cx-22+rnd(0,44),z=cz-22+rnd(0,44),w=rnd(6,10),d=rnd(6,10),h=rnd(24,78),c=pick(['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5']);box(x,z,w,d,h,c);solid(x,z,w,d);for(let y=5;y<h-2;y+=5)box(x,z,w+.12,d+.12,.3,'#e6d7a5',y);}
+  }else if(id==='portugal'){
+    /* Lisboa: quarteirões baixos, fachadas coloridas e telhados quentes. */
+    for(let k=0;k<88;k++){const x=cx-22+rnd(0,44),z=cz-22+rnd(0,44),w=rnd(5,9),d=rnd(5,9),h=rnd(6,15);box(x,z,w,d,h,pick(['#f0d9a7','#e8c58c','#d9a66f','#f4e6c8','#d8d1bd']));solid(x,z,w,d);box(x,z,w+.2,d+.2,.55,'#a65e3b',h);}
   }else if(id==='bh'){
     for(let k=0;k<78;k++){
       const x=cx-18+rnd(0,36),z=cz-18+rnd(0,36),w=rnd(6,10),d=rnd(5,9),h=rnd(5,9),c=pick(['#f4d9a6','#f0c8a0','#e9b8a0','#dfe9b0','#f7e6c4']);
@@ -4688,7 +4691,8 @@ const CITY_LOOK={
   sp:{hk:2.9,pal:['#7f8c99','#9aa5b1','#5b6b7a','#c3ccd5','#4a5563']},
   bh:{hk:1.45,pal:['#f4d9a6','#e9b872','#d9a06b','#f7e6c4','#c98b57','#e8d3a8'],roof:'#b5532e'},
   paris:{hk:1.65,pal:['#d9c8ad','#e8ddc9','#c8bba9','#eee4d5'],roof:'#45434a'},
-  usa:{hk:2.8,pal:['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5'],roof:'#343c48'}
+  usa:{hk:2.8,pal:['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5'],roof:'#343c48'},
+  portugal:{hk:1.35,pal:['#f0d9a7','#e8c58c','#d9a66f','#f4e6c8','#d8d1bd'],roof:'#a65e3b'}
 };
 function favelaRJ(){
   /* comunidade em encosta: casas coloridas, lajes, vielas e escadaria */
@@ -4806,6 +4810,13 @@ function cityDeco(id){
     for(let k=0;k<n;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12),hg=rnd(4,6.5);box(x,z,.5,.5,hg,'#7a5230');box(x,z,2.8,2.8,1.4,'#3f9a4a',hg-.2);box(x,z,1.8,1.8,.9,'#4fb35a',hg+.9)}
   }
   if(id==='bh'){const x=bcc(2),z=bcc(2);box(x,z,6,6,6,'#f3efe6');box(x,z,3,3,14,'#e9e3d6',6);box(x,z,1,1,6,'#b8643c',20)}
+  if(id==='portugal'){
+    const x=bcc(4),z=bcc(0);
+    /* Torre de Belém estilizada e margem do Tejo. */
+    box(x,z,7,7,9,'#d9c49c');box(x,z,5.8,5.8,3,'#e9d8b5',9);box(x,z,4.8,4.8,2,'#cdb58b',12);box(x,z,3.2,3.2,4,'#e8d5ae',14);box(x,z,5.5,5.5,.7,'#a65e3b',18);
+    for(let a=0;a<4;a++){const dx=a%2?2.4:-2.4,dz=a<2?2.4:-2.4;box(x+dx,z+dz,.8,.8,3,'#b99c70',19);}
+    box(x-24,z+30,42,16,.25,'#347fa5');box(x-24,z+21,42,2,.35,'#d8c49b');
+  }
   if(id==='usa'){
     const x=bcc(4),z=bcc(0);
     /* Estátua da Liberdade estilizada na baía e Empire State no centro. */
@@ -4822,6 +4833,7 @@ function cityDeco(id){
     box(x,z+28,34,5,.25,'#477f9c');
     box(x-24,z+27,7,7,9,'#d7c8b5');box(x+24,z+27,7,7,9,'#d7c8b5');
   }
+  if(id==='portugal'){for(let k=0;k<32;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.7,1.7,rnd(4,7),'#47734a');box(x,z,4.5,4.5,.35,'#638b54',5);}}
   if(id==='usa'){for(let k=0;k<24;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.7,1.7,rnd(5,8),'#426b43');box(x,z,4.5,4.5,.35,'#56804f',6);}}
   if(id==='paris'){for(let k=0;k<38;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.5,1.5,rnd(4,7),'#527b50');box(x,z,4,4,.35,'#668d58',5);}}
   if(id==='sp'){for(let k=0;k<24;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,.4,.4,6,'#2d3640');box(x,z,3.2,.5,.5,'#2d3640',6);box(x,z,.9,.9,.3,'#f5c542',5.4)}}
@@ -4849,14 +4861,14 @@ function travel(id,m){
   const c=CITIES.find(x=>x.id===id);if(!c)return;
   if(TRV)return toast('Você já está viajando');
   if((S.city||'loc')===id)return toast('Você já está nessa cidade');
-  if((m==='car'||m==='ponte')&&!S.owned.some(v=>vdef(v).kind==='car'))return toast('Você precisa de um carro na garagem');
+  if((m==='car'||m==='ponte')&&!S.owned.some(v=>vdef(v).kind==='car'))return toast('Você precisa ter qualquer carro na garagem');
   const cost=m==='air'?2500:m==='ponte'?150:800;
   if(S.money<cost)return toast('Dinheiro insuficiente');
   S.money-=cost;
-  TRV={c,m,t:0,dur:m==='air'?((id==='paris'||id==='usa')?300:20):m==='ponte'?60:8};
+  TRV={c,m,t:0,dur:m==='air'?((id==='paris'||id==='usa'||id==='portugal')?300:20):m==='ponte'?60:8};
   if(m==='air'){buildCabin();CABPX=0;CABPZ=10;setMode('cabin');$('cabh').hidden=false;$('trv').hidden=true}
   else if(m==='ponte'){
-    const car=S.owned.map(vdef).find(v=>v.kind==='car');S.cur=car.id;
+    const car=(mode==='veh'&&pv&&pv.kind==='car'?pv.def:S.owned.map(vdef).find(v=>v.kind==='car'));S.cur=car.id;
     setMode('veh');spawnVeh(TRACK.x0+10,0,-Math.PI/2);
     camH=pv.h;if(carCrew().length)attachPassengers();
     $('trv').hidden=true;$('prog').hidden=false;$('progt').textContent='Ponte: faltam 60 s';
@@ -4891,7 +4903,7 @@ function finishTrv(){
   const c=TRV.c,m=TRV.m;TRV=null;$('trv').hidden=true;$('cabh').hidden=true;$('prog').hidden=true;
   S.city=c.id;applyCity();
   const ap=poi('aer');
-  if(m==='car'||m==='ponte'){const car=S.owned.map(vdef).find(v=>v.kind==='car');if(car)S.cur=car.id;setMode('veh');spawnVeh(ap.dx,ap.dz+15,0);if(carCrew().length){camH=pv.h;attachPassengers();toast('Sua família foi com você no carro')}}
+  if(m==='car'||m==='ponte'){const car=(mode==='veh'&&pv&&pv.kind==='car'?pv.def:S.owned.map(vdef).find(v=>v.kind==='car'));if(car)S.cur=car.id;setMode('veh');spawnVeh(ap.dx,ap.dz+15,0);if(carCrew().length){camH=pv.h;attachPassengers();toast('Sua família foi com você no carro')}}
   else{setMode('foot');pl.x=ap.dx;pl.z=ap.dz+1;pl.h=0}
   save();toast('Você chegou em '+c.n);
 }
@@ -4903,7 +4915,7 @@ function famTripRows(){
 }
 function cityRows(){
   const now=cityNow();
-  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>(c.id==='paris'||c.id==='usa')?row('<b>'+c.n+'</b><br><span class="mut">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':'Estátua da Liberdade, Empire State e ruas de Nova York')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class="mut">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');
+  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>(c.id==='paris'||c.id==='usa'||c.id==='portugal')?row('<b>'+c.n+'</b><br><span class="mut">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':c.id==='usa'?'Estátua da Liberdade, Empire State e ruas de Nova York':'Torre de Belém e ruas de Lisboa')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class="mut">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');
 }
 V.aer=()=>({t:'Aeroporto',h:'<p class="mut">Você está em: '+cityNow().n+' · Seu dinheiro: '+fmt(S.money)+'</p>'+cityRows()});
 V.ph_trv=()=>({t:'Viagens',h:'<p class="mut">Você está em: '+cityNow().n+' · Seu dinheiro: '+fmt(S.money)+'</p>'+cityRows()+'<p class="mut" style="margin-top:8px">Viagens acontecem a partir do aeroporto.</p>'});
