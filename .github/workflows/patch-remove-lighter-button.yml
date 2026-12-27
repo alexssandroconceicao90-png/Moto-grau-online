@@ -1,0 +1,34 @@
+name: Remover botão do isqueiro
+on:
+  push:
+    paths:
+      - "patch-remove-lighter-button.trigger"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove button
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old='hand.innerHTML=\'<div class="sjHeld">✊ <span>🎉</span></div><button id="sjLightBtn">🔥 Usar isqueiro</button>\';'
+          if old not in s:
+              raise SystemExit("Trecho do botão não encontrado; arquivo não alterado.")
+          s=s.replace(old, 'hand.innerHTML=\'<div class="sjHeld">✊ <span>🎉</span></div>\';')
+          s=s.replace("  $('sjLightBtn').onclick=showPop;\\n", "")
+          s=s.replace("#sjLightBtn{border:2px solid #ffd36b;border-radius:12px;padding:10px;background:#71351f;color:white;font-weight:800;box-shadow:0 3px 10px #0008}", "")
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Remover botão de usar isqueiro"
+          git push
