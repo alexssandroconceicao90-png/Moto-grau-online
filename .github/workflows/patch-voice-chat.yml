@@ -1,0 +1,39 @@
+name: Corrigir chat de voz multiplayer
+on:
+  push:
+    paths:
+      - "patch-voice-chat.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir distribuição dos participantes de voz
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          old="""      const voicePeers=[peer.id,...MULTI.connections.keys()];
+      for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});"""
+          new="""      const voicePeers=[peer.id,...MULTI.connections.keys()];
+      const roster={t:'voice_roster',peers:voicePeers};
+      /* O participante novo também precisa receber a lista; o anfitrião
+         atualiza as chamadas caso já esteja com o microfone ligado. */
+      mpSafeSend(conn,roster);
+      for(const c of MULTI.connections.values())mpSafeSend(c,roster);
+      if(window.gcVoiceSetPeers)window.gcVoiceSetPeers(voicePeers);"""
+          if old not in s:
+              raise SystemExit("Trecho esperado da lista de voz não encontrado; nenhuma alteração feita.")
+          s=s.replace(old,new,1)
+          p.write_text(s)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Fix multiplayer voice chat participant sync"
+          git push
