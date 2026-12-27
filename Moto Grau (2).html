@@ -5172,6 +5172,8 @@ function mpAccept(conn){
       if(MULTI.connections.size>=MP_MAX-1)return deny('A sala está cheia.');
       member=true;MULTI.connections.set(id,conn);
       mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
+      const voicePeers=[peer.id,...MULTI.connections.keys()];
+      for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});
     }else if(data.t==='chat'&&member&&typeof data.text==='string'){const q={t:'chat',name:mpText(MULTI.players.get(id)?.name,'Jogador'),text:data.text.slice(0,200)};if(window.gcChatReceive)gcChatReceive(q.name,q.text);mpRelay(id,q);
     }else if(data.t==='state'&&member){
       mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
@@ -5265,6 +5267,7 @@ function mpJoin(slot,name,pass){
         mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
       }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
       else if(MULTI.joined&&data.t==='chat'&&typeof data.text==='string'){if(window.gcChatReceive)gcChatReceive(data.name||'Jogador',data.text)}
+      else if(MULTI.joined&&data.t==='voice_roster'&&Array.isArray(data.peers)&&window.gcVoiceSetPeers)gcVoiceSetPeers(data.peers);
       else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
       else if(MULTI.joined&&data.t==='vehicle_stolen'){if(mode==='veh'&&pv){const x=pv.x,z=pv.z,h=pv.h;setMode('foot');pl.x=x+2;pl.z=z;pl.h=h;plP.g.position.set(pl.x,0,pl.z);mpSend();toast('Seu veículo foi roubado!')}}
       else if(data.t==='adm_give_money'){const amount=Number(data.amount);if(MULTI.role==='guest'&&MULTI.joined&&conn.peer===MULTI.target&&Number.isSafeInteger(amount)&&amount>0&&amount<=1000000000000){S.money+=amount;save();toast('ADM: você recebeu R$ '+fmt(amount))}}
@@ -5933,7 +5936,7 @@ applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
   const $=id=>document.getElementById(id);
   const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
   if(!box||!toggle)return;
-  let micStream=null,muted=false,voiceCalls=new Map();
+  let micStream=null,muted=false,voiceCalls=new Map(),voicePeers=[];
   const esc=t=>String(t||'').slice(0,200);
   function line(name,msg){
     const d=document.createElement('div'),b=document.createElement('b');
@@ -5975,13 +5978,18 @@ applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
     if(!micStream){call.answer();attachCall(call);return}
     call.answer(micStream);attachCall(call);
   };
+  window.gcVoiceSetPeers=peers=>{
+    voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];
+    if(!micStream||!window.MULTI||!MULTI.peer)return;
+    for(const id of voicePeers){if(voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}
+  };
   async function startVoice(){
     if(!window.MULTI||!MULTI.role)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){line('Sistema','Este navegador não oferece microfone.');return}
     try{
       micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
       muted=false;$('gcMic').textContent='🎙️ Microfone ligado';$('gcMute').textContent='🔇 Silenciar';
-      const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[MULTI.target];
+      const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[...new Set([MULTI.target,...voicePeers])];
       for(const id of targets){if(!id||!MULTI.peer||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}
     }catch(e){line('Sistema','Permita o acesso ao microfone para usar a voz.')}
   }
@@ -5999,6 +6007,7 @@ applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
     $('gcMute').textContent=muted?'🔊 Ativar áudio':'🔇 Silenciar';
   };
   window.gcChatRefresh=chatVisible;
+  window.gcVoiceSetPeers=window.gcVoiceSetPeers||(()=>{});
   setInterval(chatVisible,1000);
 })();
 </script></script>
