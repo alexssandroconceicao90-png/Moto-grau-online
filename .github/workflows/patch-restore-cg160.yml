@@ -1,0 +1,36 @@
+name: Restore new CG 160
+on:
+  push:
+    paths:
+      - "patch-restore-cg160.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore CG 160 in vehicle list and garage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="const OLD_VEH_IDS=['b1','b2'"
+          new="const OLD_VEH_IDS=['b2'"
+          if s.count(old)!=1:
+              raise SystemExit("OLD_VEH_IDS pattern not found exactly once")
+          s=s.replace(old,new,1)
+          marker="S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));"
+          if s.count(marker)!=1:
+              raise SystemExit("owned filter marker not found exactly once")
+          s=s.replace(marker, marker+"\nif(!S.owned.includes('b1'))S.owned.push('b1');",1)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Restore new CG 160 and keep old vehicles removed"
+          git push
