@@ -1,1 +1,1 @@
-ativar chat de texto e voz em grupo
+activate group text and voice chat
