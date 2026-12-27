@@ -3626,7 +3626,7 @@ function uiTick(){
   $('dp').style.display=!ape&&S.ctrl==='arrows'?'grid':'none';$('js').style.display=ape||S.ctrl!=='arrows'?'block':'none';
   const naMoto=mode==='veh'&&pv.kind==='bike';
   $('game').classList.toggle('moto',naMoto);$('camb').hidden=mode!=='veh'&&mode!=='home';$('camb').textContent=mode==='home'?((S.homeCam||'fp')==='fp'?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa'):(S.cam==='fp'?'Câmera: 1ª pessoa':S.cam==='ombro'?'Câmera: guidão':'Câmera: 3ª pessoa');$('somb').hidden=false;$('somb').textContent=S.sound?'🔊':'🔇';
-  $('troca').hidden=!(mode==='veh'&&pv.kind==='bike'&&!CAIU);
+  $('troca').hidden=!(mode==='veh'&&pv.kind==='bike'&&!CAIU&&adminOK);
   ['fotob','gestb','chuvab'].forEach(i=>{const b=$(i);if(b)b.hidden=mode==='home'||mode==='shop'||(!!FOTO&&i!=='fotob')});
   {const b=$('stsel');if(b){b.hidden=!(mode==='veh'&&pv&&pv.kind==='bike'&&!FOTO);if(b.hidden&&STSEL)stselToggle(false)}}
   $('gear').textContent=naMoto&&manual()?(MARCHA||'N'):mode==='veh'&&kmh>0?Math.min(5,1+Math.floor(kmh/mx*5)):'N';
@@ -5500,6 +5500,7 @@ $('michaX').onclick=()=>fecharMicha('Você desistiu');
 document.addEventListener('keydown',e=>{if(ARROMBO&&!e.repeat&&e.key==='Enter'){e.preventDefault();acertarMicha()}});
 $('somb').onclick=()=>{S.sound=!S.sound;save();if(S.sound)audioInit();else if(AC){calaRonco();eg.gain.value=0;if(XG)XG.gain.value=0}uiTick()};
 $('troca').onclick=()=>{
+  if(!adminOK)return toast('Seletor exclusivo do administrador');
   if(mode!=='veh'||CAIU)return;
   if(Math.abs(pv.v)>3)return toast('Pare a moto para trocar');
   if(pv.roubada)return toast('Entregue a moto roubada primeiro');
