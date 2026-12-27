@@ -43,6 +43,14 @@ jobs:
           new="  window.gcChatRefresh=chatVisible;\n  window.gcVoiceSetPeers=window.gcVoiceSetPeers||(()=>{});"
           assert s.count(old)==1, "Não encontrei o final do módulo de chat."
           s=s.replace(old,new)
+          old="(() => {\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          new="document.addEventListener('DOMContentLoaded',()=>{\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          assert s.count(old)==1, "Não encontrei a inicialização do chat."
+          s=s.replace(old,new,1)
+          old="  setInterval(chatVisible,1000);\\n})();\\n</script></script>"
+          new="  setInterval(chatVisible,1000);\\n});\\n</script></script>"
+          assert s.count(old)==1, "Não encontrei o fechamento do chat."
+          s=s.replace(old,new,1)
           p.write_text(s,encoding="utf-8")
           PY
       - name: Commit
