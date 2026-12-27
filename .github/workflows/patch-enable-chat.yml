@@ -1,0 +1,33 @@
+name: Ativar chat de voz e texto
+on:
+  push:
+    paths:
+      - "patch-enable-chat.trigger"
+      - ".github/workflows/patch-enable-chat.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir acesso do chat ao multiplayer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="const MP_SEND_INTERVAL=1/100,MP_SMOOTHING=20;"
+          new="const MP_SEND_INTERVAL=1/100,MP_SMOOTHING=20;window.MULTI=MULTI;window.S=S;"
+          if s.count(old)!=1:
+              raise SystemExit(f"Esperava encontrar 1 ponto de integração, encontrei {s.count(old)}")
+          s=s.replace(old,new,1)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Enable multiplayer text and voice chat"
+          git push
