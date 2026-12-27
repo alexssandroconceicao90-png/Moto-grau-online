@@ -1,0 +1,35 @@
+name: Corrigir posição do script do chat
+on:
+  push:
+    paths:
+      - "patch-chat-fix.trigger"
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mover script do chat para fora do script principal
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          marker="<script>\n  (() => {"
+          if marker in s:
+              start=s.index(marker)
+              end=s.index("</script>",start)+len("</script>")
+              block=s[start:end]
+              s=s[:start]+s[end:]
+              s=s.replace("</body>",block+"\n</body>",1)
+          p.write_text(s)
+          print("Chat script is outside main script:",s.index("window.gcChatReceive")>s.rfind("</script>"))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Fix chat script placement"
+          git push
