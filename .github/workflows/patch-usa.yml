@@ -1,0 +1,49 @@
+name: Add United States destination
+on:
+  push:
+    paths:
+      - "patch-usa.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add USA and New York landmarks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          def rep(old,new,label):
+              global s
+              if old not in s: raise SystemExit("Âncora não encontrada: "+label)
+              s=s.replace(old,new,1)
+          rep("{id:'paris',n:'Paris - França',fog:0xB8C8D8}];",
+              "{id:'paris',n:'Paris - França',fog:0xB8C8D8},{id:'usa',n:'Estados Unidos - Nova York',fog:0x9EADBD}];","destino")
+          rep("paris:['#879bb5',.35]};","paris:['#879bb5',.35],usa:['#71849a',.5]};","tinta")
+          rep("paris:'#71836a'};","paris:'#71836a',usa:'#626b65'};","chão")
+          rep("paris:['#536d91','#a9c2d8','#e5d9c8']};","paris:['#536d91','#a9c2d8','#e5d9c8'],usa:['#344d70','#829dbb','#d5dce4']};","céu")
+          rep("  }else if(id==='bh'){\n    for(let k=0;k<78;k++){",
+              "  }else if(id==='usa'){\n    /* Quarteirões de Nova York e arranha-céus de Manhattan. */\n    for(let k=0;k<42;k++){const x=cx-22+rnd(0,44),z=cz-22+rnd(0,44),w=rnd(6,10),d=rnd(6,10),h=rnd(24,78),c=pick(['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5']);box(x,z,w,d,h,c);solid(x,z,w,d);for(let y=5;y<h-2;y+=5)box(x,z,w+.12,d+.12,.3,'#e6d7a5',y);}\n  }else if(id==='bh'){\n    for(let k=0;k<78;k++){","skyline")
+          rep("  paris:{hk:1.65,pal:['#d9c8ad','#e8ddc9','#c8bba9','#eee4d5'],roof:'#45434a'}",
+              "  paris:{hk:1.65,pal:['#d9c8ad','#e8ddc9','#c8bba9','#eee4d5'],roof:'#45434a'},\n  usa:{hk:2.8,pal:['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5'],roof:'#343c48'}","visual urbano")
+          rep("  if(id==='paris'){\n    const x=bcc(4),z=bcc(0);",
+              "  if(id==='usa'){\n    const x=bcc(4),z=bcc(0);\n    /* Estátua da Liberdade estilizada na baía e Empire State no centro. */\n    box(x-32,z+28,1.2,1.2,13,'#4b8b78',0);box(x-32,z+28,4,4,1,'#4b8b78',13);box(x-32,z+28,2.2,2.2,4,'#4b8b78',14);box(x-32,z+28,1.4,1.4,2,'#4b8b78',18);box(x-32,z+28,3.5,3.5,.5,'#4b8b78',20);box(x-32,z+28,.5,.5,3,'#4b8b78',20);\n    box(x+18,z-18,7,7,34,'#8b9299',0);box(x+18,z-18,7.5,7.5,.7,'#414a55',34);box(x+18,z-18,3,3,12,'#8b9299',34);box(x+18,z-18,.6,.6,7,'#606b78',46);\n    box(x-32,z+39,24,18,.25,'#347da0');\n  }\n  if(id==='paris'){\n    const x=bcc(4),z=bcc(0);","marcos usa")
+          rep("  if(id==='paris'){for(let k=0;k<38;k++){",
+              "  if(id==='usa'){for(let k=0;k<24;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.7,1.7,rnd(5,8),'#426b43');box(x,z,4.5,4.5,.35,'#56804f',6);}}\n  if(id==='paris'){for(let k=0;k<38;k++){","parques usa")
+          rep("dur:m==='air'?(id==='paris'?300:20):m==='ponte'?60:8",
+              "dur:m==='air'?((id==='paris'||id==='usa')?300:20):m==='ponte'?60:8","voo cinco minutos")
+          rep("return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>c.id==='paris'?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · Torre Eiffel e ruas de Paris</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class=\"mut\">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');",
+              "return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>(c.id==='paris'||c.id==='usa')?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':'Estátua da Liberdade, Empire State e ruas de Nova York')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class=\"mut\">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');","menu")
+          p.write_text(s,encoding="utf-8")
+          print("Estados Unidos / Nova York adicionado.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add United States as travel destination"
+          git push
