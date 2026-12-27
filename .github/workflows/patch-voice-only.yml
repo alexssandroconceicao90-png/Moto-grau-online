@@ -1,0 +1,44 @@
+name: Ativar somente chat de voz
+on:
+  push:
+    paths:
+      - "voice-only.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ajustar painel de voz
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          a="(() => {\n  const $=id=>document.getElementById(id);\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          b="document.addEventListener('DOMContentLoaded',()=>{\n  const $=id=>document.getElementById(id);\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          if a not in s:
+              raise SystemExit("Bloco do chat não encontrado.")
+          s=s.replace(a,b,1)
+          a="  setInterval(chatVisible,1000);\n})();\n</script>"
+          b="  setInterval(chatVisible,1000);\n});\n</script>"
+          if a not in s:
+              raise SystemExit("Final do chat não encontrado.")
+          s=s.replace(a,b,1)
+          form='<form id="gcChatForm"><input id="gcChatInput" maxlength="200" autocomplete="off" placeholder="Digite uma mensagem..."><button type="submit">Enviar</button></form>'
+          if form not in s:
+              raise SystemExit("Formulário de texto não encontrado.")
+          s=s.replace(form,'<div id="gcChatLog" aria-live="polite">Ative o microfone para conversar com os jogadores da sala.</div>',1)
+          s=s.replace('<span>💬 Chat da sala</span>','<span>🎙️ Chat de voz da sala</span>',1)
+          s=s.replace('💬 Chat</button>','🎙️ Voz</button>',1)
+          p.write_text(s)
+          PY
+      - name: Publicar alteração
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Enable multiplayer voice chat only"
+          git push
