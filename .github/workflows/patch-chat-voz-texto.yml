@@ -36,11 +36,11 @@ jobs:
           if s.count(old) != 1: raise SystemExit(f"join roster: esperado 1, encontrado {s.count(old)}")
           s=s.replace(old,new,1)
           old="""voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];
-            if(!micStream||!window.MULTI||!MULTI.peer)return;
-            for(const id of voicePeers){if(voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+              if(!micStream||!window.MULTI||!MULTI.peer)return;
+              for(const id of voicePeers){if(voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
           new="""voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];
-            if(!micStream||!window.MULTI||!MULTI.peer)return;
-            for(const id of voicePeers){if(MULTI.peer.id.localeCompare(id)>=0||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+              if(!micStream||!window.MULTI||!MULTI.peer)return;
+              for(const id of voicePeers){if(MULTI.peer.id.localeCompare(id)>=0||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}""
           if s.count(old) != 1: raise SystemExit(f"voice peers: esperado 1, encontrado {s.count(old)}")
           s=s.replace(old,new,1)
           old="""const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[...new Set([MULTI.target,...voicePeers])];
