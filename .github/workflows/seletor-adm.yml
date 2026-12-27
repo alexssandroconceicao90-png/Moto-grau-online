@@ -1,0 +1,37 @@
+name: Restringir seletor rapido ao ADM
+on:
+  push:
+    paths:
+      - "seletor-adm.trigger"
+      - ".github/workflows/seletor-adm.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restringir botao de troca rapida
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old_ui = "$('troca').hidden=!(mode==='veh'&&pv.kind==='bike'&&!CAIU);"
+          new_ui = "$('troca').hidden=!(mode==='veh'&&pv.kind==='bike'&&!CAIU&&adminOK);"
+          old_click = "$('troca').onclick=()=>{ if(mode!=='veh'||CAIU)return;"
+          new_click = "$('troca').onclick=()=>{ if(!adminOK)return toast('Apenas o ADM pode usar este seletor'); if(mode!=='veh'||CAIU)return;"
+          if s.count(old_ui) != 1:
+              raise SystemExit(f"Âncora da visibilidade inesperada: {s.count(old_ui)}")
+          if s.count(old_click) != 1:
+              raise SystemExit(f"Âncora do clique inesperada: {s.count(old_click)}")
+          s = s.replace(old_ui, new_ui, 1).replace(old_click, new_click, 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Restringir seletor rapido de motos ao ADM"
+          git push
