@@ -16,17 +16,18 @@ jobs:
           from pathlib import Path
           p=Path("Moto Grau (2).html")
           s=p.read_text(encoding="utf-8")
-          old="(() => {\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
-          new="document.addEventListener('DOMContentLoaded',()=>{\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
-          end="  setInterval(chatVisible,1000);\\n})();\\n</script></script>"
-          endnew="  setInterval(chatVisible,1000);\\n});\\n</script></script>"
+          nl=chr(10)
+          old="(() => {"+nl+"  const $=id=>document.getElementById(id);"+nl+"  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          new="document.addEventListener('DOMContentLoaded',()=>{"+nl+"  const $=id=>document.getElementById(id);"+nl+"  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          end="  setInterval(chatVisible,1000);"+nl+"})();"+nl+"</script></script>"
+          endnew="  setInterval(chatVisible,1000);"+nl+"});"+nl+"</script></script>"
           if s.count(old)!=1 or s.count(end)!=1:
               raise SystemExit(f"Trechos do chat inesperados: {s.count(old)}, {s.count(end)}")
           s=s.replace(old,new,1).replace(end,endnew,1)
-          roster="      const voicePeers=[peer.id,...MULTI.connections.keys()];\\n      for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});"
+          roster="      const voicePeers=[peer.id,...MULTI.connections.keys()];"+nl+"      for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});"
           if s.count(roster)!=1:
               raise SystemExit(f"Lista de voz inesperada: {s.count(roster)}")
-          s=s.replace(roster,roster+"\\n      if(window.gcVoiceSetPeers)gcVoiceSetPeers(voicePeers);",1)
+          s=s.replace(roster,roster+nl+"      if(window.gcVoiceSetPeers)gcVoiceSetPeers(voicePeers);",1)
           p.write_text(s,encoding="utf-8")
           PY
       - name: Commit e push
