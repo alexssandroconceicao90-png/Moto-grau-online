@@ -1,0 +1,146 @@
+name: Adicionar chat de texto e voz
+on:
+  push:
+    paths:
+      - "patch-chat.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar chat no jogo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          css = """
+          #gcChat{position:absolute;z-index:15;left:8px;bottom:82px;width:min(290px,42vw);max-height:44vh;background:rgba(13,16,22,.92);border:1px solid #ffffff35;border-radius:12px;color:#fff;display:flex;flex-direction:column;overflow:hidden;font:12px system-ui}
+          #gcChat[hidden]{display:none}#gcChatHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#242a34;font-weight:800}
+          #gcChatLog{overflow:auto;min-height:65px;max-height:26vh;padding:6px;display:flex;flex-direction:column;gap:4px}
+          #gcChatLog div{overflow-wrap:anywhere}#gcChatForm{display:flex;gap:4px;padding:5px}
+          #gcChatInput{min-width:0;flex:1;width:100%;height:34px;border-radius:8px;border:1px solid #ffffff40;background:#202630;color:#fff;padding:0 8px}
+          #gcChatForm button,#gcChatHead button{height:32px;padding:0 8px;background:#343d4a;color:#fff}
+          #gcChatTools{display:flex;gap:5px;padding:0 5px 5px}#gcChatTools button{height:30px;flex:1}
+          #gcChatToggle{position:absolute;z-index:14;left:8px;bottom:48px;height:32px;background:rgba(13,16,22,.8);color:#fff}
+          @media(max-width:600px){#gcChat{width:min(260px,58vw);bottom:75px;max-height:38vh}#gcChatLog{max-height:20vh}}
+          """
+          if "#gcChat{" not in s:
+              s=s.replace("</head>","<style>"+css+"</style></head>",1)
+          html = """
+          <button id="gcChatToggle" type="button" hidden>💬 Chat</button>
+          <section id="gcChat" hidden aria-label="Chat multiplayer">
+            <div id="gcChatHead"><span>💬 Chat da sala</span><button id="gcChatClose" type="button">✕</button></div>
+            <div id="gcChatLog" aria-live="polite"></div>
+            <form id="gcChatForm"><input id="gcChatInput" maxlength="200" autocomplete="off" placeholder="Digite uma mensagem..."><button type="submit">Enviar</button></form>
+            <div id="gcChatTools"><button id="gcMic" type="button">🎙️ Ativar microfone</button><button id="gcMute" type="button">🔇 Silenciar</button></div>
+          </section>
+          <div id="gcRemoteAudio" hidden></div>
+          """
+          if 'id="gcChatToggle"' not in s:
+              s=s.replace("</body>",html+"</body>",1)
+          js = r"""
+          (() => {
+            const $=id=>document.getElementById(id);
+            const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
+            if(!box||!toggle)return;
+            let micStream=null,muted=false,voiceCalls=new Map();
+            const esc=t=>String(t||'').slice(0,200);
+            function line(name,msg){
+              const d=document.createElement('div'),b=document.createElement('b');
+              b.textContent=esc(name)+': ';d.append(b,document.createTextNode(esc(msg)));
+              log.appendChild(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+            }
+            window.gcChatReceive=(name,msg)=>line(name,msg);
+            function chatVisible(){
+              const on=!!(window.MULTI&&MULTI.role&&(MULTI.role==='host'||MULTI.joined));
+              toggle.hidden=!on; if(!on){box.hidden=true;stopVoice();}
+            }
+            toggle.onclick=()=>box.hidden=!box.hidden;
+            $('gcChatClose').onclick=()=>box.hidden=true;
+            $('gcChatForm').onsubmit=e=>{
+              e.preventDefault();
+              const input=$('gcChatInput'),msg=esc(input.value).trim();
+              if(!msg||!window.MULTI||!MULTI.role)return;
+              const data={t:'chat',text:msg,name:esc(window.S&&S.name||'Jogador')};
+              if(MULTI.role==='host'){
+                line(data.name,msg);
+                for(const c of MULTI.connections.values())if(c&&c.open)try{c.send(data)}catch(_){}
+              }else{
+                const c=MULTI.connections.get(MULTI.target);if(c&&c.open)c.send(data);
+              }
+              input.value='';
+            };
+            function addAudio(id,stream){
+              let a=document.getElementById('gc-audio-'+id);
+              if(!a){a=document.createElement('audio');a.id='gc-audio-'+id;a.autoplay=true;a.playsInline=true;$('gcRemoteAudio').appendChild(a)}
+              a.srcObject=stream;a.play().catch(()=>{});
+            }
+            function attachCall(call){
+              call.on('stream',stream=>addAudio(call.peer,stream));
+              call.on('close',()=>{const a=$('gc-audio-'+call.peer);if(a)a.remove();voiceCalls.delete(call.peer)});
+              call.on('error',()=>{const a=$('gc-audio-'+call.peer);if(a)a.remove();voiceCalls.delete(call.peer)});
+              voiceCalls.set(call.peer,call);
+            }
+            window.gcVoiceIncoming=call=>{
+              if(!micStream){call.answer();attachCall(call);return}
+              call.answer(micStream);attachCall(call);
+            };
+            async function startVoice(){
+              if(!window.MULTI||!MULTI.role)return;
+              if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){line('Sistema','Este navegador não oferece microfone.');return}
+              try{
+                micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+                muted=false;$('gcMic').textContent='🎙️ Microfone ligado';$('gcMute').textContent='🔇 Silenciar';
+                const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[MULTI.target];
+                for(const id of targets){if(!id||!MULTI.peer||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}
+              }catch(e){line('Sistema','Permita o acesso ao microfone para usar a voz.')}
+            }
+            function stopVoice(){
+              if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+              for(const c of voiceCalls.values())try{c.close()}catch(_){}
+              voiceCalls.clear();
+              document.querySelectorAll('#gcRemoteAudio audio').forEach(a=>a.remove());
+              if($('gcMic'))$('gcMic').textContent='🎙️ Ativar microfone';
+            }
+            $('gcMic').onclick=()=>micStream?stopVoice():startVoice();
+            $('gcMute').onclick=()=>{
+              if(!micStream)return;
+              muted=!muted;micStream.getAudioTracks().forEach(t=>t.enabled=!muted);
+              $('gcMute').textContent=muted?'🔊 Ativar áudio':'🔇 Silenciar';
+            };
+            window.gcChatRefresh=chatVisible;
+            setInterval(chatVisible,1000);
+          })();
+          """
+          if "window.gcChatReceive" not in s:
+              idx=s.rfind("</script>")
+              if idx<0: raise SystemExit("Não encontrei o fim do script principal")
+              s=s[:idx]+"<script>"+js+"</script>"+s[idx:]
+          # O host recebe, mostra e retransmite mensagens de texto.
+          old="}else if(data.t==='state'&&member){"
+          new="}else if(data.t==='chat'&&member&&typeof data.text==='string'){const q={t:'chat',name:mpText(MULTI.players.get(id)?.name,'Jogador'),text:data.text.slice(0,200)};if(window.gcChatReceive)gcChatReceive(q.name,q.text);mpRelay(id,q);\n    }else if(data.t==='state'&&member){"
+          if old in s and "data.t==='chat'&&member" not in s:s=s.replace(old,new,1)
+          # O cliente recebe mensagens retransmitidas pelo dono da sala.
+          old2="else if(MULTI.joined&&data.t==='state')mpSetPlayer"
+          new2="else if(MULTI.joined&&data.t==='chat'&&typeof data.text==='string'){if(window.gcChatReceive)gcChatReceive(data.name||'Jogador',data.text)}\n      else if(MULTI.joined&&data.t==='state')mpSetPlayer"
+          if old2 in s and "data.t==='chat'&&typeof data.text" not in s:s=s.replace(old2,new2,1)
+          # Habilita chamadas de voz recebidas nos dois tipos de peer.
+          old3="const peer=new Peer(MP_PREFIX+slot);\n  MULTI.peer=peer;MULTI.slot=slot;"
+          new3="const peer=new Peer(MP_PREFIX+slot);\n  MULTI.peer=peer;peer.on('call',call=>{if(window.gcVoiceIncoming)gcVoiceIncoming(call);else call.answer()});MULTI.slot=slot;"
+          if old3 in s:s=s.replace(old3,new3,1)
+          old4="const peer=new Peer(),host=MP_PREFIX+slot;\n  MULTI.peer=peer;MULTI.target=host;"
+          new4="const peer=new Peer(),host=MP_PREFIX+slot;\n  MULTI.peer=peer;peer.on('call',call=>{if(window.gcVoiceIncoming)gcVoiceIncoming(call);else call.answer()});MULTI.target=host;"
+          if old4 in s:s=s.replace(old4,new4,1)
+          p.write_text(s)
+          print("Chat UI:",'id="gcChatToggle"' in s,"host relay:","data.t==='chat'&&member" in s,"guest receive:","data.t==='chat'&&typeof data.text" in s,"voice host:","peer.on('call'" in s)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add multiplayer text and voice chat"
+          git push
