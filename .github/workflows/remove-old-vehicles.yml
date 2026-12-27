@@ -1,0 +1,64 @@
+name: Remover veículos antigos
+on:
+  push:
+    paths:
+      - 'remove-old-vehicles.trigger'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Atualizar lista de veículos
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('Moto Grau (2).html')
+          s=p.read_text(encoding='utf-8')
+          changes=[
+            ("const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];",
+             "const OLD_VEH_IDS=['b1','b2','b3','b4','b5','b6','c1','c2','c3','c4','c5','c6','c7'];\nconst NEW_VEH=VEH.filter(v=>!OLD_VEH_IDS.includes(v.id));\nconst vdef=id=>VEH.find(v=>v.id===id)||VEH[0];"),
+            ("['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11','c12','c13'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});",
+             "['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11','c12','c13'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});\nS.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));\nif(OLD_VEH_IDS.includes(S.cur)){S.cur='b7';save()}"),
+            ("if(!S.v9){S.v9=1;S.cur='b1';",
+             "if(!S.v9){S.v9=1;S.cur='b7';"),
+            ("VEH.forEach((v,i)=>{\n    const x=(i-(VEH.length-1)/2)*6;",
+             "NEW_VEH.forEach((v,i)=>{\n    const x=(i-(NEW_VEH.length-1)/2)*6;"),
+            ("const v=VEH[SHI],own=S.owned.includes(v.id);",
+             "const v=NEW_VEH[SHI],own=S.owned.includes(v.id);"),
+            ("SHI=Math.max(0,VEH.findIndex(v=>v.id===S.cur));",
+             "SHI=Math.max(0,NEW_VEH.findIndex(v=>v.id===S.cur));"),
+            ("V.con=()=>({t:'Concessionária',h:'<p class=\"mut\">Seu dinheiro: '+fmt(S.money)+'</p>'+VEH.map(",
+             "V.con=()=>({t:'Concessionária',h:'<p class=\"mut\">Seu dinheiro: '+fmt(S.money)+'</p>'+NEW_VEH.map("),
+            ("V.ph_gar=()=>({t:'Garagem',h:S.owned.map(id=>{const v=vdef(id);",
+             "V.ph_gar=()=>({t:'Garagem',h:S.owned.filter(id=>!OLD_VEH_IDS.includes(id)).map(id=>{const v=vdef(id);"),
+            ("m.push('<p class=\"sec\">Veículos e nitro</p>'+VEH.map(",
+             "m.push('<p class=\"sec\">Veículos e nitro</p>'+NEW_VEH.map("),
+            ("'+VEH.filter(v=>v.kind==='bike').map(",
+             "'+NEW_VEH.filter(v=>v.kind==='bike').map("),
+            ("'+VEH.map(v=>'<option value=\"'+v.id+'\">'+v.n+'</option>').join('')",
+             "'+NEW_VEH.map(v=>'<option value=\"'+v.id+'\">'+v.n+'</option>').join('')"),
+            ("SHI=(SHI-1+VEH.length)%VEH.length",
+             "SHI=(SHI-1+NEW_VEH.length)%NEW_VEH.length"),
+            ("SHI=(SHI+1)%VEH.length",
+             "SHI=(SHI+1)%NEW_VEH.length"),
+            ("shm_buy:()=>{const v=VEH[SHI];",
+             "shm_buy:()=>{const v=NEW_VEH[SHI];")
+          ]
+          for old,new in changes:
+              if old not in s:
+                  raise SystemExit('Âncora não encontrada: '+old[:100])
+              s=s.replace(old,new,1)
+          p.write_text(s,encoding='utf-8')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'Moto Grau (2).html'
+          git commit -m "Remove modelos antigos de carros e motos"
+          git push
