@@ -1,0 +1,47 @@
+name: Corrigir inicialização do chat
+on:
+  push:
+    paths:
+      - "patch-chat-init.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir chat para iniciar após carregar a página
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          old="""(() => {
+            const $=id=>document.getElementById(id);
+            const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
+            if(!box||!toggle)return;"""
+          new="""document.addEventListener('DOMContentLoaded',()=>{
+            const $=id=>document.getElementById(id);
+            const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
+            if(!box||!toggle)return;"""
+          if old not in s:
+              raise SystemExit("Não encontrei o início esperado do chat; nenhuma alteração feita.")
+          s=s.replace(old,new,1)
+          marker="""  setInterval(chatVisible,1000);
+})();
+</script>"""
+          replacement="""  setInterval(chatVisible,1000);
+});
+</script>"""
+          if marker not in s:
+              raise SystemExit("Não encontrei o final esperado do chat; nenhuma alteração feita.")
+          s=s.replace(marker,replacement,1)
+          p.write_text(s)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Fix multiplayer chat initialization"
+          git push
