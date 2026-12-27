@@ -1,0 +1,40 @@
+name: Sync online passengers during city travel
+on:
+  push:
+    paths:
+      - "patch-online-trip.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync carpool passengers to driver's destination
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old1="return {id,mode:mode==='veh'?'veh':mode,vehicle:pv&&pv.def.id,kind:pv&&pv.kind,x:pv&&pv.x,z:pv&&pv.z,y:pv&&pv.alt||0,h:pv&&pv.h};"
+          new1="return {id,mode:mode==='veh'?'veh':mode,vehicle:pv&&pv.def.id,kind:pv&&pv.kind,x:pv&&pv.x,z:pv&&pv.z,y:pv&&pv.alt||0,h:pv&&pv.h,city:S.city||'loc'};"
+          if old1 not in s: raise SystemExit("Âncora do motorista local não encontrada")
+          s=s.replace(old1,new1,1)
+          old2="return {id,mode:p.mode,vehicle:p.vehicle,kind:p.mode==='veh'?vdef(p.vehicle).kind:null,x:p.root.position.x,z:p.root.position.z,y:p.root.position.y,h:p.root.rotation.y};"
+          new2="return {id,mode:p.mode,vehicle:p.vehicle,kind:p.mode==='veh'?vdef(p.vehicle).kind:null,x:p.root.position.x,z:p.root.position.z,y:p.root.position.y,h:p.root.rotation.y,city:p.city||'loc'};"
+          if old2 not in s: raise SystemExit("Âncora do motorista remoto não encontrada")
+          s=s.replace(old2,new2,1)
+          old3="  const pos=mpSeatPoint(driver,MULTI.rideSeat);\n  pl.x=pos.x;pl.z=pos.z;pl.h=pos.h;pl.spd=0;"
+          new3="  if(driver.city&&driver.city!==(S.city||'loc')){\n    S.city=driver.city;applyCity();save();\n    const dest=CITIES.find(c=>c.id===driver.city);toast('Você viajou de carona para '+(dest?dest.n:'outra cidade'));\n  }\n  const pos=mpSeatPoint(driver,MULTI.rideSeat);\n  pl.x=pos.x;pl.z=pos.z;pl.h=pos.h;pl.spd=0;"
+          if old3 not in s: raise SystemExit("Âncora de atualização da carona não encontrada")
+          s=s.replace(old3,new3,1)
+          p.write_text(s,encoding="utf-8")
+          print("Passageiros online acompanham automaticamente a cidade do motorista.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Sync online carpool passengers across cities"
+          git push
