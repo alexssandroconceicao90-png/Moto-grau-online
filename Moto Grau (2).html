@@ -4983,11 +4983,11 @@ function mpUi(){
 function mpDriver(id){
   if(!id)return null;
   if(MULTI.peer&&id===MULTI.peer.id){
-    return {id,mode:mode==='veh'?'veh':mode,vehicle:pv&&pv.def.id,kind:pv&&pv.kind,x:pv&&pv.x,z:pv&&pv.z,y:pv&&pv.alt||0,h:pv&&pv.h};
+    return {id,mode:mode==='veh'?'veh':mode,vehicle:pv&&pv.def.id,kind:pv&&pv.kind,x:pv&&pv.x,z:pv&&pv.z,y:pv&&pv.alt||0,h:pv&&pv.h,city:S.city||'loc'};
   }
   const p=MULTI.players.get(id);
   if(!p)return null;
-  return {id,mode:p.mode,vehicle:p.vehicle,kind:p.mode==='veh'?vdef(p.vehicle).kind:null,x:p.root.position.x,z:p.root.position.z,y:p.root.position.y,h:p.root.rotation.y};
+  return {id,mode:p.mode,vehicle:p.vehicle,kind:p.mode==='veh'?vdef(p.vehicle).kind:null,x:p.root.position.x,z:p.root.position.z,y:p.root.position.y,h:p.root.rotation.y,city:p.city||'loc'};
 }
 function mpSeatList(kind){return kind==='bike'?MP_BIKE_SEATS:kind==='car'?MP_CAR_SEATS:[]}
 function mpSeatPoint(driver,seat){
@@ -5026,6 +5026,10 @@ function mpUpdateLocalRide(){
   const driver=mpDriver(MULTI.rideWith);
   if(!driver)return;
   if(driver.mode!=='veh'||mpSeatList(driver.kind).length===0){mpDisembark(true);return}
+  if(driver.city&&driver.city!==(S.city||'loc')){
+    S.city=driver.city;applyCity();save();
+    const dest=CITIES.find(c=>c.id===driver.city);toast('Você viajou de carona para '+(dest?dest.n:'outra cidade'));
+  }
   const pos=mpSeatPoint(driver,MULTI.rideSeat);
   pl.x=pos.x;pl.z=pos.z;pl.h=pos.h;pl.spd=0;
   plP.g.position.set(pos.x,pos.y,pos.z);plP.g.rotation.y=pos.h;plP.g.visible=true;
