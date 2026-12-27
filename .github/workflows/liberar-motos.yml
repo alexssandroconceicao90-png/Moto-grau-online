@@ -1,0 +1,32 @@
+name: Liberar motos no seletor
+on:
+  push:
+    paths:
+      - "liberar-motos.trigger"
+      - ".github/workflows/liberar-motos.yml"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar as quatro motos no seletor
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = "S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));"
+          new = old + "\n/* Garantir as quatro motos atuais na garagem e no seletor rápido. */\n['b1','b40','b41','b42'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});"
+          if s.count(old) != 1:
+              raise SystemExit(f"Âncora inesperada: {s.count(old)} ocorrências")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Liberar quatro motos no seletor rápido"
+          git push
