@@ -1,0 +1,36 @@
+name: Remove old motorcycles and cars
+on:
+  push:
+    paths:
+      - "patch-remove-old-vehicles.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove legacy models from global vehicle list
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="const NEW_VEH=VEH.filter(v=>!OLD_VEH_IDS.includes(v.id));"
+          new="const NEW_VEH=VEH.filter(v=>!OLD_VEH_IDS.includes(v.id));\n/* Remover motos e carros antigos também da lista global: evita spawn, tráfego e sincronização desses modelos. */\nVEH.splice(0,VEH.length,...NEW_VEH);"
+          if "VEH.splice(0,VEH.length,...NEW_VEH)" in s:
+              print("A remoção global já está aplicada.")
+          elif old in s:
+              s=s.replace(old,new,1)
+              p.write_text(s,encoding="utf-8")
+              print("Modelos antigos removidos da lista global; modelos novos preservados.")
+          else:
+              raise SystemExit("Não encontrei o ponto correto para remover os veículos antigos.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Remove old motorcycles and cars globally" || echo "No changes to commit"
+          git push
