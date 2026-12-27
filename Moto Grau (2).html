@@ -420,12 +420,16 @@ VEH.push(
 {id:'c11',kind:'car',n:'Saveiro Cross Branca',t:'saveiro',c:'#eef0f2',vidroCor:'#9b3fd0',top:48,acc:18,turn:1.7,price:0},
 {id:'c12',kind:'car',n:'Honda Integra DC2 Type-R 1995',t:'glb',modeloGLB:'honda_integra_dc2_type-r_1995.glb',c:'#eeeeee',top:58,acc:25,turn:1.8,price:0},
 {id:'c13',kind:'car',n:'Honda NSX 1990',t:'glb',modeloGLB:'honda_nsx_1990.glb',c:'#d71920',top:68,acc:30,turn:1.8,price:0});
+const OLD_VEH_IDS=['b1','b2','b3','b4','b5','b6','c1','c2','c3','c4','c5','c6','c7'];
+const NEW_VEH=VEH.filter(v=>!OLD_VEH_IDS.includes(v.id));
 const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];
 /* as motos dos vídeos entram de graça na garagem; na primeira vez já vem a vermelha */
 ['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11','c12','c13'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
+S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));
+if(OLD_VEH_IDS.includes(S.cur)){S.cur='b7';save()}
 if(!S.v7){S.v7=1;S.cur='b7';save()}
 if(!S.v8){S.v8=1;S.cur='b10';if(!S.look)S.look={c:'bordo',b:'calcajeans',t:'branco',h:'capescuro',o:'nenhum'};save()}
-if(!S.v9){S.v9=1;S.cur='b1';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}
+if(!S.v9){S.v9=1;S.cur='b7';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}
 const STUNTS={grau:{n:'Grau',r:25},stoppie:{n:'Stoppie',r:30},rl:{n:'RL (equilíbrio na frente)',r:45},maos:{n:'Sem mãos',r:15},pe:{n:'Em pé',r:10},drift:{n:'Derrapagem',r:40},zigue:{n:'Zigue-zague',r:50}};
 const WEAP={pistola:{n:'Pistola 9 mm',price:1800,range:35,spread:.09,cd:.35},revolver:{n:'Revólver .38',price:2600,range:30,spread:.06,cd:.5},escopeta:{n:'Escopeta calibre 12',price:4500,range:18,spread:.24,cd:.8},sub:{n:'Submetralhadora',price:6500,range:45,spread:.16,cd:.09},fuzil:{n:'Fuzil de assalto',price:12000,range:90,spread:.04,cd:.18}};
 const JOBS={
@@ -2231,8 +2235,8 @@ function buildShow(){
   SHCAM=new T.PerspectiveCamera(50,W/Hh,.05,120);
   const floor=new T.Mesh(new T.PlaneGeometry(140,40),mat('#d9d4c7'));floor.rotation.x=-Math.PI/2;SHOW.add(floor);
   const wall=new T.Mesh(new T.BoxGeometry(140,6,.4),mat('#f3f0ea'));wall.position.set(0,3,-8);SHOW.add(wall);
-  VEH.forEach((v,i)=>{
-    const x=(i-(VEH.length-1)/2)*6;
+  NEW_VEH.forEach((v,i)=>{
+    const x=(i-(NEW_VEH.length-1)/2)*6;
     const pf=new T.Mesh(new T.BoxGeometry(5,.25,4),mat('#2c2f36'));pf.position.set(x,.125,0);SHOW.add(pf);
     const root=makeVeh(v).root;root.position.set(x,.25,0);SHOW.add(root);
     const lb=label(v.n,'#14161a',14,true);lb.position.set(x,3.3,0);SHOW.add(lb);
@@ -2240,14 +2244,14 @@ function buildShow(){
   });
 }
 function showShow(){
-  const v=VEH[SHI],own=S.owned.includes(v.id);
+  const v=NEW_VEH[SHI],own=S.owned.includes(v.id);
   $('shmN').textContent=v.n;
   $('shmI').textContent=KL(v)+' · '+Math.round(v.top*3.6)+' km/h · '+(own?'Você tem':fmt(v.price));
   $('shmB').textContent=own?(S.cur===v.id?'Em uso':'Usar'):'Comprar '+fmt(v.price);
 }
 function enterShow(id){
   buildShow();SHKIND=id;
-  SHI=Math.max(0,VEH.findIndex(v=>v.id===S.cur));
+  SHI=Math.max(0,NEW_VEH.findIndex(v=>v.id===S.cur));
   SHLOOK.x=SHV[SHI].x;SHCAM.position.set(SHV[SHI].x,2.1,7.2);
   setMode('shop');$('shm').hidden=false;showShow();
   toast('Você entrou na loja. Escolha um veículo.');
@@ -3757,7 +3761,7 @@ function view(name,arg,fresh){curV=[name,arg];const r=V[name](arg);if(fresh){mdO
 function refresh(){if(curV)view(curV[0],curV[1])}
 const V={};
 V.arm=()=>({t:'Loja de armas',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+' · Munição: '+S.ammo+'</p>'+Object.entries(WEAP).map(([id,w])=>row('<b>'+w.n+'</b><br><span class="mut">Alcance '+w.range+' m</span>',S.weapons.includes(id)?(S.weapon===id?'<span class="mut">Equipada</span>':bt('Equipar','eqw',{id})):bt(fmt(w.price),'buyw',{id}))).join('')+row('<b>Munição +30</b>',bt(fmt(250),'buya'))+'<p class="mut" style="margin-top:10px">Atirar em pessoas ou perto de testemunhas deixa você procurado. Ninguém se machuca de verdade: o alvo só desmaia por um tempo.</p>'});
-V.con=()=>({t:'Concessionária',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+VEH.map(v=>row('<b>'+v.n+'</b><br><span class="mut">'+KL(v)+' · '+Math.round(v.top*3.6)+' km/h'+(v.ladder?' · com escada':'')+'</span>',S.owned.includes(v.id)?(S.cur===v.id?'<span class="mut">Em uso</span>':bt('Usar','usev',{id:v.id})):bt(fmt(v.price),'buyv',{id:v.id}))).join('')});
+V.con=()=>({t:'Concessionária',h:'<p class="mut">Seu dinheiro: '+fmt(S.money)+'</p>'+NEW_VEH.map(v=>row('<b>'+v.n+'</b><br><span class="mut">'+KL(v)+' · '+Math.round(v.top*3.6)+' km/h'+(v.ladder?' · com escada':'')+'</span>',S.owned.includes(v.id)?(S.cur===v.id?'<span class="mut">Em uso</span>':bt('Usar','usev',{id:v.id})):bt(fmt(v.price),'buyv',{id:v.id}))).join('')});
 V.pol=()=>({t:'Delegacia',h:'<p class="mut">Procurado: '+stars+' estrela'+(stars===1?'':'s')+'</p>'+row('<b>Pagar fiança</b><br><span class="mut">'+fmt(3000)+' por estrela</span>',stars>0?bt(fmt(stars*3000),'bail'):'<span class="mut">Você está limpo</span>')});
 V.hos=()=>({t:'Hospital',h:'<p class="mut">Vida: '+Math.round(S.hp)+'%</p>'+row('<b>Atendimento</b><br><span class="mut">Recupera toda a vida</span>',S.hp<100?bt(fmt(300),'heal'):'<span class="mut">Vida cheia</span>')});
 V.bom=()=>({t:'Quartel dos bombeiros',h:'<p class="mut">Quer trabalhar aqui? Pegue o emprego de bombeiro na Central de empregos.</p>'});
@@ -3845,7 +3849,7 @@ V.ph_videos=()=>{const tv=S.tv||(S.tv={on:0,ch:0});return {t:'Vídeos',h:linkBox
 V.ph_bank=()=>({t:'Banco',h:row('<b>Saldo</b>','<b>'+fmt(S.money)+'</b>')+row('Imóveis seus',S.houses.length+'')+row('Veículos seus',S.owned.length+'')+row('Procurado',stars+' estrela'+(stars===1?'':'s'))});
 const kidSlot=id=>{const v=vdef(id);if(!v||v.kind!=='bike'||id===S.cur||!S.owned.includes(id)||!S.fam||!S.fam.baby)return null;if(!S.fam.kidBike&&S.fam.baby.m>=12)return '';if(S.fam.kidBike&&!S.fam.kidBike2&&S.fam.baby2&&S.fam.baby2.m>=12)return '2';return null};
 const kidOK=id=>kidSlot(id)!==null;
-V.ph_gar=()=>({t:'Garagem',h:S.owned.map(id=>{const v=vdef(id);return row('<b>'+v.n+'</b><br><span class="mut">'+KL(v)+'</span>'+(v.t==='rua'||v.t==='xre'?'<br>'+bt('Trocar cor do aro','aro',{id}):''),S.cur===id?'<span class="mut">Em uso</span>':bt('Usar','usev',{id})+(kidOK(id)?' '+bt('Dar pro filho','givekid',{id}):''))}).join('')+['kidBike','kidBike2'].filter(k=>S.fam&&S.fam[k]).map(k=>row('<b>'+vdef(S.fam[k]).n+'</b><br><span class="mut">Moto do '+(k==='kidBike'?'filho':'segundo filho')+'</span>','')).join('')});
+V.ph_gar=()=>({t:'Garagem',h:S.owned.filter(id=>!OLD_VEH_IDS.includes(id)).map(id=>{const v=vdef(id);return row('<b>'+v.n+'</b><br><span class="mut">'+KL(v)+'</span>'+(v.t==='rua'||v.t==='xre'?'<br>'+bt('Trocar cor do aro','aro',{id}):''),S.cur===id?'<span class="mut">Em uso</span>':bt('Usar','usev',{id})+(kidOK(id)?' '+bt('Dar pro filho','givekid',{id}):''))}).join('')+['kidBike','kidBike2'].filter(k=>S.fam&&S.fam[k]).map(k=>row('<b>'+vdef(S.fam[k]).n+'</b><br><span class="mut">Moto do '+(k==='kidBike'?'filho':'segundo filho')+'</span>','')).join('')});
 V.ph_imo=()=>{const l=H.filter(h=>h.forSale).sort((a,b)=>a.price-b.price);return {t:'Imóveis à venda',h:l.length?l.map(h=>row('<b>'+h.name+'</b><br><span class="mut">'+ownerName(h)+' · '+fmt(h.price)+'</span>',bt('GPS','gpsh',{id:h.id}))).join(''):'<p class="mut">Nenhuma casa à venda agora.</p>'}};
 V.ph_serv=()=>({t:'Serviços',h:row('<b>SAMU</b><br><span class="mut">Cura toda a vida</span>',S.hp<100?bt(fmt(200),'samu'):'<span class="mut">Vida cheia</span>')+row('<b>Guincho</b><br><span class="mut">Traz seu veículo até você</span>',bt(fmt(300),'guincho'))});
 V.ph_ct=()=>({t:'Contatos',h:NPC.map(n=>row('<b>'+n.name+'</b><br><span class="mut">'+ROLEN[n.role]+' · '+fmt(n.money)+'</span>',n.phone?bt('Ligar','call',{id:n.id})+' '+bt('Pix 500','pix',{id:n.id}):'<span class="mut">Sem celular</span>')).join('')});
@@ -3860,10 +3864,10 @@ V.adm=()=>{
   const m=['<div class="grid2"><div><p class="mut">Valor</p><input type="number" id="amt" value="'+admAmt+'" min="0" step="100"></div><div><p class="mut">Você tem</p><p style="font-size:18px;font-weight:500;padding-top:4px">'+fmt(S.money)+'</p></div></div>'];
   m.push('<div class="grid2" style="margin-top:8px">'+bt('Dar a você','a_me','','pri')+bt('Tirar de você','r_me')+bt('Dar a todos os NPCs','a_all')+bt('Tirar de todos','r_all')+'</div>');
   m.push('<p class="sec">Procurado</p><div style="display:flex;gap:8px;align-items:center">'+bt('Tirar 1','st_m')+'<span style="font-size:20px;letter-spacing:2px;flex:1;text-align:center">'+'★'.repeat(stars)+'<span class="mut">'+'★'.repeat(5-stars)+'</span></span>'+bt('Dar 1','st_p')+'</div><div style="margin-top:8px">'+bt('Zerar procurado','st_0')+' '+bt('Curar vida','hp100')+'</div>');
-  m.push('<p class="sec">Veículos e nitro</p>'+VEH.map(v=>row('<b>'+v.n+'</b><br><span class="mut">'+(S.owned.includes(v.id)?'Já tem':'Não tem')+' · nitro '+(S.nitroV&&S.nitroV[v.id]?'ligado':'desligado')+'</span>',(S.owned.includes(v.id)?'':bt('Dar','givev',{id:v.id})+' ')+bt(S.nitroV&&S.nitroV[v.id]?'Tirar nitro':'Dar nitro','nitrov',{id:v.id}))).join(''));
-  m.push('<p class="sec">Escolher qualquer moto (só ADM)</p><p class="mut">Escolha uma moto da lista sem precisar comprar. Esse atalho aparece somente dentro do painel ADM.</p>'+VEH.filter(v=>v.kind==='bike').map(v=>row('<b>'+v.n+'</b>',bt(S.cur===v.id?'Em uso':'Usar agora','adm_usev',{id:v.id},S.cur===v.id?'pri':''))).join(''));
+  m.push('<p class="sec">Veículos e nitro</p>'+NEW_VEH.map(v=>row('<b>'+v.n+'</b><br><span class="mut">'+(S.owned.includes(v.id)?'Já tem':'Não tem')+' · nitro '+(S.nitroV&&S.nitroV[v.id]?'ligado':'desligado')+'</span>',(S.owned.includes(v.id)?'':bt('Dar','givev',{id:v.id})+' ')+bt(S.nitroV&&S.nitroV[v.id]?'Tirar nitro':'Dar nitro','nitrov',{id:v.id}))).join(''));
+  m.push('<p class="sec">Escolher qualquer moto (só ADM)</p><p class="mut">Escolha uma moto da lista sem precisar comprar. Esse atalho aparece somente dentro do painel ADM.</p>'+NEW_VEH.filter(v=>v.kind==='bike').map(v=>row('<b>'+v.n+'</b>',bt(S.cur===v.id?'Em uso':'Usar agora','adm_usev',{id:v.id},S.cur===v.id?'pri':''))).join(''));
   m.push('<p class="sec">Imóveis</p>'+H.map(h=>row('<b>'+h.name+'</b><br><span class="mut">'+ownerName(h)+(h.forSale?' · à venda':'')+'</span>',bt(h.forSale?'Tirar da venda':'Pôr à venda','h_sale',{id:h.id})+' '+(h.owner==='player'?'':bt('Dar a você','h_me',{id:h.id})))).join(''));
-  m.push('<p class="sec">Dar dinheiro para jogador online</p><input id="admTarget" placeholder="Nome exato do jogador" maxlength="20" style="width:100%;margin-bottom:7px"><input id="admGiveAmt" type="number" min="1" step="100" value="1000" placeholder="Quantidade de dinheiro" style="width:100%;margin-bottom:7px"><button style="width:100%;height:40px" class="pri" data-a="adm_name_money">Dar dinheiro</button><p class="mut">Digite o nome que aparece na sala e a quantidade desejada. No online, só o dono da sala pode enviar dinheiro.</p><p class="sec">Dar veículo pelo nome</p><div class="grid2">'+bt('Dar moto/carro','adm_name_vehicle')+'</div><select id="admGiveVehicle" style="width:100%;margin:7px 0">'+VEH.map(v=>'<option value="'+v.id+'">'+v.n+'</option>').join('')+'</select>');
+  m.push('<p class="sec">Dar dinheiro para jogador online</p><input id="admTarget" placeholder="Nome exato do jogador" maxlength="20" style="width:100%;margin-bottom:7px"><input id="admGiveAmt" type="number" min="1" step="100" value="1000" placeholder="Quantidade de dinheiro" style="width:100%;margin-bottom:7px"><button style="width:100%;height:40px" class="pri" data-a="adm_name_money">Dar dinheiro</button><p class="mut">Digite o nome que aparece na sala e a quantidade desejada. No online, só o dono da sala pode enviar dinheiro.</p><p class="sec">Dar veículo pelo nome</p><div class="grid2">'+bt('Dar moto/carro','adm_name_vehicle')+'</div><select id="admGiveVehicle" style="width:100%;margin:7px 0">'+NEW_VEH.map(v=>'<option value="'+v.id+'">'+v.n+'</option>').join('')+'</select>');
   m.push('<p class="sec">NPCs e seu dinheiro</p>'+NPC.map(n=>row('<b>'+n.name+'</b><br><span class="mut">'+ROLEN[n.role]+' · '+fmt(n.money)+'</span>',bt('+','n_add',{id:n.id})+' '+bt('−','n_sub',{id:n.id}))).join(''));
   m.push('<p class="sec">Teleporte</p><div class="grid2">'+POIS.map(p=>bt(p.n,'tp',{id:p.id})).join('')+'</div>');
   m.push('<p class="sec">PIN</p><div>'+bt('Trocar PIN','chpin')+'</div>');
@@ -3929,9 +3933,9 @@ const ACT={
  lavar:()=>{const c=oprice(60);if(S.money<c)return toast('Dinheiro insuficiente');S.money-=c;if(pv)pv.lama=0;save();toast('Veículo lavado');refresh()},
  repair:()=>{const c=oprice(400);if(S.money<c)return toast('Dinheiro insuficiente');S.money-=c;if(pv){pv.broken=false;pv.hpv=100}save();toast('Veículo consertado');refresh()},
  nitrov:d=>{S.nitroV=S.nitroV||{};S.nitroV[d.id]=!S.nitroV[d.id];save();toast((S.nitroV[d.id]?'Nitro dado a ':'Nitro tirado de ')+vdef(d.id).n);refresh()},
- shm_prev:()=>{SHI=(SHI-1+VEH.length)%VEH.length;showShow()},
- shm_next:()=>{SHI=(SHI+1)%VEH.length;showShow()},
- shm_buy:()=>{const v=VEH[SHI];if(S.owned.includes(v.id)){if(S.cur!==v.id)useVeh(v.id);exitShow();return}if(S.money<v.price)return toast('Dinheiro insuficiente');S.money-=v.price;S.owned.push(v.id);useVeh(v.id);exitShow();toast('Você comprou '+v.n)},
+ shm_prev:()=>{SHI=(SHI-1+NEW_VEH.length)%NEW_VEH.length;showShow()},
+ shm_next:()=>{SHI=(SHI+1)%NEW_VEH.length;showShow()},
+ shm_buy:()=>{const v=NEW_VEH[SHI];if(S.owned.includes(v.id)){if(S.cur!==v.id)useVeh(v.id);exitShow();return}if(S.money<v.price)return toast('Dinheiro insuficiente');S.money-=v.price;S.owned.push(v.id);useVeh(v.id);exitShow();toast('Você comprou '+v.n)},
  shm_exit:()=>exitShow(),
  gfx_cycle:()=>{const o=['baixo','medio','alto'];S.gfx=o[(o.indexOf(S.gfx||'medio')+1)%3];save();applyGfx(true);refresh()},
  shd_cycle:()=>{const o=['baixo','medio','alto'];S.shd=o[(o.indexOf(S.shd||'medio')+1)%3];save();applyGfx(true);refresh()},
