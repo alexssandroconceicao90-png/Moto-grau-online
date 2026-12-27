@@ -1,0 +1,52 @@
+name: Add Paris as international destination
+on:
+  push:
+    paths:
+      - "patch-paris.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Paris destination and landmarks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          def rep(old,new,label):
+              global s
+              if old not in s: raise SystemExit("Âncora não encontrada: "+label)
+              s=s.replace(old,new,1)
+          rep("const CITIES=[{id:'loc',n:'Cidade Grau',fog:0xbfd3b4},{id:'rj',n:'Rio de Janeiro',fog:0xBFE3EC},{id:'sp',n:'São Paulo',fog:0xB9C3CE},{id:'bh',n:'Belo Horizonte',fog:0xE8DCC4}];",
+              "const CITIES=[{id:'loc',n:'Cidade Grau',fog:0xbfd3b4},{id:'rj',n:'Rio de Janeiro',fog:0xBFE3EC},{id:'sp',n:'São Paulo',fog:0xB9C3CE},{id:'bh',n:'Belo Horizonte',fog:0xE8DCC4},{id:'paris',n:'Paris - França',fog:0xB8C8D8}];","lista de destinos")
+          rep("const CITY_TINT={loc:null,rj:['#ff7a3c',.3],sp:['#6e7884',.6],bh:['#d9a25a',.4]};",
+              "const CITY_TINT={loc:null,rj:['#ff7a3c',.3],sp:['#6e7884',.6],bh:['#d9a25a',.4],paris:['#879bb5',.35]};","tinta")
+          rep("const CITY_GROUND={loc:'#6f8f4b',rj:'#e8cc8e',sp:'#4a4f56',bh:'#8c7b52'};",
+              "const CITY_GROUND={loc:'#6f8f4b',rj:'#e8cc8e',sp:'#4a4f56',bh:'#8c7b52',paris:'#71836a'};","chão")
+          rep("const CITY_SKY={loc:['#0f47b5','#5fb0ee','#ffd9a8','#ff8a5c'],rj:['#1f6fd0','#ffa46a','#ffe2b0'],sp:['#5d6b7a','#9aa5b1','#cfd5db'],bh:['#b8763a','#f0c890','#fbeed6']};",
+              "const CITY_SKY={loc:['#0f47b5','#5fb0ee','#ffd9a8','#ff8a5c'],rj:['#1f6fd0','#ffa46a','#ffe2b0'],sp:['#5d6b7a','#9aa5b1','#cfd5db'],bh:['#b8763a','#f0c890','#fbeed6'],paris:['#536d91','#a9c2d8','#e5d9c8']};","céu")
+          rep("  }else if(id==='bh'){\n    for(let k=0;k<78;k++){",
+              "  }else if(id==='paris'){\n    /* Centro de Paris: quarteirões claros e telhados mansardas. */\n    for(let k=0;k<95;k++){const x=cx-22+rnd(0,44),z=cz-22+rnd(0,44),w=rnd(5,9),d=rnd(6,10),h=rnd(9,19);box(x,z,w,d,h,pick(['#d9c8ad','#e8ddc9','#c8bba9','#eee4d5']));solid(x,z,w,d);box(x,z,w+.25,d+.25,.45,'#45434a',h);}\n  }else if(id==='bh'){\n    for(let k=0;k<78;k++){","arquitetura paris")
+          rep("  bh:{hk:1.45,pal:['#f4d9a6','#e9b872','#d9a06b','#f7e6c4','#c98b57','#e8d3a8'],roof:'#b5532e'}",
+              "  bh:{hk:1.45,pal:['#f4d9a6','#e9b872','#d9a06b','#f7e6c4','#c98b57','#e8d3a8'],roof:'#b5532e'},\n  paris:{hk:1.65,pal:['#d9c8ad','#e8ddc9','#c8bba9','#eee4d5'],roof:'#45434a'}","visual dos prédios")
+          rep("  if(id==='bh'){const x=bcc(2),z=bcc(2);box(x,z,6,6,6,'#f3efe6');box(x,z,3,3,14,'#e9e3d6',6);box(x,z,1,1,6,'#b8643c',20)}",
+              "  if(id==='bh'){const x=bcc(2),z=bcc(2);box(x,z,6,6,6,'#f3efe6');box(x,z,3,3,14,'#e9e3d6',6);box(x,z,1,1,6,'#b8643c',20)}\n  if(id==='paris'){\n    const x=bcc(4),z=bcc(0);\n    /* Torre Eiffel estilizada com quatro pernas, plataformas e antena. */\n    box(x,z,1.1,1.1,31,'#55483b',0);box(x,z,13,13,1.1,'#51463c',0);\n    box(x,z,8.5,8.5,1,'#5b4c40',10);box(x,z,4.8,4.8,1,'#5b4c40',20);box(x,z,.65,.65,12,'#51463c',31);\n    box(x-4,z,1,1,18,'#665344',0);box(x+4,z,1,1,18,'#665344',0);box(x,z-4,1,1,18,'#665344',0);box(x,z+4,1,1,18,'#665344',0);\n    box(x,z+28,34,5,.25,'#477f9c');\n    box(x-24,z+27,7,7,9,'#d7c8b5');box(x+24,z+27,7,7,9,'#d7c8b5');\n  }","marco paris")
+          rep("  if(id==='sp'){for(let k=0;k<24;k++){",
+              "  if(id==='paris'){for(let k=0;k<38;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.5,1.5,rnd(4,7),'#527b50');box(x,z,4,4,.35,'#668d58',5);}}\n  if(id==='sp'){for(let k=0;k<24;k++){","parques paris")
+          rep("  TRV={c,m,t:0,dur:m==='air'?20:m==='ponte'?60:8};",
+              "  TRV={c,m,t:0,dur:m==='air'?(id==='paris'?300:20):m==='ponte'?60:8};","duração do voo")
+          rep("  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>row('<b>'+c.n+'</b><br><span class=\"mut\">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');",
+              "  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>c.id==='paris'?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · Torre Eiffel e ruas de Paris</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class=\"mut\">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');","menu de viagens")
+          p.write_text(s,encoding="utf-8")
+          print("Destino Paris adicionado.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add Paris France as travel destination"
+          git push
