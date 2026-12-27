@@ -1,0 +1,60 @@
+name: Adicionar chat de voz e texto
+on:
+  push:
+    paths:
+      - "patch-chat-voz-texto.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir comunicação do chat multiplayer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = """function mpRelay(from,message){for(const [id,conn] of MULTI.connections)if(id!==from)mpSafeSend(conn,message)}"""
+          new = """function mpRelay(from,message){for(const [id,conn] of MULTI.connections)if(id!==from)mpSafeSend(conn,message)}
+          function mpVoiceRoster(){
+            if(!MULTI.peer)return;
+            const peers=[MULTI.peer.id,...MULTI.connections.keys()].filter(Boolean);
+            if(window.gcVoiceSetPeers)gcVoiceSetPeers(peers);
+            for(const conn of MULTI.connections.values())mpSafeSend(conn,{t:'voice_roster',peers});
+          }"""
+          if s.count(old) != 1: raise SystemExit(f"mpRelay: esperado 1, encontrado {s.count(old)}")
+          s=s.replace(old,new,1)
+          old="""MULTI.connections.delete(id);mpRemovePlayer(id);mpRelay(id,{t:'left',id});mpUi();mpNotice('Um jogador saiu da sala.');"""
+          new="""MULTI.connections.delete(id);mpRemovePlayer(id);mpRelay(id,{t:'left',id});mpVoiceRoster();mpUi();mpNotice('Um jogador saiu da sala.');"""
+          if s.count(old) != 1: raise SystemExit(f"leave: esperado 1, encontrado {s.count(old)}")
+          s=s.replace(old,new,1)
+          old="""const voicePeers=[peer.id,...MULTI.connections.keys()];
+                for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});"""
+          new="""mpVoiceRoster();"""
+          if s.count(old) != 1: raise SystemExit(f"join roster: esperado 1, encontrado {s.count(old)}")
+          s=s.replace(old,new,1)
+          old="""voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];
+            if(!micStream||!window.MULTI||!MULTI.peer)return;
+            for(const id of voicePeers){if(voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+          new="""voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];
+            if(!micStream||!window.MULTI||!MULTI.peer)return;
+            for(const id of voicePeers){if(MULTI.peer.id.localeCompare(id)>=0||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+          if s.count(old) != 1: raise SystemExit(f"voice peers: esperado 1, encontrado {s.count(old)}")
+          s=s.replace(old,new,1)
+          old="""const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[...new Set([MULTI.target,...voicePeers])];
+              for(const id of targets){if(!id||!MULTI.peer||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+          new="""const targets=voicePeers;
+              for(const id of targets){if(!id||!MULTI.peer||MULTI.peer.id.localeCompare(id)>=0||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}"""
+          if s.count(old) != 1: raise SystemExit(f"voice start: esperado 1, encontrado {s.count(old)}")
+          s=s.replace(old,new,1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Improve multiplayer voice and text chat"
+          git push
