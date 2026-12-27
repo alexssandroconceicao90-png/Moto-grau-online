@@ -433,6 +433,7 @@ if(OLD_VEH_IDS.includes(S.cur)){S.cur='b40';save()}
 if(!S.v7){S.v7=1;S.cur='b40';save()}
 if(!S.v8){S.v8=1;S.cur='b40';if(!S.look)S.look={c:'bordo',b:'calcajeans',t:'branco',h:'capescuro',o:'nenhum'};save()}
 if(!S.v9){S.v9=1;S.cur='b40';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}
+ if(!S.v10){S.v10=1;S.owned=S.owned||[];if(!S.owned.includes('b1'))S.owned.push('b1');S.cur='b1';save()}
 const STUNTS={grau:{n:'Grau',r:25},stoppie:{n:'Stoppie',r:30},rl:{n:'RL (equilíbrio na frente)',r:45},maos:{n:'Sem mãos',r:15},pe:{n:'Em pé',r:10},drift:{n:'Derrapagem',r:40},zigue:{n:'Zigue-zague',r:50}};
 const WEAP={pistola:{n:'Pistola 9 mm',price:1800,range:35,spread:.09,cd:.35},revolver:{n:'Revólver .38',price:2600,range:30,spread:.06,cd:.5},escopeta:{n:'Escopeta calibre 12',price:4500,range:18,spread:.24,cd:.8},sub:{n:'Submetralhadora',price:6500,range:45,spread:.16,cd:.09},fuzil:{n:'Fuzil de assalto',price:12000,range:90,spread:.04,cd:.18}};
 const JOBS={
