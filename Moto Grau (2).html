@@ -7,6 +7,16 @@
 .mis-cine{position:relative;overflow:hidden;border-radius:16px;padding:16px;background:radial-gradient(circle at 85% 10%,#e6394640,transparent 38%),linear-gradient(145deg,#111827,#202b3d 58%,#10131b);border:1px solid #ffffff24;color:#fff;animation:misRise .45s ease-out both}
 .mis-cine:after{content:"";position:absolute;top:-20%;left:0;width:30%;height:150%;background:linear-gradient(90deg,transparent,#ffffff22,transparent);animation:misSweep 2.8s ease-in-out infinite;pointer-events:none}
 .mis-cine>*{position:relative;z-index:1}.mis-kicker{font-size:11px;letter-spacing:3px;color:#ffbd69;font-weight:900}.mis-emblem{font-size:34px;display:inline-block;animation:misGlow 2s ease-in-out infinite}.mis-objective{padding:9px 11px;margin:7px 0;border-radius:9px;background:#ffffff12;border:1px solid #ffffff18;animation:misRise .5s ease-out both}.mis-objective:nth-child(2){animation-delay:.08s}.mis-objective:nth-child(3){animation-delay:.16s}.mis-objective:nth-child(4){animation-delay:.24s}.mis-reward{color:#ffe08a;font-weight:900;font-size:18px}.mis-start-btn{box-shadow:0 0 18px #e6394650;animation:misPulse 1.8s ease-in-out infinite}
+</style><style>
+#gcChat{position:absolute;z-index:15;left:8px;bottom:82px;width:min(290px,42vw);max-height:44vh;background:rgba(13,16,22,.92);border:1px solid #ffffff35;border-radius:12px;color:#fff;display:flex;flex-direction:column;overflow:hidden;font:12px system-ui}
+#gcChat[hidden]{display:none}#gcChatHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#242a34;font-weight:800}
+#gcChatLog{overflow:auto;min-height:65px;max-height:26vh;padding:6px;display:flex;flex-direction:column;gap:4px}
+#gcChatLog div{overflow-wrap:anywhere}#gcChatForm{display:flex;gap:4px;padding:5px}
+#gcChatInput{min-width:0;flex:1;width:100%;height:34px;border-radius:8px;border:1px solid #ffffff40;background:#202630;color:#fff;padding:0 8px}
+#gcChatForm button,#gcChatHead button{height:32px;padding:0 8px;background:#343d4a;color:#fff}
+#gcChatTools{display:flex;gap:5px;padding:0 5px 5px}#gcChatTools button{height:30px;flex:1}
+#gcChatToggle{position:absolute;z-index:14;left:8px;bottom:48px;height:32px;background:rgba(13,16,22,.8);color:#fff}
+@media(max-width:600px){#gcChat{width:min(260px,58vw);bottom:75px;max-height:38vh}#gcChatLog{max-height:20vh}}
 </style></head><body>
 <title>Grau &amp; Corte Online</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -5162,6 +5172,7 @@ function mpAccept(conn){
       if(MULTI.connections.size>=MP_MAX-1)return deny('A sala está cheia.');
       member=true;MULTI.connections.set(id,conn);
       mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();
+    }else if(data.t==='chat'&&member&&typeof data.text==='string'){const q={t:'chat',name:mpText(MULTI.players.get(id)?.name,'Jogador'),text:data.text.slice(0,200)};if(window.gcChatReceive)gcChatReceive(q.name,q.text);mpRelay(id,q);
     }else if(data.t==='state'&&member){
       mpSetPlayer(id,data);mpRelay(id,Object.assign({},data,{id}));
     }else if(data.t==='steal_vehicle'&&member&&typeof data.target==='string'){
@@ -5212,7 +5223,7 @@ function mpCreate(name,pass){
 function mpOpenSlot(slot){
   if(slot>MP_SALAS)return mpFail('Todas as salas estão ocupadas agora. Entre em uma da lista.');
   const peer=new Peer(MP_PREFIX+slot);
-  MULTI.peer=peer;MULTI.slot=slot;
+  MULTI.peer=peer;peer.on('call',call=>{if(window.gcVoiceIncoming)gcVoiceIncoming(call);else call.answer()});MULTI.slot=slot;
   let opened=false;
   peer.on('connection',mpAccept);
   peer.on('open',()=>{
@@ -5240,7 +5251,7 @@ function mpJoin(slot,name,pass){
   MULTI.role='guest';MULTI.busy=true;MULTI.room=name;MULTI.pass=String(pass||'').trim();
   mpUi();mpStatus('Entrando em "'+name+'"...');
   const peer=new Peer(),host=MP_PREFIX+slot;
-  MULTI.peer=peer;MULTI.target=host;
+  MULTI.peer=peer;peer.on('call',call=>{if(window.gcVoiceIncoming)gcVoiceIncoming(call);else call.answer()});MULTI.target=host;
   const gone=()=>{if(MULTI.peer===peer)mpFail(MULTI.joined?'A sala foi fechada.':'Não consegui entrar. O dono precisa estar com o jogo aberto na tela.')};
   MULTI.timer=setTimeout(gone,20000);
   peer.on('open',()=>{
@@ -5253,6 +5264,7 @@ function mpJoin(slot,name,pass){
         clearTimeout(MULTI.timer);MULTI.busy=false;MULTI.joined=true;MULTI.connections.set(host,conn);
         mpUi();mpStatus('Você entrou na sala "'+name+'".');startGame();mpSend();
       }else if(data.t==='denied')mpFail(mpText(data.reason,'Entrada recusada.'));
+      else if(MULTI.joined&&data.t==='chat'&&typeof data.text==='string'){if(window.gcChatReceive)gcChatReceive(data.name||'Jogador',data.text)}
       else if(MULTI.joined&&data.t==='state')mpSetPlayer(typeof data.id==='string'?data.id:host,data);
       else if(MULTI.joined&&data.t==='vehicle_stolen'){if(mode==='veh'&&pv){const x=pv.x,z=pv.z,h=pv.h;setMode('foot');pl.x=x+2;pl.z=z;pl.h=h;plP.g.position.set(pl.x,0,pl.z);mpSend();toast('Seu veículo foi roubado!')}}
       else if(data.t==='adm_give_money'){const amount=Number(data.amount);if(MULTI.role==='guest'&&MULTI.joined&&conn.peer===MULTI.target&&Number.isSafeInteger(amount)&&amount>0&&amount<=1000000000000){S.money+=amount;save();toast('ADM: você recebeu R$ '+fmt(amount))}}
@@ -5916,6 +5928,88 @@ document.addEventListener('keyup',e=>{
 })();
 buildATMs();
 applySet();chips();setStars(0);setPreview();menuLoop=1;menuAnim();
-</script>
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
+  if(!box||!toggle)return;
+  let micStream=null,muted=false,voiceCalls=new Map();
+  const esc=t=>String(t||'').slice(0,200);
+  function line(name,msg){
+    const d=document.createElement('div'),b=document.createElement('b');
+    b.textContent=esc(name)+': ';d.append(b,document.createTextNode(esc(msg)));
+    log.appendChild(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;
+  }
+  window.gcChatReceive=(name,msg)=>line(name,msg);
+  function chatVisible(){
+    const on=!!(window.MULTI&&MULTI.role&&(MULTI.role==='host'||MULTI.joined));
+    toggle.hidden=!on; if(!on){box.hidden=true;stopVoice();}
+  }
+  toggle.onclick=()=>box.hidden=!box.hidden;
+  $('gcChatClose').onclick=()=>box.hidden=true;
+  $('gcChatForm').onsubmit=e=>{
+    e.preventDefault();
+    const input=$('gcChatInput'),msg=esc(input.value).trim();
+    if(!msg||!window.MULTI||!MULTI.role)return;
+    const data={t:'chat',text:msg,name:esc(window.S&&S.name||'Jogador')};
+    if(MULTI.role==='host'){
+      line(data.name,msg);
+      for(const c of MULTI.connections.values())if(c&&c.open)try{c.send(data)}catch(_){}
+    }else{
+      const c=MULTI.connections.get(MULTI.target);if(c&&c.open)c.send(data);
+    }
+    input.value='';
+  };
+  function addAudio(id,stream){
+    let a=document.getElementById('gc-audio-'+id);
+    if(!a){a=document.createElement('audio');a.id='gc-audio-'+id;a.autoplay=true;a.playsInline=true;$('gcRemoteAudio').appendChild(a)}
+    a.srcObject=stream;a.play().catch(()=>{});
+  }
+  function attachCall(call){
+    call.on('stream',stream=>addAudio(call.peer,stream));
+    call.on('close',()=>{const a=$('gc-audio-'+call.peer);if(a)a.remove();voiceCalls.delete(call.peer)});
+    call.on('error',()=>{const a=$('gc-audio-'+call.peer);if(a)a.remove();voiceCalls.delete(call.peer)});
+    voiceCalls.set(call.peer,call);
+  }
+  window.gcVoiceIncoming=call=>{
+    if(!micStream){call.answer();attachCall(call);return}
+    call.answer(micStream);attachCall(call);
+  };
+  async function startVoice(){
+    if(!window.MULTI||!MULTI.role)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){line('Sistema','Este navegador não oferece microfone.');return}
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+      muted=false;$('gcMic').textContent='🎙️ Microfone ligado';$('gcMute').textContent='🔇 Silenciar';
+      const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[MULTI.target];
+      for(const id of targets){if(!id||!MULTI.peer||voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}
+    }catch(e){line('Sistema','Permita o acesso ao microfone para usar a voz.')}
+  }
+  function stopVoice(){
+    if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+    for(const c of voiceCalls.values())try{c.close()}catch(_){}
+    voiceCalls.clear();
+    document.querySelectorAll('#gcRemoteAudio audio').forEach(a=>a.remove());
+    if($('gcMic'))$('gcMic').textContent='🎙️ Ativar microfone';
+  }
+  $('gcMic').onclick=()=>micStream?stopVoice():startVoice();
+  $('gcMute').onclick=()=>{
+    if(!micStream)return;
+    muted=!muted;micStream.getAudioTracks().forEach(t=>t.enabled=!muted);
+    $('gcMute').textContent=muted?'🔊 Ativar áudio':'🔇 Silenciar';
+  };
+  window.gcChatRefresh=chatVisible;
+  setInterval(chatVisible,1000);
+})();
+</script></script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v50 · +Streetfighter V4 S, YZ450F, Mobilete<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. --></body></html>
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v50 · +Streetfighter V4 S, YZ450F, Mobilete<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
+<button id="gcChatToggle" type="button" hidden>💬 Chat</button>
+<section id="gcChat" hidden aria-label="Chat multiplayer">
+  <div id="gcChatHead"><span>💬 Chat da sala</span><button id="gcChatClose" type="button">✕</button></div>
+  <div id="gcChatLog" aria-live="polite"></div>
+  <form id="gcChatForm"><input id="gcChatInput" maxlength="200" autocomplete="off" placeholder="Digite uma mensagem..."><button type="submit">Enviar</button></form>
+  <div id="gcChatTools"><button id="gcMic" type="button">🎙️ Ativar microfone</button><button id="gcMute" type="button">🔇 Silenciar</button></div>
+</section>
+<div id="gcRemoteAudio" hidden></div>
+</body></html>
