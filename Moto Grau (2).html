@@ -420,7 +420,7 @@ VEH.push(
 {id:'c11',kind:'car',n:'Saveiro Cross Branca',t:'saveiro',c:'#eef0f2',vidroCor:'#9b3fd0',top:48,acc:18,turn:1.7,price:0},
 {id:'c12',kind:'car',n:'Honda Integra DC2 Type-R 1995',t:'glb',modeloGLB:'honda_integra_dc2_type-r_1995.glb',c:'#eeeeee',top:58,acc:25,turn:1.8,price:0},
 {id:'c13',kind:'car',n:'Honda NSX 1990',t:'glb',modeloGLB:'honda_nsx_1990.glb',c:'#d71920',top:68,acc:30,turn:1.8,price:0});
-const OLD_VEH_IDS=['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c1','c2','c3','c4','c5','c6','c7'];
+const OLD_VEH_IDS=['b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c1','c2','c3','c4','c5','c6','c7'];
 const NEW_VEH=VEH.filter(v=>!OLD_VEH_IDS.includes(v.id));
 /* Remover motos e carros antigos também da lista global: evita spawn, tráfego e sincronização desses modelos. */
 VEH.splice(0,VEH.length,...NEW_VEH);
@@ -428,6 +428,7 @@ const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];
 /* as motos dos vídeos entram de graça na garagem; na primeira vez já vem a vermelha */
 ['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11','c12','c13'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
 S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));
+if(!S.owned.includes('b1'))S.owned.push('b1');
 if(OLD_VEH_IDS.includes(S.cur)){S.cur='b40';save()}
 if(!S.v7){S.v7=1;S.cur='b40';save()}
 if(!S.v8){S.v8=1;S.cur='b40';if(!S.look)S.look={c:'bordo',b:'calcajeans',t:'branco',h:'capescuro',o:'nenhum'};save()}
