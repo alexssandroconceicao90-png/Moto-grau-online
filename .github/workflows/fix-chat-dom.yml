@@ -16,13 +16,13 @@ jobs:
           from pathlib import Path
           p=Path("Moto Grau (2).html")
           s=p.read_text(encoding="utf-8")
-          old="(() => {\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
-          new="document.addEventListener('DOMContentLoaded',()=>{\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
-          end="  setInterval(chatVisible,1000);\\n})();\\n</script>\\n\\n<div id=\"vers\""
-          endnew="  setInterval(chatVisible,1000);\\n});\\n</script>\\n\\n<div id=\"vers\""
-          if s.count(old)!=1 or s.count(end)!=1:
-              raise SystemExit(f"Trechos inesperados: inicio={s.count(old)}, fim={s.count(end)}")
-          s=s.replace(old,new,1).replace(end,endnew,1)
+          import re
+          pattern=r"\\(\\(\\)\\s*=>\\s*\\{\\s*const \\$=id=>document\\.getElementById\\(id\\);"
+          s,n=re.subn(pattern,"document.addEventListener('DOMContentLoaded',()=>{\\n  const $=id=>document.getElementById(id);",s,count=1)
+          if n!=1: raise SystemExit(f"Início do chat não encontrado: {n}")
+          pattern=r"setInterval\\(chatVisible,1000\\);\\s*\\}\\)\\(\\);\\s*</script>\\s*<div id=\"vers\""
+          s,n=re.subn(pattern,"setInterval(chatVisible,1000);\\n});\\n</script>\\n<div id=\"vers\"",s,count=1)
+          if n!=1: raise SystemExit(f"Fim do chat não encontrado: {n}")
           p.write_text(s,encoding="utf-8")
           PY
       - name: Commit
