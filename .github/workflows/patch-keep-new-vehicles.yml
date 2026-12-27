@@ -1,0 +1,36 @@
+name: Remover todos os veículos antigos e manter os novos
+on:
+  push:
+    paths:
+      - "patch-keep-new-vehicles.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remover IDs antigos e manter somente os modelos novos
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = "const OLD_VEH_IDS=['b1','b2','b3','b4','b5','b6','c1','c2','c3','c4','c5','c6','c7'];"
+          new = "const OLD_VEH_IDS=['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c1','c2','c3','c4','c5','c6','c7'];"
+          if s.count(old) != 1:
+              raise SystemExit(f"Trecho OLD_VEH_IDS esperado uma vez; encontrado {s.count(old)}")
+          s = s.replace(old, new, 1)
+          s = s.replace("if(OLD_VEH_IDS.includes(S.cur)){S.cur='b7';save()}", "if(OLD_VEH_IDS.includes(S.cur)){S.cur='b40';save()}", 1)
+          s = s.replace("if(!S.v7){S.v7=1;S.cur='b7';save()}", "if(!S.v7){S.v7=1;S.cur='b40';save()}", 1)
+          s = s.replace("if(!S.v8){S.v8=1;S.cur='b10';if(!S.look)", "if(!S.v8){S.v8=1;S.cur='b40';if(!S.look)", 1)
+          s = s.replace("if(!S.v9){S.v9=1;S.cur='b7';S.look=", "if(!S.v9){S.v9=1;S.cur='b40';S.look=", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Remove todas as motos e carros antigos"
+          git push
