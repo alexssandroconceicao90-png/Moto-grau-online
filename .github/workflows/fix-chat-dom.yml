@@ -1,0 +1,34 @@
+name: Corrigir inicialização do chat
+on:
+  push:
+    paths:
+      - "fix-chat-dom.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir chat
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="(() => {\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          new="document.addEventListener('DOMContentLoaded',()=>{\\n  const $=id=>document.getElementById(id);\\n  const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');"
+          end="  setInterval(chatVisible,1000);\\n})();\\n</script>\\n\\n<div id=\"vers\""
+          endnew="  setInterval(chatVisible,1000);\\n});\\n</script>\\n\\n<div id=\"vers\""
+          if s.count(old)!=1 or s.count(end)!=1:
+              raise SystemExit(f"Trechos inesperados: inicio={s.count(old)}, fim={s.count(end)}")
+          s=s.replace(old,new,1).replace(end,endnew,1)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Initialize multiplayer chat after page loads"
+          git push
