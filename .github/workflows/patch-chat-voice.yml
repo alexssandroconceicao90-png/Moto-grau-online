@@ -1,0 +1,54 @@
+name: Chat de texto e voz em grupo
+on:
+  push:
+    paths:
+      - "patch-chat-voice.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Atualizar chat multiplayer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="member=true;MULTI.connections.set(id,conn);\n      mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();"
+          new="member=true;MULTI.connections.set(id,conn);\n      mpSafeSend(conn,{t:'ok'});mpUi();mpNotice('Um jogador entrou na sala!');mpSend();\n      const voicePeers=[peer.id,...MULTI.connections.keys()];\n      for(const c of MULTI.connections.values())mpSafeSend(c,{t:'voice_roster',peers:voicePeers});"
+          assert s.count(old)==1, "Não encontrei o ponto de entrada dos jogadores."
+          s=s.replace(old,new)
+          old="else if(MULTI.joined&&data.t==='chat'&&typeof data.text==='string'){if(window.gcChatReceive)gcChatReceive(data.name||'Jogador',data.text)}"
+          new=old+"\n      else if(MULTI.joined&&data.t==='voice_roster'&&Array.isArray(data.peers)&&window.gcVoiceSetPeers)gcVoiceSetPeers(data.peers);"
+          assert s.count(old)==1, "Não encontrei o recebimento do chat."
+          s=s.replace(old,new)
+          old="let micStream=null,muted=false,voiceCalls=new Map();"
+          new="let micStream=null,muted=false,voiceCalls=new Map(),voicePeers=[];"
+          assert s.count(old)==1, "Não encontrei o controlador de voz."
+          s=s.replace(old,new)
+          old="window.gcVoiceIncoming=call=>{\n    if(!micStream){call.answer();attachCall(call);return}\n    call.answer(micStream);attachCall(call);\n  };"
+          new=old+"\n  window.gcVoiceSetPeers=peers=>{\n    voicePeers=[...new Set(peers.filter(id=>typeof id==='string'&&id&&window.MULTI&&id!==MULTI.peer?.id))];\n    if(!micStream||!window.MULTI||!MULTI.peer)return;\n    for(const id of voicePeers){if(voiceCalls.has(id))continue;try{const c=MULTI.peer.call(id,micStream);if(c)attachCall(c)}catch(_){}}\n  };"
+          assert s.count(old)==1, "Não encontrei a função de chamadas recebidas."
+          s=s.replace(old,new)
+          old="const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[MULTI.target];"
+          new="const targets=MULTI.role==='host'?[...MULTI.connections.keys()]:[...new Set([MULTI.target,...voicePeers])];"
+          assert s.count(old)==1, "Não encontrei a lista de destinos do microfone."
+          s=s.replace(old,new)
+          old="  window.gcChatRefresh=chatVisible;"
+          new="  window.gcChatRefresh=chatVisible;\n  window.gcVoiceSetPeers=window.gcVoiceSetPeers||(()=>{});"
+          assert s.count(old)==1, "Não encontrei o final do módulo de chat."
+          s=s.replace(old,new)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add multiplayer group voice chat" || echo "No changes"
+          git push
