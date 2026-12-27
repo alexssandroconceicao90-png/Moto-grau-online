@@ -1,0 +1,32 @@
+name: Restore CG 160
+on:
+  push:
+    paths:
+      - "restore-cg160.trigger"
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore the new CG 160
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text()
+          old="if(!S.v9){S.v9=1;S.cur='b40';S.look={c:'marinho',b:'bermudaescura',t:'preto',h:'boneazul',o:'amarelo'};save()}"
+          if old not in s:
+              raise SystemExit("Migration anchor not found; stopping without changing the game.")
+          new=old+"\n if(!S.v10){S.v10=1;S.owned=S.owned||[];if(!S.owned.includes('b1'))S.owned.push('b1');S.cur='b1';save()}"
+          s=s.replace(old,new,1)
+          p.write_text(s)
+          PY
+      - name: Commit change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Restore new CG 160 as active bike" || exit 0
+          git push
