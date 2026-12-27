@@ -1,1 +1,1 @@
-activate group text and voice chat
+retry chat voice startup fix
