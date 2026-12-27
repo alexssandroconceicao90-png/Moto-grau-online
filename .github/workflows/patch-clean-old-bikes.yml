@@ -1,0 +1,37 @@
+name: Limpar motos antigas restantes
+on:
+  push:
+    paths:
+      - "patch-clean-old-bikes.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reforcar limpeza das motos antigas salvas
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          needle = "S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));"
+          add = """S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));
+          /* Limpeza adicional: retirar motos antigas que tenham ficado salvas em slots de familiares. */
+          if(S.fam){
+            ['kidBike','kidBike2'].forEach(k=>{if(OLD_VEH_IDS.includes(S.fam[k]))delete S.fam[k]});
+          }
+          if(OLD_VEH_IDS.includes(S.cur)){S.cur='b1';save()}"""
+          if s.count(needle) != 1:
+              raise SystemExit(f"Trecho esperado uma vez; encontrado {s.count(needle)}")
+          s = s.replace(needle, add, 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Clean remaining saved old motorcycles"
+          git push
