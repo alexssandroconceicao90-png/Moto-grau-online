@@ -1,0 +1,55 @@
+name: Add Portugal destination and car travel selection
+on:
+  push:
+    paths:
+      - "patch-portugal.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Lisbon and use selected owned car
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          def rep(old,new,label):
+              global s
+              if old not in s: raise SystemExit("Âncora não encontrada: "+label)
+              s=s.replace(old,new,1)
+          rep("{id:'usa',n:'Estados Unidos - Nova York',fog:0x9EADBD}];",
+              "{id:'usa',n:'Estados Unidos - Nova York',fog:0x9EADBD},{id:'portugal',n:'Portugal - Lisboa',fog:0xB8C8D8}];","destino")
+          rep("usa:['#71849a',.5]};","usa:['#71849a',.5],portugal:['#d9b47d',.28]};","tinta")
+          rep("usa:'#626b65'};","usa:'#626b65',portugal:'#b9a47a'};","chão")
+          rep("usa:['#344d70','#829dbb','#d5dce4']};","usa:['#344d70','#829dbb','#d5dce4'],portugal:['#397aa3','#9fc9df','#f5d8aa']};","céu")
+          rep("  }else if(id==='bh'){\n    for(let k=0;k<78;k++){",
+              "  }else if(id==='portugal'){\n    /* Lisboa: quarteirões baixos, fachadas coloridas e telhados quentes. */\n    for(let k=0;k<88;k++){const x=cx-22+rnd(0,44),z=cz-22+rnd(0,44),w=rnd(5,9),d=rnd(5,9),h=rnd(6,15);box(x,z,w,d,h,pick(['#f0d9a7','#e8c58c','#d9a66f','#f4e6c8','#d8d1bd']));solid(x,z,w,d);box(x,z,w+.2,d+.2,.55,'#a65e3b',h);}\n  }else if(id==='bh'){\n    for(let k=0;k<78;k++){","prédios")
+          rep("usa:{hk:2.8,pal:['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5'],roof:'#343c48'}",
+              "usa:{hk:2.8,pal:['#65798d','#8796a4','#b0b8c0','#536477','#9ca9b5'],roof:'#343c48'},\n  portugal:{hk:1.35,pal:['#f0d9a7','#e8c58c','#d9a66f','#f4e6c8','#d8d1bd'],roof:'#a65e3b'}","paleta")
+          rep("  if(id==='usa'){\n    const x=bcc(4),z=bcc(0);",
+              "  if(id==='portugal'){\n    const x=bcc(4),z=bcc(0);\n    /* Torre de Belém estilizada e margem do Tejo. */\n    box(x,z,7,7,9,'#d9c49c');box(x,z,5.8,5.8,3,'#e9d8b5',9);box(x,z,4.8,4.8,2,'#cdb58b',12);box(x,z,3.2,3.2,4,'#e8d5ae',14);box(x,z,5.5,5.5,.7,'#a65e3b',18);\n    for(let a=0;a<4;a++){const dx=a%2?2.4:-2.4,dz=a<2?2.4:-2.4;box(x+dx,z+dz,.8,.8,3,'#b99c70',19);}\n    box(x-24,z+30,42,16,.25,'#347fa5');box(x-24,z+21,42,2,.35,'#d8c49b');\n  }\n  if(id==='usa'){\n    const x=bcc(4),z=bcc(0);","marco")
+          rep("  if(id==='usa'){for(let k=0;k<24;k++){",
+              "  if(id==='portugal'){for(let k=0;k<32;k++){const x=rnd(-LIM+12,LIM-12),z=rnd(-LIM+12,LIM-12);box(x,z,1.7,1.7,rnd(4,7),'#47734a');box(x,z,4.5,4.5,.35,'#638b54',5);}}\n  if(id==='usa'){for(let k=0;k<24;k++){","parques")
+          rep("dur:m==='air'?((id==='paris'||id==='usa')?300:20):m==='ponte'?60:8",
+              "dur:m==='air'?((id==='paris'||id==='usa'||id==='portugal')?300:20):m==='ponte'?60:8","voo")
+          rep("if((m==='car'||m==='ponte')&&!S.owned.some(v=>vdef(v).kind==='car'))return toast('Você precisa de um carro na garagem');",
+              "if((m==='car'||m==='ponte')&&!S.owned.some(v=>vdef(v).kind==='car'))return toast('Você precisa ter qualquer carro na garagem');","carro")
+          rep("const car=S.owned.map(vdef).find(v=>v.kind==='car');S.cur=car.id;",
+              "const car=(mode==='veh'&&pv&&pv.kind==='car'?pv.def:S.owned.map(vdef).find(v=>v.kind==='car'));S.cur=car.id;","selecionar carro")
+          rep("if(m==='car'||m==='ponte'){const car=S.owned.map(vdef).find(v=>v.kind==='car');if(car)S.cur=car.id;setMode('veh');spawnVeh(ap.dx,ap.dz+15,0);",
+              "if(m==='car'||m==='ponte'){const car=(mode==='veh'&&pv&&pv.kind==='car'?pv.def:S.owned.map(vdef).find(v=>v.kind==='car'));if(car)S.cur=car.id;setMode('veh');spawnVeh(ap.dx,ap.dz+15,0);","chegada carro")
+          rep("(c.id==='paris'||c.id==='usa')?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':'Estátua da Liberdade, Empire State e ruas de Nova York')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row(",
+              "(c.id==='paris'||c.id==='usa'||c.id==='portugal')?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':c.id==='usa'?'Estátua da Liberdade, Empire State e ruas de Nova York':'Torre de Belém e ruas de Lisboa')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row(","menu")
+          p.write_text(s,encoding="utf-8")
+          print("Portugal/Lisboa adicionado; viagem de carro passa a selecionar o carro atual quando possível.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add Portugal Lisbon and selected car travel"
+          git push
