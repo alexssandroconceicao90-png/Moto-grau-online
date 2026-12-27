@@ -2,7 +2,7 @@ name: Corrigir inicialização do chat
 on:
   push:
     paths:
-      - "patch-chat-init.trigger"
+      - "patch-chat-init-v2.trigger"
 permissions:
   contents: write
 jobs:
@@ -24,8 +24,10 @@ jobs:
             const $=id=>document.getElementById(id);
             const box=$('gcChat'),log=$('gcChatLog'),toggle=$('gcChatToggle');
             if(!box||!toggle)return;"""
+          old=old.replace("            ","  ")
+          new=new.replace("            ","  ")
           if old not in s:
-              raise SystemExit("Não encontrei o início esperado do chat; nenhuma alteração feita.")
+              raise SystemExit("Não encontrei o início esperado do chat.")
           s=s.replace(old,new,1)
           marker="""  setInterval(chatVisible,1000);
 })();
@@ -34,7 +36,7 @@ jobs:
 });
 </script>"""
           if marker not in s:
-              raise SystemExit("Não encontrei o final esperado do chat; nenhuma alteração feita.")
+              raise SystemExit("Não encontrei o final esperado do chat.")
           s=s.replace(marker,replacement,1)
           p.write_text(s)
           PY
