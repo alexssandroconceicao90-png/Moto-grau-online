@@ -2621,7 +2621,7 @@ function updVeh(dt,sx,sy){
   const tr=d.turn*steerS*(isCar?Math.max(clamp(av/6,0,1),.35):clamp(av/6,0,1))*(1-av/top*(isCar?.3:.5))*(isCar?1.3:1);
   pv.h-=tr*dt*(pv.v>=0?1:-1)*(isCar&&carDrift&&av>5?1.8:1);
   const px0=pv.x,pz0=pv.z;
-  pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;
+  const driftSlip=isCar&&carDrift&&av>5?-steerS*.48:0;pv.x+=-Math.sin(pv.h+driftSlip)*pv.v*dt;pv.z+=-Math.cos(pv.h+driftSlip)*pv.v*dt;if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.16)emitFlame(pv,1.25,'smoke');
   if(pv.kind==='boat'){if(!inWater(pv.x,pv.z)){pv.x=px0;pv.z=pz0;pv.v*=.2}}
   else if(inWater(pv.x,pv.z)){fallWater(pv);pv.h=0;toast('Veículo caiu na água e voltou para a pista')}
   if(hitSolids(pv,pv.r)){
