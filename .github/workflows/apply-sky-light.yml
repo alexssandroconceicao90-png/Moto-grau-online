@@ -1,0 +1,36 @@
+name: Apply sky light
+on:
+  push:
+    paths:
+      - '.sky-light-trigger'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add sky light
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, base64, json, urllib.request
+          repo = os.environ["GITHUB_REPOSITORY"]
+          path = "Moto Grau (2).html"
+          api = "https://api.github.com/repos/" + repo + "/contents/" + urllib.parse.quote(path)
+          headers = {"Authorization":"Bearer " + os.environ["GH_TOKEN"], "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28"}
+          req = urllib.request.Request(api + "?ref=main", headers=headers)
+          data = json.loads(urllib.request.urlopen(req).read())
+          content = base64.b64decode(data["content"]).decode("utf-8")
+          old = "const HEMI=new T.HemisphereLight(0xe8f4ff,0x687d55,1.2);sc.add(HEMI);"
+          new = "/* Sky Light: luz natural azul do céu e rebatimento suave do solo */\\nconst HEMI=new T.HemisphereLight(0xc9e4ff,0x887b63,1.5);sc.add(HEMI);"
+          if old not in content:
+              raise SystemExit("Linha de iluminação não encontrada; sem alteração.")
+          content = content.replace(old, new, 1)
+          payload = {"message":"Add natural sky light","content":base64.b64encode(content.encode()).decode(),"sha":data["sha"],"branch":"main"}
+          body = json.dumps(payload).encode()
+          req = urllib.request.Request(api, data=body, headers=headers, method="PUT")
+          result = json.loads(urllib.request.urlopen(req).read())
+          print("Committed:", result["commit"]["sha"])
+          PY
