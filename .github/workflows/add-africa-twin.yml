@@ -1,0 +1,43 @@
+name: Adicionar Africa Twin na garagem
+on:
+  push:
+    paths:
+      - "add-africa-twin.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Adicionar Honda Africa Twin Tricolor
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          marker = "const VEH=[\n"
+          bike = "{id:'b43',kind:'bike',n:'Honda Africa Twin 1100 Tricolor',t:'xre',c:'#1556c8',adv:2,quadro:'#d5121b',aro:'#c9a44a',det:'#f4f5f7',det2:'#d5121b',banco:'#17181c',painel:'dig',top:56,acc:24,turn:2.4,gr:2.7,price:0},\n"
+          if "id:'b43'" not in s:
+              if s.count(marker) != 1:
+                  raise SystemExit("Não encontrei a lista principal de veículos.")
+              s = s.replace(marker, marker + bike, 1)
+          old = "['b1','b40','b41','b42'].forEach"
+          new = "['b1','b40','b41','b42','b43'].forEach"
+          if old in s:
+              if s.count(old) != 1:
+                  raise SystemExit("A lista de motos liberadas apareceu mais de uma vez.")
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Não encontrei o ponto de liberação da garagem.")
+          p.write_text(s, encoding="utf-8")
+          print("Africa Twin adicionada ao catálogo e liberada na garagem.")
+          PY
+      - name: Commit e publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Add Honda Africa Twin Tricolor to garage"
+          git push
