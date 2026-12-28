@@ -1,0 +1,36 @@
+name: Enable international car travel
+on:
+  push:
+    paths:
+      - ".travel-car-trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch game
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>(c.id==='paris'||c.id==='usa'||c.id==='portugal')?row('<b>'+c.n+'</b><br><span class=\"mut\">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':c.id==='usa'?'Estátua da Liberdade, Empire State e ruas de Nova York':'Torre de Belém e ruas de Lisboa')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class=\"mut\">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');"
+          new="return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>row('<b>'+c.n+'</b><br><span class=\"mut\">'+((c.id==='paris'||c.id==='usa'||c.id==='portugal')?'Viagem internacional':'Viagem')+' · Avião '+fmt(2500)+' · Carro '+fmt(800)+(c.id==='paris'?' · Torre Eiffel e ruas de Paris':c.id==='usa'?' · Estátua da Liberdade, Empire State e ruas de Nova York':c.id==='portugal'?' · Torre de Belém e ruas de Lisboa':'')+'</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'}))).join('');"
+          if old not in s:
+              raise SystemExit("Trecho cityRows não encontrado; nada foi alterado")
+          s=s.replace(old,new,1)
+          s=s.replace("v52 · Drift de curva no Cabo de Araia","v53 · Viagem internacional de carro",1)
+          p.write_text(s,encoding="utf-8")
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add car travel to international destinations"
+          git pull --rebase origin main
+          git push origin main
