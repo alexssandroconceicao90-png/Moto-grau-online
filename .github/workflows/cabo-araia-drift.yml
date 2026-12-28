@@ -1,0 +1,42 @@
+name: Aplicar drift do Cabo de Araia
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir drift de curva
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = "pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;"
+          new = "const driftSlip=isCar&&carDrift&&av>5?-steerS*.48:0;pv.x+=-Math.sin(pv.h+driftSlip)*pv.v*dt;pv.z+=-Math.cos(pv.h+driftSlip)*pv.v*dt;if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.16)emitFlame(pv,1.25,'smoke');"
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Trecho da movimentação do carro não encontrado; nada foi alterado.")
+          s = s.replace("carDriftBtn.textContent='Cavalo de pau'", "carDriftBtn.textContent='Cabo de araia'")
+          s = s.replace("carDrift?'Parar cavalo de pau':'Cavalo de pau'", "carDrift?'Desativar cabo de araia':'Cabo de araia'")
+          s = s.replace("toast(carDrift?'Cavalo de pau ativado!':'Derrapagem desligada')", "toast(carDrift?'Cabo de araia ativado!':'Derrapagem desligada')")
+          s = s.replace("v50 · +Streetfighter V4 S, YZ450F, Mobilete", "v52 · Drift de curva no Cabo de Araia")
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Publicar alteração
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração pendente."
+            exit 0
+          fi
+          git commit -m "Melhora drift de curva do Cabo de Araia (v52)"
+          git push
