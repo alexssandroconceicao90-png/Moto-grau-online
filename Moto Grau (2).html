@@ -4948,7 +4948,7 @@ function famTripRows(){
 }
 function cityRows(){
   const now=cityNow();
-  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>(c.id==='paris'||c.id==='usa'||c.id==='portugal')?row('<b>'+c.n+'</b><br><span class="mut">Voo internacional · 5 minutos · '+(c.id==='paris'?'Torre Eiffel e ruas de Paris':c.id==='usa'?'Estátua da Liberdade, Empire State e ruas de Nova York':'Torre de Belém e ruas de Lisboa')+'</span>',bt('Viajar de avião','travel',{c:c.id,m:'air'})):row('<b>'+c.n+'</b><br><span class="mut">Avião '+fmt(2500)+' · Carro '+fmt(800)+' · Ponte '+fmt(150)+' (precisa de carro)</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'})+' '+bt('Ponte','travel',{c:c.id,m:'ponte'}))).join('');
+  return famTripRows()+CITIES.filter(c=>c.id!==now.id&&c.id!=='loc').map(c=>row('<b>'+c.n+'</b><br><span class="mut">'+((c.id==='paris'||c.id==='usa'||c.id==='portugal')?'Viagem internacional':'Viagem')+' · Avião '+fmt(2500)+' · Carro '+fmt(800)+(c.id==='paris'?' · Torre Eiffel e ruas de Paris':c.id==='usa'?' · Estátua da Liberdade, Empire State e ruas de Nova York':c.id==='portugal'?' · Torre de Belém e ruas de Lisboa':'')+'</span>',bt('Avião','travel',{c:c.id,m:'air'})+' '+bt('Carro','travel',{c:c.id,m:'car'}))).join('');
 }
 V.aer=()=>({t:'Aeroporto',h:'<p class="mut">Você está em: '+cityNow().n+' · Seu dinheiro: '+fmt(S.money)+'</p>'+cityRows()});
 V.ph_trv=()=>({t:'Viagens',h:'<p class="mut">Você está em: '+cityNow().n+' · Seu dinheiro: '+fmt(S.money)+'</p>'+cityRows()+'<p class="mut" style="margin-top:8px">Viagens acontecem a partir do aeroporto.</p>'});
@@ -6026,7 +6026,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v52 · Drift de curva no Cabo de Araia<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v53 · Viagem internacional de carro<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
 <button id="gcChatToggle" type="button" hidden>🎙️ Voz</button>
 <section id="gcChat" hidden aria-label="Chat multiplayer">
   <div id="gcChatHead"><span>🎙️ Chat de voz da sala</span><button id="gcChatClose" type="button">✕</button></div>
