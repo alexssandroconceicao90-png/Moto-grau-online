@@ -15,7 +15,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
-          import os, base64, json, urllib.request
+          import os, base64, json, urllib.request, urllib.parse
           repo = os.environ["GITHUB_REPOSITORY"]
           path = "Moto Grau (2).html"
           api = "https://api.github.com/repos/" + repo + "/contents/" + urllib.parse.quote(path)
