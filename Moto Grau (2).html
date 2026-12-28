@@ -2514,7 +2514,7 @@ function updPlane(dt,sx,sy){
   pv.v=clamp(pv.v,0,d.top);
   const tk=clamp(pv.v/20,0,1)*(onG?.6:1);
   pv.h-=sx*d.turn*tk*dt;
-  pv.x+=-Math.sin(pv.h)*pv.v*dt;pv.z+=-Math.cos(pv.h)*pv.v*dt;
+  const driftSlip=isCar&&carDrift&&av>5?-steerS*.48:0;pv.x+=-Math.sin(pv.h+driftSlip)*pv.v*dt;pv.z+=-Math.cos(pv.h+driftSlip)*pv.v*dt;if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.16)emitFlame(pv,1.25,'smoke');
   const r=pv.root;r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;r.rotation.z=-sx*.35*tk;r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;
   shadow.position.set(pv.x,.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
 }
@@ -5812,8 +5812,8 @@ $('mnt').onclick=()=>{
 };
 const nitroBtn=document.createElement('button');nitroBtn.id='nitroBtn';nitroBtn.textContent='Ativar nitro';nitroBtn.style.cssText='height:46px;background:#087f9b;color:#fff;font-weight:800;border:1px solid #66e6ff';nitroBtn.hidden=true;$('mnt').parentNode.appendChild(nitroBtn);nitroBtn.onclick=()=>{if(mode!=='veh'||!(S.nitro||(S.nitroV&&pv&&S.nitroV[pv.def.id])))return;S.nitroOn=!S.nitroOn;save();uiTick();toast(S.nitroOn?'Nitro ativado!':'Nitro desligado');};
 let carDrift=false;
-const carDriftBtn=document.createElement('button');carDriftBtn.id='carDriftBtn';carDriftBtn.textContent='Cavalo de pau';carDriftBtn.style.cssText='height:46px;background:#a34b16;color:#fff;font-weight:800;border:1px solid #ffb16b';carDriftBtn.hidden=true;$('mnt').parentNode.appendChild(carDriftBtn);
-carDriftBtn.onclick=()=>{if(mode!=='veh'||!pv||pv.kind!=='car')return;carDrift=!carDrift;carDriftBtn.textContent=carDrift?'Parar cavalo de pau':'Cavalo de pau';carDriftBtn.style.background=carDrift?'#b42318':'#a34b16';toast(carDrift?'Cavalo de pau ativado!':'Derrapagem desligada');};
+const carDriftBtn=document.createElement('button');carDriftBtn.id='carDriftBtn';carDriftBtn.textContent='Cabo de araia';carDriftBtn.style.cssText='height:46px;background:#a34b16;color:#fff;font-weight:800;border:1px solid #ffb16b';carDriftBtn.hidden=true;$('mnt').parentNode.appendChild(carDriftBtn);
+carDriftBtn.onclick=()=>{if(mode!=='veh'||!pv||pv.kind!=='car')return;carDrift=!carDrift;carDriftBtn.textContent=carDrift?'Desativar cabo de araia':'Cabo de araia';carDriftBtn.style.background=carDrift?'#b42318':'#a34b16';toast(carDrift?'Cabo de araia ativado!':'Derrapagem desligada');};
 
 $('phone').onclick=()=>view('phone');
 $('mapb').onclick=()=>view('mapv');
@@ -6026,7 +6026,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v50 · +Streetfighter V4 S, YZ450F, Mobilete<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v52 · Drift de curva no Cabo de Araia<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
 <button id="gcChatToggle" type="button" hidden>🎙️ Voz</button>
 <section id="gcChat" hidden aria-label="Chat multiplayer">
   <div id="gcChatHead"><span>🎙️ Chat de voz da sala</span><button id="gcChatClose" type="button">✕</button></div>
