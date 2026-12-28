@@ -1790,7 +1790,32 @@ function updScrapeSound(){
   if(!scrG){try{const buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;scrG=AC.createGain();scrG.gain.value=0;src.connect(f);f.connect(scrG);scrG.connect(COMP||AC.destination);src.start()}catch(e){return}}
   scrG.gain.value=(S.sound&&pv&&pv.scr&&mode==='veh'&&running)?.06:0;
 }
-function skyTex(){const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),gg=g.createLinearGradient(0,0,0,256);gg.addColorStop(0,'#5B8FC9');gg.addColorStop(.55,'#BFD8EE');gg.addColorStop(1,'#E8EEF2');g.fillStyle=gg;g.fillRect(0,0,2,256);return new T.CanvasTexture(c)}
+function skyTex(){
+  const mem=Number(navigator.deviceMemory||4);
+  const w=mem>=8?8192:mem>=4?4096:2048,h=w/2;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d',{alpha:false});
+  const sky=g.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#3979b9');sky.addColorStop(.32,'#72a9d8');
+  sky.addColorStop(.68,'#b9d7ec');sky.addColorStop(1,'#e9edf0');
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+  const sun=g.createRadialGradient(w*.78,h*.23,0,w*.78,h*.23,w*.31);
+  sun.addColorStop(0,'rgba(255,250,225,.78)');sun.addColorStop(.18,'rgba(255,244,210,.28)');
+  sun.addColorStop(1,'rgba(255,244,210,0)');
+  g.fillStyle=sun;g.fillRect(0,0,w,h);
+  let seed=82461;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const count=Math.round(w/5.2);
+  for(let i=0;i<count;i++){
+    const x=rnd()*w,y=h*(.24+rnd()*.56),rx=w*(.012+rnd()*.035),ry=h*(.009+rnd()*.026);
+    const a=.035+rnd()*.09;
+    const cloud=g.createRadialGradient(x,y,rx*.05,x,y,rx);
+    cloud.addColorStop(0,'rgba(255,255,255,'+(a*1.65)+')');
+    cloud.addColorStop(.55,'rgba(255,255,255,'+a+')');
+    cloud.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=cloud;g.beginPath();g.ellipse(x,y,rx,ry,rnd()*.12,0,Math.PI*2);g.fill();
+  }
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;return tex;
+}
 
 const pr=new T.WebGLRenderer({canvas:$('pc'),antialias:true});pr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));pr.setSize(340,230,false);
 const ps=new T.Scene();ps.background=new T.Color(0x262a32);
@@ -1822,9 +1847,9 @@ $('gc').addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(Date.n
 gr.setPixelRatio(Math.min(window.devicePixelRatio||1,2));gr.setSize(W,Hh,false);
 const sc=new T.Scene();sc.background=skyTex();sc.fog=new T.Fog(0xDCE6EE,48,235);
 const cam=new T.PerspectiveCamera(62,W/Hh,.05,260);sc.add(cam);
-const HEMI=new T.HemisphereLight(0xe8f1ff,0x687d55,1.08);sc.add(HEMI);
-const dl=new T.DirectionalLight(0xfff4df,1.12);dl.position.set(60,100,40);dl.castShadow=true;sc.add(dl);
-const FILL=new T.DirectionalLight(0xa9d4ff,.3);FILL.position.set(-45,35,-55);sc.add(FILL);
+const HEMI=new T.HemisphereLight(0xe8f4ff,0x687d55,1.2);sc.add(HEMI);
+const dl=new T.DirectionalLight(0xfff4df,1.18);dl.position.set(60,100,40);dl.castShadow=true;sc.add(dl);
+const FILL=new T.DirectionalLight(0xa9d4ff,.36);FILL.position.set(-45,35,-55);sc.add(FILL);
 const gnd=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshStandardMaterial({color:0x6f8f4b,roughness:1,metalness:0}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.01;sc.add(gnd);
 
 const SB=[];let LAMPS=null;
