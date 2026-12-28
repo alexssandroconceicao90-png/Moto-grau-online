@@ -371,6 +371,7 @@ const FRACO=(()=>{try{const ua=navigator.userAgent||'';return /SM-[AMF]0\d\d|SM-
 if(FRACO&&!S.leve1){S.leve1=1;S.gfx='medio';S.shd='medio';save()}
 
 const VEH=[
+{id:'b43',kind:'bike',n:'Honda Africa Twin 1100 Tricolor',t:'xre',c:'#1556c8',adv:2,quadro:'#d5121b',aro:'#c9a44a',det:'#f4f5f7',det2:'#d5121b',banco:'#17181c',painel:'dig',top:56,acc:24,turn:2.4,gr:2.7,price:0},
 {id:'b41',kind:'bike',n:'YZ450F 2026',t:'trail',modelo:'yz',wr:.37,sh:.93,sy:1.23,gx:.36,gdz:.14,rwz:.65,fwz:-.317,c:'#1556c8',top:60,acc:26,turn:2.3,gr:2.5,price:0},
 {id:'b42',kind:'bike',n:'Mobilete Preta',t:'rua',modelo:'mo',wr:.304,sh:.83,sy:1.14,stz:-.2,gx:.37,gdz:.109,pdz:.15,pdy:0,rwz:.65,fwz:-.0236,c:'#17181b',painel:'dig',top:28,acc:12,turn:2.6,gr:3.4,price:0},
 {id:'b40',kind:'bike',n:'Streetfighter V4 S',t:'super',modelo:'duc',wr:.32,sh:.74,sy:1.0,gx:.39,gdz:.2,pdz:.18,pdy:.03,rwz:.814,fwz:-.182,c:'#c8102e',painel:'dig',top:70,acc:30,turn:2.2,gr:2.6,price:0},
@@ -439,7 +440,7 @@ const vdef=id=>VEH.find(v=>v.id===id)||VEH[0];
 ['b7','b8','b9','b10','b11','b12','b13','b14','b15','b16','b17','b18','b19','b20','b21','b22','b23','b24','b25','b26','b27','b28','b29','b30','b31','b32','b33','b34','b35','b36','b37','b38','b39','c8','c9','c10','c11','c12','c13'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
 S.owned=S.owned.filter(id=>!OLD_VEH_IDS.includes(id));
 /* Garantir as quatro motos atuais na garagem e no seletor rápido. */
-['b1','b40','b41','b42'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
+['b1','b40','b41','b42','b43'].forEach(id=>{if(!S.owned.includes(id))S.owned.push(id)});
 /* Limpeza adicional: retirar motos antigas que tenham ficado salvas em slots de familiares. */
 if(S.fam){
   ['kidBike','kidBike2'].forEach(k=>{if(OLD_VEH_IDS.includes(S.fam[k]))delete S.fam[k]});
