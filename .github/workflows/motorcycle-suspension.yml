@@ -1,0 +1,46 @@
+name: Improve motorcycle suspension lean
+on:
+  push:
+    paths:
+      - "suspension-lean.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Improve bike lean and suspension response
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="r.rotation.z=-steerS*.35*Math.min(1,sp/20);pv.nod="
+          new="""const curva=Math.abs(pv.v)>1?Math.atan2(Math.abs(pv.v)*Math.abs(tr),9.81):0;
+              const macia=S.susp==='macia',dura=S.susp==='dura';
+              const inclMax=macia ? .62 : dura ? .38 : .5;
+              const sinal=-Math.sign(steerS||0);
+              const inclAlvo=sinal*Math.min(inclMax,curva*(macia ? 1.18 : dura ? .82 : 1));
+              pv.leanRoll=pv.leanRoll||0;pv.leanVel=pv.leanVel||0;
+              const mola=macia ? 18 : dura ? 34 : 26,amort=macia ? 5.5 : dura ? 11 : 8;
+              pv.leanVel+=(inclAlvo-pv.leanRoll)*mola*dt-pv.leanVel*amort*dt;
+              pv.leanRoll+=pv.leanVel*dt;
+              r.rotation.z=pv.leanRoll;pv.nod="""
+          if new in s:
+              print("Inclinação aprimorada já está instalada.")
+          elif s.count(old)==1:
+              s=s.replace(old,new,1)
+              p.write_text(s,encoding="utf-8")
+              print("Inclinação da moto em curvas atualizada.")
+          else:
+              raise SystemExit("Trecho original não encontrado uma única vez; alteração cancelada.")
+          PY
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Improve motorcycle suspension lean in turns"
+          git push
