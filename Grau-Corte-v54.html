@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Grau &amp; Corte Online v54</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b10}
+#game{display:block;width:100%;height:100%;border:0}
+#status{position:fixed;inset:0;display:grid;place-items:center;color:#fff;background:#080b10;font:600 16px system-ui;z-index:2}
+</style>
+</head>
+<body>
+<div id="status">Preparando Grau &amp; Corte Online…</div>
+<iframe id="game" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock"></iframe>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ try{
+  const response=await fetch('./Moto%20Grau%20(2).html?v=53&patch=v54',{cache:'no-store'});
+  if(!response.ok)throw new Error('Não foi possível carregar a versão 53 ('+response.status+').');
+  let html=await response.text();
+  const marker="  if(id==='portugal')cityUrbanLisbon();\n}";
+  if(!html.includes(marker))throw new Error('A estrutura esperada do mapa não foi encontrada; nenhuma alteração foi aplicada.');
+  const signature=`function citySignature(id){
+  const cx=bcc(4),cz=bcc(0);
+  if(id==='paris'){
+    /* Margem do Sena e pontes: silhueta urbana diferente da cidade brasileira. */
+    box(cx,cz-68,170,20,.3,'#367da0',.1);
+    box(cx,cz-56,170,2,.35,'#d8c8ad',.1);
+    for(const off of [-48,0,48])box(cx+off,cz-68,5,28,.65,'#9e927f',.25);
+  }
+  if(id==='usa'){
+    /* Frente portuária de Manhattan e ligações sobre a água. */
+    box(cx+78,cz,22,170,.3,'#347fa5',.1);
+    box(cx+66,cz,2,170,.4,'#d8c49b',.1);
+    for(const off of [-48,0,48]){
+      box(cx+73,cz+off,38,4,.45,'#a7a9aa',.2);
+      for(let k=0;k<5;k++)box(cx+73,cz+off-1.5+k*.75,.18,4,.08,'#e7dfc8',.66);
+    }
+  }
+  if(id==='portugal'){
+    /* Encostas em terraços, casario baixo e trilhos de elétrico em Lisboa. */
+    for(let tier=0;tier<4;tier++){
+      const y=tier*2.1,z=cz-45+tier*27;
+      box(cx-72,z,42,17,1.2,'#a88d68',y);
+      for(let j=0;j<4;j++){
+        const x=cx-87+j*10.2+(tier%2?4:0);
+        const h=6.5+j%2;
+        box(x,z-1,6.2,7.2,h,pick(['#f0d9a7','#e8c58c','#d9a66f','#f4e6c8']),y+1.2);
+        solid(x,z-1,6.2,7.2);
+        box(x,z-1,6.45,7.45,.35,'#a65e3b',y+1.2+h);
+      }
+    }
+    box(cx-72,cz-5,2,105,.13,'#5e5550',.12);
+    box(cx-67.8,cz-5,2,105,.13,'#5e5550',.12);
+    for(let k=0;k<25;k++)box(cx-70,cz-55+k*4.2,6.4,.18,.12,'#b9a17c',.16);
+  }
+}
+`;
+  html=html.replace(marker,"  if(id==='portugal')cityUrbanLisbon();\n  citySignature(id);\n}");
+  html=html.replace('function cityDeco(id){',signature+'\nfunction cityDeco(id){');
+  if(!/ <base\\b/i.test(html))html=html.replace(/<head[^>]*>/i,m=>m+'\n<base href="https://alexssandroconceicao90-png.github.io/Moto-grau-online/">');
+  document.getElementById('game').srcdoc=html;
+  status.remove();
+ }catch(e){status.textContent='Não foi possível abrir a atualização: '+e.message;}
+})();
+</script>
+</body>
+</html>
