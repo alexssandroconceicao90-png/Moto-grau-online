@@ -1,0 +1,46 @@
+name: Pequenas correções de estabilidade do jogo
+on:
+  push:
+    paths:
+      - "patch-chat-cleanup.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Corrigir DOM do chat e proteção da viagem
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = '''  <div id="gcChatLog" aria-live="polite"></div>
+            <div id="gcChatLog" aria-live="polite">Ative o microfone para conversar com os jogadores da sala.</div>'''
+          new = '''  <div id="gcChatLog" aria-live="polite">Ative o microfone para conversar com os jogadores da sala.</div>'''
+          if s.count(old) != 1:
+              raise SystemExit(f"Bloco duplicado do chat não encontrado de forma única: {s.count(old)}")
+          s = s.replace(old, new, 1)
+          old = "function drawTrv(){\n  const cv=$('trvc');if(!cv)return;"
+          new = "function drawTrv(){\n  const cv=$('trvc');if(!cv||!TRV)return;"
+          if s.count(old) != 1:
+              raise SystemExit(f"Definição final de drawTrv inesperada: {s.count(old)}")
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding="utf-8")
+          print("Chat com ID único e drawTrv protegido quando não há viagem ativa.")
+          PY
+      - name: Validar e salvar
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s = Path("Moto Grau (2).html").read_text(encoding="utf-8")
+          assert s.count('id="gcChatLog"') == 1
+          assert "const cv=$('trvc');if(!cv||!TRV)return;" in s
+          print("Validação concluída.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Fix chat log identifier and travel renderer guard"
+          git push
