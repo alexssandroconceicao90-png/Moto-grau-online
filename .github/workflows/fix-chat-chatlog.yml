@@ -1,0 +1,39 @@
+name: Fix multiplayer chat log ID
+on:
+  push:
+    paths:
+      - "Moto Grau (2).html"
+      - ".github/workflows/fix-chat-chatlog.yml"
+permissions:
+  contents: write
+jobs:
+  fix-chat-id:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Remove duplicate empty chat log element
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          old = '<div id="gcChatLog" aria-live="polite"></div>\n'
+          if old not in s:
+              print("Target duplicate placeholder not found; no changes made.")
+              raise SystemExit(0)
+          s = s.replace(old, "", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit and push fix
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Fix duplicate multiplayer chat log ID"
+          git push
