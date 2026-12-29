@@ -1,0 +1,46 @@
+name: Improve motorcycle suspension and cornering
+on:
+  push:
+    paths:
+      - "moto-suspension.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Improve bike body lean in turns
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="const r=pv.root;r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;r.rotation.z=-sx*.35*tk;r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;"
+          new="""const r=pv.root;
+            r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;
+            const bikeLean=pv.kind==='bike';
+            const suspValue=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:50),0,100)/100;
+            const softSusp=1-suspValue;
+            const leanTarget=bikeLean?-sx*tk*(.48+softSusp*.38):-sx*.12*tk;
+            pv.roll=(pv.roll||0)+(leanTarget-(pv.roll||0))*Math.min(1,dt*(bikeLean?7+softSusp*5:10));
+            r.rotation.z=pv.roll;
+            r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;"""
+          if new in s:
+            print("A física de inclinação da moto já está aplicada.")
+          else:
+            count=s.count(old)
+            if count != 1:
+              raise SystemExit(f"Trecho de física esperado uma vez, encontrado: {count}. Nenhuma alteração feita.")
+            s=s.replace(old,new,1)
+            p.write_text(s,encoding="utf-8")
+            print("Inclinação progressiva da moto conectada ao ajuste de suspensão.")
+          PY
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Improve motorcycle lean and suspension response"
+          git push
