@@ -2591,7 +2591,15 @@ function updPlane(dt,sx,sy){
   const tk=clamp(pv.v/20,0,1)*(onG?.6:1);
   pv.h-=sx*d.turn*tk*dt;
   const driftSlip=isCar&&carDrift&&av>5?-steerS*.48:0;pv.x+=-Math.sin(pv.h+driftSlip)*pv.v*dt;pv.z+=-Math.cos(pv.h+driftSlip)*pv.v*dt;if(isCar&&carDrift&&av>5&&Math.abs(steerS)>.16)emitFlame(pv,1.25,'smoke');
-  const r=pv.root;r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;r.rotation.z=-sx*.35*tk;r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;
+  const r=pv.root;
+  r.position.set(pv.x,pv.alt,pv.z);r.rotation.y=pv.h;
+  const bikeLean=pv.kind==='bike';
+  const suspValue=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:50),0,100)/100;
+  const softSusp=1-suspValue;
+  const leanTarget=bikeLean?-sx*tk*(.48+softSusp*.38):-sx*.12*tk;
+  pv.roll=(pv.roll||0)+(leanTarget-(pv.roll||0))*Math.min(1,dt*(bikeLean?7+softSusp*5:10));
+  r.rotation.z=pv.roll;
+  r.rotation.x=onG?0:clamp(pv.vs,-6,6)*.04;
   shadow.position.set(pv.x,.05,pv.z);shadow.rotation.z=-pv.h;shadow.visible=true;shadow.scale.set(pv.kind==='bike'?.38:1,pv.kind==='bike'?.55:1,1);
 }
 function updTrack(dt){
