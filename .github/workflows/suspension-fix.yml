@@ -1,0 +1,66 @@
+name: Fix motorcycle suspension and cornering
+on:
+  push:
+    paths:
+      - "suspension-fix.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply suspension physics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="""    const macia=S.susp==='macia',dura=S.susp==='dura';
+              const inclMax=macia ? .62 : dura ? .38 : .5;
+              const sinal=-Math.sign(steerS||0);
+              const inclAlvo=sinal*Math.min(inclMax,curva*(macia ? 1.18 : dura ? .82 : 1));
+              pv.leanRoll=pv.leanRoll||0;pv.leanVel=pv.leanVel||0;
+              const mola=macia ? 18 : dura ? 34 : 26,amort=macia ? 5.5 : dura ? 11 : 8;
+              pv.leanVel+=(inclAlvo-pv.leanRoll)*mola*dt-pv.leanVel*amort*dt;
+              pv.leanRoll+=pv.leanVel*dt;
+              r.rotation.z=pv.leanRoll;"""
+          start=s.find("    const macia=S.susp==='macia',dura=S.susp==='dura';")
+          if start<0:
+              if "const suspPct=clamp(Number.isFinite(S.suspVal)" in s:
+                  print("Suspensão já corrigida; nenhuma alteração necessária.")
+                  raise SystemExit(0)
+              raise SystemExit("Trecho da inclinação não encontrado; arquivo preservado.")
+          end=s.find("r.rotation.z=pv.leanRoll;",start)
+          if end<0: raise SystemExit("Final do bloco de inclinação não encontrado.")
+          end+=len("r.rotation.z=pv.leanRoll;")
+          neu="""    const suspPct=clamp(Number.isFinite(S.suspVal)?S.suspVal:(S.susp==='macia'?15:S.susp==='dura'?85:50),0,100);
+              const maciez=1-suspPct/100;
+              const inclMax=.38+maciez*.30;
+              const sinal=-Math.sign(steerS||0);
+              const inclAlvo=sinal*Math.min(inclMax,curva*(.82+maciez*.36));
+              pv.leanRoll=pv.leanRoll||0;pv.leanVel=pv.leanVel||0;
+              const mola=34-maciez*16,amort=11-maciez*5.5;
+              pv.leanVel+=(inclAlvo-pv.leanRoll)*mola*dt-pv.leanVel*amort*dt;
+              pv.leanRoll+=pv.leanVel*dt;
+              r.rotation.z=pv.leanRoll;
+              const frenteAlt=GH(pv.x-Math.sin(pv.h)*.25,pv.z-Math.cos(pv.h)*.25);
+              const traseiraAlt=GH(pv.x+Math.sin(pv.h)*.65,pv.z+Math.cos(pv.h)*.65);
+              const cursoAlvo=clamp(((frenteAlt+traseiraAlt)*.5-gy)*.65,-.14,.14);
+              pv.suspY=pv.suspY||0;pv.suspV=pv.suspV||0;
+              const molaSusp=42-maciez*23,amortSusp=12-maciez*7;
+              pv.suspV+=(cursoAlvo-pv.suspY)*molaSusp*dt-pv.suspV*amortSusp*dt;
+              pv.suspY+=pv.suspV*dt;
+              r.position.y=gy+pv.suspY;"""
+          s=s[:start]+neu+s[end:]
+          p.write_text(s,encoding="utf-8")
+          print("Suspensão física e inclinação integradas.")
+          PY
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Fix motorcycle suspension physics"
+          git push
