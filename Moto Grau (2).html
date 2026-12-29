@@ -6173,11 +6173,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
-<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v52 · Céu novo (sol, nuvens, estrelas, lua; até 8K)<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
+<div id="vers" style="position:fixed;right:6px;bottom:2px;z-index:2;font:10px monospace;text-align:right;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 0 3px #000">v53 · Céu novo + chat/voz da sala consertado<br>Modelos 3D (Sketchfab): CG 160 rafaazx1000 · YZ450F Res1n (CC-BY 4.0)</div><!-- Creditos: CG 160 rafaazx1000 CC-BY 4.0; Yamaha YZ450F 2026 Res1n CC-BY 4.0; Ducati Streetfighter V4 S e Black Moped: autores nao identificados nos arquivos recebidos. -->
 <button id="gcChatToggle" type="button" hidden>🎙️ Voz</button>
 <section id="gcChat" hidden aria-label="Chat multiplayer">
   <div id="gcChatHead"><span>🎙️ Chat de voz da sala</span><button id="gcChatClose" type="button">✕</button></div>
-  <div id="gcChatLog" aria-live="polite">Ative o microfone para conversar com os jogadores da sala.</div>
+  <div id="gcChatLog" aria-live="polite"><div>Ative o microfone ou digite para conversar com os jogadores da sala.</div></div>
+  <form id="gcChatForm" autocomplete="off"><input id="gcChatInput" maxlength="200" placeholder="Digite uma mensagem"><button type="submit">Enviar</button></form>
   <div id="gcChatTools"><button id="gcMic" type="button">🎙️ Ativar microfone</button><button id="gcMute" type="button">🔇 Silenciar</button></div>
 </section>
 <div id="gcRemoteAudio" hidden></div>
