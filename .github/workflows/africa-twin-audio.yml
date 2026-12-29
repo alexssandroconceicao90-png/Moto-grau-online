@@ -36,13 +36,17 @@ jobs:
             }
           }
           """
-          if s.count(anchor)!=1: raise SystemExit("Ponto do sistema de áudio não encontrado ou duplicado")
-          if "function africaTwinAudio(" in s: raise SystemExit("Áudio Africa Twin já conectado")
-          s=s.replace(anchor,insert+anchor,1)
+          if "function africaTwinAudio(" not in s:
+            if s.count(anchor)!=1: raise SystemExit("Ponto do sistema de áudio não encontrado ou duplicado")
+            s=s.replace(anchor,insert+anchor,1)
+          else:
+            print("Função de áudio já existe; verificando integração.")
           stop="if(!S.sound||(mode!=='veh'&&!emCasa)||!running||mdOpen){eg.gain.value=0;"
           stop_new="if(!S.sound||(mode!=='veh'&&!emCasa)||!running||mdOpen){africaTwinAudio(false);eg.gain.value=0;"
-          if s.count(stop)!=1: raise SystemExit("Bloco de desligamento do áudio não encontrado")
-          s=s.replace(stop,stop_new,1)
+          if stop in s:
+            s=s.replace(stop,stop_new,1)
+          elif stop_new not in s:
+            raise SystemExit("Bloco de desligamento do áudio não encontrado")
           old="""const bike=pv.kind==='bike',sp=emCasa?Math.min(.12,Math.abs(HVEL)/40):Math.abs(pv.v)/pv.def.top;
             const acel=emCasa?HACC:throttle>.1;
             if(bike&&!pv.broken){"""
@@ -52,8 +56,10 @@ jobs:
             africaTwinAudio(africaTwin,sp,acel);
             if(africaTwin){eg.gain.value=0;if(XG)XG.gain.value=0;calaRonco();return}
             if(bike&&!pv.broken){"""
-          if s.count(old)!=1: raise SystemExit("Bloco de seleção da moto não encontrado")
-          s=s.replace(old,new,1)
+          if old in s:
+            s=s.replace(old,new,1)
+          elif "const africaTwin=bike&&!emCasa&&pv.def&&pv.def.id==='b43'&&!pv.broken;" not in s:
+            raise SystemExit("Bloco de seleção da moto não encontrado")
           p.write_text(s,encoding="utf-8")
           print("Áudio contínuo da Africa Twin conectado.")
           PY
