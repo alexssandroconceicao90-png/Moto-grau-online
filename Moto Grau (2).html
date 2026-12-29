@@ -3357,6 +3357,24 @@ function audioInit(){
   }catch(e){AC=null;COMP=null;XG=null}
 }
 /* ===== Ronco da moto: um cilindro (um estouro por volta de ignição) + ressonância do escapamento ===== */
+let AT_AUDIO=null,AT_SOURCE=null,AT_GAIN=null;
+const AT_SOUND_URL='./the%20stock%20HONDA%20AFRICA%20TWIN%20exhaust%20sounds%20NAUGHTY_%20%5BRAW%20Onboard%20-%20scenic%20canyon%20ride%5D(MP3_160K).mp3';
+function africaTwinAudio(on,sp=0,acel=false){
+  if(!AC)return;
+  if(!AT_AUDIO){
+    AT_AUDIO=new Audio(AT_SOUND_URL);AT_AUDIO.loop=true;AT_AUDIO.preload='auto';AT_AUDIO.volume=1;
+    try{AT_SOURCE=AC.createMediaElementSource(AT_AUDIO);AT_GAIN=AC.createGain();AT_GAIN.gain.value=0;AT_SOURCE.connect(AT_GAIN);AT_GAIN.connect(COMP||AC.destination)}catch(e){AT_SOURCE=null;AT_GAIN=null}
+  }
+  if(on){
+    if(AT_AUDIO.paused)AT_AUDIO.play().catch(()=>{});
+    AT_AUDIO.playbackRate=Math.max(.82,Math.min(1.22,.86+sp*.28+(acel?.08:0)));
+    if(AT_GAIN)AT_GAIN.gain.setTargetAtTime(.92,AC.currentTime,.12);else AT_AUDIO.volume=.92;
+  }else{
+    if(AT_GAIN)AT_GAIN.gain.setTargetAtTime(0,AC.currentTime,.08);else AT_AUDIO.volume=0;
+    if(!AT_AUDIO.paused){try{AT_AUDIO.pause()}catch(e){}}
+    if(AT_AUDIO.currentTime>0)AT_AUDIO.currentTime=0;
+  }
+}
 let MS=null;
 function montarRonco(){
   const n=40,re=new Float32Array(n),im=new Float32Array(n);
@@ -3484,9 +3502,12 @@ function audioUpd(){
   if(!AC)return;
   if(AC.state==='suspended'){try{AC.resume()}catch(e){}}
   const emCasa=mode==='home'&&HRIDE;
-  if(!S.sound||(mode!=='veh'&&!emCasa)||!running||mdOpen){eg.gain.value=0;if(XG)XG.gain.value=0;calaRonco();return}
+  if(!S.sound||(mode!=='veh'&&!emCasa)||!running||mdOpen){africaTwinAudio(false);eg.gain.value=0;if(XG)XG.gain.value=0;calaRonco();return}
   const bike=pv.kind==='bike',sp=emCasa?Math.min(.12,Math.abs(HVEL)/40):Math.abs(pv.v)/pv.def.top;
   const acel=emCasa?HACC:throttle>.1;
+  const africaTwin=bike&&!emCasa&&pv.def&&pv.def.id==='b43'&&!pv.broken;
+  africaTwinAudio(africaTwin,sp,acel);
+  if(africaTwin){eg.gain.value=0;if(XG)XG.gain.value=0;calaRonco();return}
   if(bike&&!pv.broken){
     eg.gain.value=0;if(XG)XG.gain.value=0;
     let M=null;
