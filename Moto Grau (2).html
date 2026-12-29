@@ -2778,7 +2778,16 @@ function updVeh(dt,sx,sy){
   r.position.set(pv.x,gy,pv.z);r.rotation.y=pv.h;
   if(pv.kind==='bike'){
     const k=pv.k,sp=Math.abs(pv.v);
-    r.rotation.z=-steerS*.35*Math.min(1,sp/20);pv.nod=(pv.nod||0)+(((sy<-.05&&pv.v>.5)?PHYS.diveK:(sy>.05&&pv.v>.5?-PHYS.squatK:0))-(pv.nod||0))*Math.min(1,dt*PHYS.nodRate);r.rotation.x=(pitch>0?pitch:pitch*.5)+pv.nod;
+    const curva=Math.abs(pv.v)>1?Math.atan2(Math.abs(pv.v)*Math.abs(tr),9.81):0;
+    const macia=S.susp==='macia',dura=S.susp==='dura';
+    const inclMax=macia ? .62 : dura ? .38 : .5;
+    const sinal=-Math.sign(steerS||0);
+    const inclAlvo=sinal*Math.min(inclMax,curva*(macia ? 1.18 : dura ? .82 : 1));
+    pv.leanRoll=pv.leanRoll||0;pv.leanVel=pv.leanVel||0;
+    const mola=macia ? 18 : dura ? 34 : 26,amort=macia ? 5.5 : dura ? 11 : 8;
+    pv.leanVel+=(inclAlvo-pv.leanRoll)*mola*dt-pv.leanVel*amort*dt;
+    pv.leanRoll+=pv.leanVel*dt;
+    r.rotation.z=pv.leanRoll;pv.nod=(pv.nod||0)+(((sy<-.05&&pv.v>.5)?PHYS.diveK:(sy>.05&&pv.v>.5?-PHYS.squatK:0))-(pv.nod||0))*Math.min(1,dt*PHYS.nodRate);r.rotation.x=(pitch>0?pitch:pitch*.5)+pv.nod;
     k.fw.rotation.x-=pv.v*dt/k.wr;k.rw.rotation.x-=pv.v*dt/k.wr;
     k.st.rotation.y=-steerS*.35;
     const acelerador=clamp(sy,0,1),rpmBase=man?(MARCHA?sp/(pv.def.top*RELACAO[MARCHA]):0):sp/pv.def.top;
