@@ -5058,7 +5058,7 @@ function travel(id,m){
   save();
 }
 function drawTrv(){
-  const cv=$('trvc');if(!cv)return;
+  const cv=$('trvc');if(!cv||!TRV)return;
   const x=cv.getContext('2d'),W2=cv.width,H2=cv.height,p=Math.min(1,TRV.t/TRV.dur);
   const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#0b1d3a');g.addColorStop(1,'#3a6fa8');x.fillStyle=g;x.fillRect(0,0,W2,H2);
   if(TRV.m==='air'){
@@ -6177,7 +6177,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <button id="gcChatToggle" type="button" hidden>🎙️ Voz</button>
 <section id="gcChat" hidden aria-label="Chat multiplayer">
   <div id="gcChatHead"><span>🎙️ Chat de voz da sala</span><button id="gcChatClose" type="button">✕</button></div>
-  <div id="gcChatLog" aria-live="polite"></div>
   <div id="gcChatLog" aria-live="polite">Ative o microfone para conversar com os jogadores da sala.</div>
   <div id="gcChatTools"><button id="gcMic" type="button">🎙️ Ativar microfone</button><button id="gcMute" type="button">🔇 Silenciar</button></div>
 </section>
