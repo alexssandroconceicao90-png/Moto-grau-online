@@ -1,0 +1,60 @@
+name: Add character dances and multiplayer sync
+on:
+  push:
+    paths:
+      - "dances.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add dance animations and sync
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          old="""function emoteAplica(dt){
+            EM.t+=dt;const t=EM.t,a=plP.arms,g=plP.g,n=EM.n;
+            if(n==='acenar'){a[1].rotation.x=-2.7;a[1].rotation.z=Math.sin(t*9)*.5}
+            else if(n==='joinha'){a[1].rotation.x=-1.5;a[0].rotation.x=0}
+            else if(n==='dançar'){const q=Math.sin(t*8);a[0].rotation.x=-2.4+q*.5;a[1].rotation.x=-2.4-q*.5;plP.legs[0].rotation.x=q*.4;plP.legs[1].rotation.x=-q*.4;g.position.y+=Math.abs(q)*.12}
+            else{a[0].rotation.x=-3;a[1].rotation.x=-3;g.position.y+=Math.abs(Math.sin(t*6))*.35}
+          }"""
+          new="""function animEmotePerson(person,t,n){
+            const a=person.arms,l=person.legs,q=Math.sin(t*8);
+            a[0].rotation.z=0;a[1].rotation.z=0;
+            if(n==='dançar'){a[0].rotation.x=-2.25+q*.55;a[1].rotation.x=-2.25-q*.55;a[0].rotation.z=q*.42;a[1].rotation.z=-q*.42;l[0].rotation.x=q*.48;l[1].rotation.x=-q*.48;person.g.position.y=.08+Math.abs(q)*.16}
+            else if(n==='passinho'){a[0].rotation.x=-1.7+q*.35;a[1].rotation.x=-2.5-q*.25;a[0].rotation.z=Math.sin(t*12)*.7;a[1].rotation.z=-Math.sin(t*12)*.7;l[0].rotation.x=Math.sin(t*12)*.72;l[1].rotation.x=-Math.sin(t*12)*.72;person.g.position.y=.04+Math.abs(Math.sin(t*12))*.1}
+            else if(n==='freestyle'){a[0].rotation.x=-2.7+Math.sin(t*5)*.8;a[1].rotation.x=-1.2+Math.sin(t*7+1)*1.1;a[0].rotation.z=Math.sin(t*5)*.55;a[1].rotation.z=Math.cos(t*7)*.55;l[0].rotation.x=Math.sin(t*7)*.55;l[1].rotation.x=-Math.sin(t*7)*.55;person.g.position.y=.06+Math.abs(Math.sin(t*7))*.18}
+            else if(n==='comemorar'){a[0].rotation.x=-3+Math.sin(t*7)*.18;a[1].rotation.x=-3-Math.sin(t*7)*.18;l[0].rotation.x=Math.sin(t*7)*.18;l[1].rotation.x=-Math.sin(t*7)*.18;person.g.position.y=.08+Math.abs(Math.sin(t*7))*.3}
+            else if(n==='acenar'){a[1].rotation.x=-2.7;a[1].rotation.z=Math.sin(t*9)*.5;person.g.position.y=0}
+            else if(n==='joinha'){a[1].rotation.x=-1.5;a[0].rotation.x=0;person.g.position.y=0}
+          }
+          function emoteAplica(dt){EM.t+=dt;animEmotePerson(plP,EM.t,EM.n)}"""
+          def replace_once(a,b,label):
+            global s
+            n=s.count(a)
+            if n!=1: raise SystemExit(f"{label}: esperado 1 ponto, encontrado {n}; nada foi alterado")
+            s=s.replace(a,b,1)
+          replace_once(old,new,"animação local")
+          replace_once("const L=['acenar','joinha','dançar','comemorar'];const i=EM?(L.indexOf(EM.n)+1)%L.length:0;EM={n:L[i],t:0};toast('Gesto: '+L[i]);",
+                       "const L=['dançar','passinho','freestyle','comemorar','acenar','joinha'];const i=EM?(L.indexOf(EM.n)+1)%L.length:0;EM={n:L[i],t:0};toast('Dança/gesto: '+L[i]);","seletor de danças")
+          replace_once("walk:(mode==='foot'&&!MULTI.rideWith) ? .7*Math.min(1,Math.abs(pl.spd||0)/5.5) : 0,\n    run:mode==='foot'&&RUN,",
+                       "walk:(mode==='foot'&&!MULTI.rideWith) ? .7*Math.min(1,Math.abs(pl.spd||0)/5.5) : 0,\n    emote:mode==='foot'&&!MULTI.rideWith&&EM?EM.n:'',\n    run:mode==='foot'&&RUN,","envio multiplayer")
+          replace_once("p.targetWalk=Number.isFinite(data.walk)?clamp(data.walk,0,.7):0;\n  p.walkRun=data.run===true;",
+                       "p.targetWalk=Number.isFinite(data.walk)?clamp(data.walk,0,.7):0;\n  p.targetEmote=['dançar','passinho','freestyle','comemorar','acenar','joinha'].includes(data.emote)?data.emote:'';p.emoteTime=p.emoteTime||0;\n  p.walkRun=data.run===true;","recepção multiplayer")
+          replace_once("p.walkPhase+=dt*(p.targetWalk>.02?(p.walkRun?14:10):0);\n        animPerson(p.person,p.walkPhase,p.targetWalk);",
+                       "if(p.targetEmote&&p.targetWalk<.02){p.emoteTime+=dt;animEmotePerson(p.person,p.emoteTime,p.targetEmote)}else{p.emoteTime=0;p.person.g.position.y=0;animPerson(p.person,p.walkPhase,p.targetWalk)}","animação dos outros jogadores")
+          p.write_text(s,encoding="utf-8")
+          print("DANÇAS_OK: dançar, passinho, freestyle, comemorar e sincronização online.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git commit -m "Add dances and multiplayer dance sync"
+          git push
