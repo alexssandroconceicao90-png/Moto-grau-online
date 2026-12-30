@@ -2893,13 +2893,17 @@ function lamaVisual(){
     g.visible=true;g.children.forEach((m,i)=>{m.visible=i<Math.ceil(l*g.children.length)});
   }catch(e){}
 }
-function emoteAplica(dt){
-  EM.t+=dt;const t=EM.t,a=plP.arms,g=plP.g,n=EM.n;
-  if(n==='acenar'){a[1].rotation.x=-2.7;a[1].rotation.z=Math.sin(t*9)*.5}
-  else if(n==='joinha'){a[1].rotation.x=-1.5;a[0].rotation.x=0}
-  else if(n==='dançar'){const q=Math.sin(t*8);a[0].rotation.x=-2.4+q*.5;a[1].rotation.x=-2.4-q*.5;plP.legs[0].rotation.x=q*.4;plP.legs[1].rotation.x=-q*.4;g.position.y+=Math.abs(q)*.12}
-  else{a[0].rotation.x=-3;a[1].rotation.x=-3;g.position.y+=Math.abs(Math.sin(t*6))*.35}
+function animEmotePerson(person,t,n){
+  const a=person.arms,l=person.legs,q=Math.sin(t*8);
+  a[0].rotation.z=0;a[1].rotation.z=0;
+  if(n==='dançar'){a[0].rotation.x=-2.25+q*.55;a[1].rotation.x=-2.25-q*.55;a[0].rotation.z=q*.42;a[1].rotation.z=-q*.42;l[0].rotation.x=q*.48;l[1].rotation.x=-q*.48;person.g.position.y=.08+Math.abs(q)*.16}
+  else if(n==='passinho'){a[0].rotation.x=-1.7+q*.35;a[1].rotation.x=-2.5-q*.25;a[0].rotation.z=Math.sin(t*12)*.7;a[1].rotation.z=-Math.sin(t*12)*.7;l[0].rotation.x=Math.sin(t*12)*.72;l[1].rotation.x=-Math.sin(t*12)*.72;person.g.position.y=.04+Math.abs(Math.sin(t*12))*.1}
+  else if(n==='freestyle'){a[0].rotation.x=-2.7+Math.sin(t*5)*.8;a[1].rotation.x=-1.2+Math.sin(t*7+1)*1.1;a[0].rotation.z=Math.sin(t*5)*.55;a[1].rotation.z=Math.cos(t*7)*.55;l[0].rotation.x=Math.sin(t*7)*.55;l[1].rotation.x=-Math.sin(t*7)*.55;person.g.position.y=.06+Math.abs(Math.sin(t*7))*.18}
+  else if(n==='comemorar'){a[0].rotation.x=-3+Math.sin(t*7)*.18;a[1].rotation.x=-3-Math.sin(t*7)*.18;l[0].rotation.x=Math.sin(t*7)*.18;l[1].rotation.x=-Math.sin(t*7)*.18;person.g.position.y=.08+Math.abs(Math.sin(t*7))*.3}
+  else if(n==='acenar'){a[1].rotation.x=-2.7;a[1].rotation.z=Math.sin(t*9)*.5;person.g.position.y=0}
+  else if(n==='joinha'){a[1].rotation.x=-1.5;a[0].rotation.x=0;person.g.position.y=0}
 }
+function emoteAplica(dt){EM.t+=dt;animEmotePerson(plP,EM.t,EM.n)}
 function stselToggle(v){
   STSEL=v===undefined?!STSEL:v;const c=$('chips');
   if(STSEL){
@@ -2931,7 +2935,7 @@ function updFoto(dt,sx,sy){
   mk('fotob','📷',8,156,()=>fotoLiga(!FOTO));
   mk('gestb','🙌',62,156,()=>{
     if(mode!=='foot')return toast('Desça da moto para fazer gestos');
-    const L=['acenar','joinha','dançar','comemorar'];const i=EM?(L.indexOf(EM.n)+1)%L.length:0;EM={n:L[i],t:0};toast('Gesto: '+L[i]);
+    const L=['dançar','passinho','freestyle','comemorar','acenar','joinha'];const i=EM?(L.indexOf(EM.n)+1)%L.length:0;EM={n:L[i],t:0};toast('Dança/gesto: '+L[i]);
   });
   mk('chuvab','☔',116,156,()=>{CHUVAT=CHUVA?rnd(150,300):rnd(50,100);chuvaLiga(!CHUVA);toast(CHUVA?'Começou a chover. O chão fica escorregadio':'A chuva parou')}).style.opacity=.6;
   const hold=(b,v)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(FOTO)FOTO.up=v});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>{if(FOTO)FOTO.up=0}))};
@@ -5351,6 +5355,7 @@ function mpSetPlayer(id,data){
   }
   p.targetY=Number.isFinite(data.y)?Math.max(0,Math.min(400,data.y)):0;
   p.targetWalk=Number.isFinite(data.walk)?clamp(data.walk,0,.7):0;
+  p.targetEmote=['dançar','passinho','freestyle','comemorar','acenar','joinha'].includes(data.emote)?data.emote:'';p.emoteTime=p.emoteTime||0;
   p.walkRun=data.run===true;
   p.sitting=data.sitting===true||typeof data.rideWith==='string'&&!!data.rideWith;
   p.rideWith=typeof data.rideWith==='string'?data.rideWith.slice(0,128):'';
@@ -5567,6 +5572,7 @@ function mpSend(){
     mode:visible?mode:'hidden',
     vehicle:mode==='veh'&&pv?pv.def.id:'',
     walk:(mode==='foot'&&!MULTI.rideWith) ? .7*Math.min(1,Math.abs(pl.spd||0)/5.5) : 0,
+    emote:mode==='foot'&&!MULTI.rideWith&&EM?EM.n:'',
     run:mode==='foot'&&RUN,
     sitting:!!MULTI.rideWith,
     rideWith:MULTI.rideWith||'',
@@ -5633,8 +5639,7 @@ function mpTick(dt){
     if(p.person){
       if(p.sitting||p.rideWith)sitPose(p.person);
       else{
-        p.walkPhase+=dt*(p.targetWalk>.02?(p.walkRun?14:10):0);
-        animPerson(p.person,p.walkPhase,p.targetWalk);
+        if(p.targetEmote&&p.targetWalk<.02){p.emoteTime+=dt;animEmotePerson(p.person,p.emoteTime,p.targetEmote)}else{p.emoteTime=0;p.person.g.position.y=0;animPerson(p.person,p.walkPhase,p.targetWalk)}
       }
     }
   }
