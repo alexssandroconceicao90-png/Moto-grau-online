@@ -1,0 +1,28 @@
+name: Inspect passenger positioning
+on:
+  push:
+    paths:
+      - "passenger-inspect.trigger"
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect passenger and seat code
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path("Moto Grau (2).html").read_text(encoding="utf-8")
+          terms=["mpSeatPoint","rideWith","rideSeat","rideWith","garupa","passenger","seat"]
+          lines=s.splitlines()
+          for term in terms:
+            hits=[i for i,line in enumerate(lines) if term.lower() in line.lower()]
+            print("\\n###",term,"hits",len(hits))
+            for i in hits[:20]:
+              print(f"--- lines {max(1,i-3)}-{min(len(lines),i+4)} ---")
+              for j in range(max(0,i-3),min(len(lines),i+4)):
+                print(f"{j+1}: {lines[j][:1200]}")
+          PY
