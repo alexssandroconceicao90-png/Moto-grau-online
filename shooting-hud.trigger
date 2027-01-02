@@ -1,1 +1,1 @@
-HUD touch atualizado: usar o contêiner #game para mira e disparo
+HUD de combate: corrigir o dock #combatDock e a mira central #xh; aplicar CSS nos elementos reais.
