@@ -69,6 +69,45 @@ jobs:
           if "document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);" not in s:
               if s.count(needle) != 1: raise SystemExit("Ponto uiTick não encontrado.")
               s = s.replace(needle, needle + "\\n  document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);", 1)
+          combat = """<style id="gc-combat-dock-style">
+          /* Estilo aplicado ao dock real: os botões são movidos para #combatDock */
+          #game:not([hidden]) #wrap #combatDock {
+            position:absolute!important;right:clamp(12px,3vw,28px)!important;bottom:clamp(12px,3vh,24px)!important;
+            z-index:12!important;display:flex!important;flex-direction:column!important;gap:14px!important;
+            pointer-events:none!important;
+          }
+          #game:not([hidden]) #wrap #combatDock button {
+            display:flex!important;align-items:center!important;justify-content:center!important;
+            width:clamp(58px,10vh,76px)!important;height:clamp(58px,10vh,76px)!important;
+            min-width:0!important;border-radius:50%!important;padding:5px!important;
+            font-size:11px!important;font-weight:900!important;letter-spacing:.3px!important;
+            color:#fff!important;border:2px solid rgba(255,255,255,.9)!important;
+            box-shadow:0 3px 12px #000b,inset 0 0 0 3px #ffffff18!important;
+            text-shadow:0 1px 3px #000!important;pointer-events:auto!important;
+          }
+          #game:not([hidden]) #wrap #combatDock #aim {
+            background:radial-gradient(circle at 35% 28%,#4e9fff,#123b78 72%)!important;
+            border-color:#b9dcff!important;
+          }
+          #game:not([hidden]) #wrap #combatDock #shoot {
+            background:radial-gradient(circle at 35% 28%,#ff7777,#9e1717 72%)!important;
+            border-color:#ffd0d0!important;
+          }
+          #game:not([hidden]) #wrap #xh {
+            width:34px!important;height:34px!important;margin:-17px 0 0 -17px!important;
+            border:2px solid #fff!important;border-radius:50%!important;
+            box-shadow:0 0 0 2px #111,0 0 10px #000!important;
+          }
+          #game:not([hidden]) #wrap #xh:before,#game:not([hidden]) #wrap #xh:after {
+            content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000;
+          }
+          #game:not([hidden]) #wrap #xh:before {width:2px;height:48px;left:14px;top:-9px}
+          #game:not([hidden]) #wrap #xh:after {height:2px;width:48px;top:14px;left:-9px}
+          #game:not([hidden]) #wrap #xh i {width:6px!important;height:6px!important;background:#ff3434!important}
+          </style>"""
+          if 'id="gc-combat-dock-style"' not in s:
+              if s.count("</head>") != 1: raise SystemExit("Não encontrei </head> único.")
+              s = s.replace("</head>", combat + "\\n</head>", 1)
           p.write_text(s, encoding="utf-8")
           print("HUD corrigido para o #ctl que fica dentro de #game.")
           PY
