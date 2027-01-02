@@ -2487,7 +2487,9 @@ function updFoot(dt,sx,sy){
   let mag=0,alvoV;
   const swimNow=inWater(pl.x,pl.z),agua=swimNow?.45:1;
   if(am){
-    AIMP=clamp(AIMP+sy*2.2*dt,-.6,.6);pl.h-=sx*3.6*S.sens*dt;camH=pl.h;alvoV=0;
+    /* Em mira, o analógico de movimento não altera a mira. Use o arrasto da tela
+       para girar a câmera e ajustar a elevação, mantendo o personagem alinhado. */
+    pl.spd=0;camH=pl.h;alvoV=0;
   }else{
     /* o analógico aponta para onde andar, em relação à câmera */
     mag=Math.min(1,Math.hypot(sx,sy));
@@ -2766,7 +2768,8 @@ function updCam0(dt){
   cam.position.set(t.x+Math.sin(gira)*dd,alt+hh+(foot?0:Math.max(0,CAM_V)*3),t.z+Math.cos(gira)*dd);
   const rx=Math.cos(camH)*.7*AIMK,rz=-Math.sin(camH)*.7*AIMK;
   cam.position.x+=rx;cam.position.z+=rz;
-  cam.lookAt(t.x+rx,alt+1.2,t.z+rz);
+  const aimLookY=1.2+(foot&&AIM&&S.weapon?Math.tan(AIMP)*dd:0);
+  cam.lookAt(t.x+rx,alt+aimLookY,t.z+rz);
 }
 let AC=null,eo,ef,eg;
 let AIM=false,AIMK=0,AIMP=0,AIM_TARGET=null,GUN_HOLSTERED=false;
@@ -2851,9 +2854,13 @@ function findAimTarget(){
   return best;
 }
 function updAim(dt){
-  /* Mira livre: sem travar ou girar automaticamente para NPCs/jogadores.
-     A direção é controlada pelo analógico de mira em updFoot(). */
+  /* Mira livre: sem travar automaticamente em NPCs ou jogadores.
+     A direção horizontal/vertical vem do arrasto de câmera em virarCamera(). */
   AIM_TARGET=null;
+  if(AIM&&S.weapon&&mode==='foot'){
+    pl.h=camH;
+    plP.g.rotation.y+=angd(pl.h,plP.g.rotation.y)*Math.min(1,dt*18);
+  }
 }
 function updAimMarker(){
   const marker=$('xh');
