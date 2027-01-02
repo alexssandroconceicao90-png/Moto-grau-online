@@ -225,6 +225,9 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
   <h3>Configurações</h3>
   <p class="mut" style="margin:0 0 6px">Controles</p>
   <div class="grid2" style="margin-bottom:14px"><button id="cA">Setas</button><button id="cB">Analógico</button></div>
+  <!-- MIRA LIVRE · CONTROLES TOUCH -->
+  <p class="mut" style="margin:0 0 6px">Mira</p>
+  <button id="aimMode" type="button" style="height:42px;width:100%;margin-bottom:14px">Mira livre: ligada</button>
   <p class="mut" style="margin:0 0 6px">Sensibilidade: <span id="sv">1.0</span></p>
   <input type="range" id="sens" min="0.6" max="1.6" step="0.1" value="1" style="width:100%;margin-bottom:14px">
   <p class="mut" style="margin:0 0 6px">Molejo da moto: <b id="suspV">50% · Equilibrado</b></p>
@@ -333,6 +336,20 @@ html.pt #game:not([hidden]){left:var(--gh,100vw);transform-origin:0 0;transform:
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
+/* Controles de mira e disparo flutuantes, próprios para tela touch */
+(()=>{
+  const wrap=$('wrap'),aim=$('aim'),shoot=$('shoot');
+  if(!wrap||!aim||!shoot||$('combatDock'))return;
+  const dock=document.createElement('div');dock.id='combatDock';
+  dock.style.cssText='position:absolute;right:10px;bottom:10px;z-index:8;display:flex;flex-direction:column;gap:9px;pointer-events:none';
+  [aim,shoot].forEach((b,i)=>{
+    b.style.cssText+=';width:62px;height:62px;min-width:62px;padding:4px;border-radius:50%;font-size:10px;line-height:1.1;white-space:normal;background:rgba(12,17,25,.86);color:#fff;border:2px solid rgba(255,255,255,.65);box-shadow:0 2px 10px #0008;pointer-events:auto;touch-action:none';
+    b.setAttribute('aria-label',i?'Atirar':'Mirar');
+    dock.appendChild(b);
+  });
+  wrap.appendChild(dock);
+})();
+
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const angd=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const dist=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
@@ -362,7 +379,7 @@ function fallWater(o){o.x=SHORE.x;o.z=SHORE.z;if(o.v!=null)o.v=0;toast('Você ca
 const fmt=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
 const W=640,Hh=360;
 const KEY='motograu.v2';
-const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,helmet:0,vest:0,money:5000,owned:['b1'],cur:'b1',houses:[],weapons:[],weapon:null,ammo:0,hp:100,job:null,pin:null,sound:true,ctrl:'arrows',cam:'fp',map:'big',sens:1,stunt:'grau'};
+const S={mi:0,ms:0,mstate:0,intro:0,c4:0,dirty:0,nitro:0,armor:0,helmet:0,vest:0,money:5000,owned:['b1'],cur:'b1',houses:[],weapons:[],weapon:null,ammo:0,hp:100,job:null,pin:null,sound:true,ctrl:'arrows',cam:'fp',map:'big',sens:1,freeAim:true,stunt:'grau'};
 const ARMOR_HITS=5,ARMOR_PRICES={helmet:1800,vest:2800};
 try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -3352,6 +3369,7 @@ function findAimTarget(){
 }
 function updAim(dt){
   if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
+  if(S.freeAim){AIM_TARGET=null;return}
   if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();
   if(!AIM_TARGET)return;
   const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
@@ -4208,6 +4226,9 @@ function chips(){
 function seg(ids,act){ids.forEach((id,i)=>{$(id).className=i===act?'on':''})}
 function applySet(){
   seg(['cA','cB'],S.ctrl==='arrows'?0:1);seg(['kA','kB'],S.cam==='fp'?0:1);seg(['mA','mB'],S.map==='small'?0:1);seg(['sA','sB'],S.sound?0:1);
+  const aimMode=$('aimMode');
+  if(aimMode){aimMode.textContent='Mira livre: '+(S.freeAim?'ligada':'desligada');aimMode.classList.toggle('on',!!S.freeAim);}
+
   $('sv').textContent=S.sens.toFixed(1);$('sens').value=S.sens;const sv=clamp(Number.isFinite(S.suspVal)?S.suspVal:22,0,100);$('susp').value=sv;$('suspV').textContent=sv<34?sv+'% · Macio':sv>66?sv+'% · Duro':sv+'% · Equilibrado';
   $('dp').style.display=S.ctrl==='arrows'?'grid':'none';$('js').style.display=S.ctrl==='arrows'?'none':'block';
 }
@@ -5748,6 +5769,13 @@ $('mA').onclick=()=>{S.map='small';save();applySet()};
 $('mB').onclick=()=>{S.map='big';save();applySet()};
 $('sA').onclick=()=>{S.sound=true;audioInit();save();applySet()};
 $('sB').onclick=()=>{S.sound=false;save();applySet()};
+$('aimMode').onclick=()=>{
+  S.freeAim=!S.freeAim;
+  AIM_TARGET=null;
+  save();applySet();
+  toast(S.freeAim?'Mira livre ativada':'Mira automática ativada');
+};
+
 $('sens').oninput=e=>{S.sens=parseFloat(e.target.value);applySet()};
 $('susp').oninput=e=>{S.suspVal=parseInt(e.target.value,10);S.susp=S.suspVal<34?'macia':S.suspVal>66?'dura':'normal';$('suspV').textContent=S.suspVal<34?S.suspVal+'% · Macio':S.suspVal>66?S.suspVal+'% · Duro':S.suspVal+'% · Equilibrado';save()};
 $('reset').onclick=()=>{
