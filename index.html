@@ -2886,30 +2886,15 @@ function findAimTarget(){
   return best;
 }
 function updAim(dt){
-  if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
-  if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();
-  if(!AIM_TARGET)return;
-  const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
-  const dx=target.x-pl.x,dz=target.z-pl.z,d=Math.hypot(dx,dz);
-  const heading=Math.atan2(-dx,-dz);
-  pl.h+=angd(heading,pl.h)*Math.min(1,dt*10);
-  plP.g.rotation.y=pl.h;
-  AIMP=clamp(Math.atan2(target.y+(AIM_TARGET.kind==='npc'?1.1:1.65)-1.2,d),-.6,.6);
+  /* Mira livre: sem travar ou girar automaticamente para NPCs/jogadores.
+     A direção é controlada pelo analógico de mira em updFoot(). */
+  AIM_TARGET=null;
 }
 function updAimMarker(){
   const marker=$('xh');
-  if(!AIM||!AIM_TARGET||!aimTargetValid(AIM_TARGET)){
-    marker.style.left='50%';
-    marker.style.top=(50-Math.tan(AIMP)/Math.tan(39*Math.PI/180)*50)+'%';
-    marker.style.borderColor='rgba(255,255,255,.9)';
-    return;
-  }
-  const target=AIM_TARGET.kind==='npc'?AIM_TARGET.target.person.g.position:MULTI.players.get(AIM_TARGET.id).root.position;
-  const p=target.clone();p.y+=AIM_TARGET.kind==='npc'?1.1:1.65;p.project(cam);
-  const rect=$('wrap').getBoundingClientRect();
-  marker.style.left=((p.x*.5+.5)*rect.width)+'px';
-  marker.style.top=((-p.y*.5+.5)*rect.height)+'px';
-  marker.style.borderColor='#ffbe0b';
+  marker.style.left='50%';
+  marker.style.top=(50-Math.tan(AIMP)/Math.tan(39*Math.PI/180)*50)+'%';
+  marker.style.borderColor='rgba(255,255,255,.9)';
 }
 function audioInit(){
   if(AC||!S.sound)return;
