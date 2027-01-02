@@ -1,0 +1,1 @@
+HUD touch para os botões de mira e disparo
