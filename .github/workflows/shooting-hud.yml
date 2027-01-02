@@ -17,24 +17,22 @@ jobs:
           from pathlib import Path
           p = Path("Moto Grau (2).html")
           s = p.read_text(encoding="utf-8")
-          style_id = 'id="gc-shoot-hud-style"'
-          if style_id not in s:
-              style = """<style id="gc-shoot-hud-style">
-          /* HUD touch em terceira pessoa: controles sobrepostos apenas a pé e com item equipado */
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl {
-            position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom,8px))!important;
-            transform:translateX(-50%)!important;width:min(900px,calc(100vw - 16px))!important;
-            max-width:900px!important;margin:0!important;padding:0!important;
-            grid-template-columns:126px minmax(0,1fr)!important;gap:8px!important;
-            align-items:end!important;z-index:45!important;pointer-events:none!important;
+          style = """<style id="gc-shoot-hud-style">
+          /* HUD touch: joystick à esquerda e ações à direita, apenas a pé com item equipado */
+          body.gc-shoot-hud #game:not([hidden]) #ctl {
+            position:absolute!important;left:8px!important;right:8px!important;bottom:8px!important;
+            transform:none!important;width:auto!important;max-width:none!important;
+            margin:0!important;padding:0!important;display:flex!important;
+            justify-content:space-between!important;align-items:flex-end!important;
+            z-index:8!important;pointer-events:none!important;
           }
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl > div:first-child,
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {pointer-events:auto!important}
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {
+          body.gc-shoot-hud #game:not([hidden]) #ctl > div:first-child,
+          body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {pointer-events:auto!important}
+          body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {
             display:grid!important;grid-template-columns:repeat(2,58px)!important;
-            justify-content:end!important;align-content:end!important;gap:6px!important;
+            justify-content:end!important;align-content:end!important;gap:6px!important;width:132px!important;
           }
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 > button:not([hidden]) {
+          body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 > button:not([hidden]) {
             width:58px!important;min-width:0!important;height:52px!important;padding:3px!important;
             border-radius:15px!important;background:rgba(9,15,24,.86)!important;
             border:1px solid rgba(255,255,255,.62)!important;color:#fff!important;
@@ -42,35 +40,37 @@ jobs:
             white-space:normal!important;text-shadow:0 1px 2px #000!important;
             box-shadow:0 2px 8px #0008!important;touch-action:none!important;
           }
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl #aim {background:rgba(20,91,157,.94)!important}
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl #shoot {background:rgba(160,35,35,.95)!important}
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl #js {
+          body.gc-shoot-hud #game:not([hidden]) #ctl #aim {background:rgba(20,91,157,.94)!important}
+          body.gc-shoot-hud #game:not([hidden]) #ctl #shoot {background:rgba(160,35,35,.95)!important}
+          body.gc-shoot-hud #game:not([hidden]) #ctl #js {
             display:block!important;width:116px!important;height:116px!important;
             border:2px solid rgba(255,255,255,.65)!important;background:rgba(8,14,24,.48)!important;
             box-shadow:0 2px 10px #0008!important;
           }
-          body.gc-shoot-hud #game:not([hidden]) ~ #ctl #kn {
+          body.gc-shoot-hud #game:not([hidden]) #ctl #kn {
             background:rgba(255,255,255,.88)!important;border:2px solid #253348!important;
             box-shadow:0 2px 8px #0009!important;
           }
           @media (max-width:380px) {
-            body.gc-shoot-hud #game:not([hidden]) ~ #ctl {grid-template-columns:112px minmax(0,1fr)!important}
-            body.gc-shoot-hud #game:not([hidden]) ~ #ctl #js {width:104px!important;height:104px!important}
-            body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {grid-template-columns:repeat(2,54px)!important}
-            body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 > button:not([hidden]) {width:54px!important;height:48px!important}
+            body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {grid-template-columns:repeat(2,54px)!important;width:124px!important}
+            body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 > button:not([hidden]) {width:54px!important;height:48px!important}
+            body.gc-shoot-hud #game:not([hidden]) #ctl #js {width:104px!important;height:104px!important}
           }
           </style>"""
-              if s.count("</head>") != 1:
-                  raise SystemExit("Não encontrei um </head> único; arquivo não alterado.")
-              s = s.replace("</head>", style + "\n</head>", 1)
+          start = s.find('<style id="gc-shoot-hud-style">')
+          if start >= 0:
+              end = s.find('</style>', start)
+              if end < 0: raise SystemExit("Bloco CSS incompleto; arquivo não alterado.")
+              s = s[:start] + style + s[end+8:]
+          else:
+              if s.count("</head>") != 1: raise SystemExit("Não encontrei </head> único.")
+              s = s.replace("</head>", style + "\\n</head>", 1)
           needle = "  const ape=mode==='foot';"
-          insert = needle + "\n  document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);"
-          if s.count(needle) != 1:
-              raise SystemExit("Não encontrei o ponto único de uiTick; arquivo não alterado.")
-          if "document.body.classList.toggle('gc-shoot-hud'" not in s:
-              s = s.replace(needle, insert, 1)
+          if "document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);" not in s:
+              if s.count(needle) != 1: raise SystemExit("Ponto uiTick não encontrado.")
+              s = s.replace(needle, needle + "\\n  document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);", 1)
           p.write_text(s, encoding="utf-8")
-          print("HUD touch de mira aplicado; lógica existente de jogo preservada.")
+          print("HUD corrigido para o #ctl que fica dentro de #game.")
           PY
       - name: Validar e publicar alteração
         run: |
@@ -78,12 +78,14 @@ jobs:
           from pathlib import Path
           s=Path("Moto Grau (2).html").read_text(encoding="utf-8")
           assert 'id="gc-shoot-hud-style"' in s
-          assert "gc-shoot-hud', ape && !!S.weapon" in s
+          assert "body.gc-shoot-hud #game:not([hidden]) #ctl" in s
+          assert "document.body.classList.toggle('gc-shoot-hud', ape && !!S.weapon);" in s
           assert "function doShoot()" in s and "$('aim').onclick" in s
           print("Validação básica concluída.")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "Moto Grau (2).html"
-          git commit -m "Adicionar HUD mobile para mira e disparo" || exit 0
+          git commit -m "Corrigir posicionamento do HUD de mira no jogo" || exit 0
+          git pull --rebase origin main
           git push
