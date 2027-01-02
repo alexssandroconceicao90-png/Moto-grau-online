@@ -4978,15 +4978,32 @@ function frame(t){
   }catch(e){avisaErro(e,'desenho')}
 }
 function startGame(){
-  applyCity();
-  audioInit();applyCity();
-  show('game');applySet();chips();
-  if(!pv){setMode('veh');spawnVeh(3.2,22,0);camH=0}
-  setStars(stars);newTask();updJobLine();uiTick();
-  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
-  if(!S.intro){S.intro=1;save();view('mis')}
+  /* Mostra a tela imediatamente; erros de preparação não deixam o botão sem resposta. */
+  show('game');
+  menuLoop=0;
+  try{
+    applyCity();
+    audioInit();
+    applyCity();
+    applySet();chips();
+    if(!pv){setMode('veh');spawnVeh(3.2,22,0);camH=0}
+    setStars(stars);newTask();updJobLine();uiTick();
+    const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
+    gr.setSize(w,h,false);
+    running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    if(!S.intro){S.intro=1;save();view('mis')}
+  }catch(e){
+    running=false;
+    avisaErro(e,'iniciar');
+    const b=document.getElementById('errbox');
+    if(b)b.textContent='Falha ao iniciar: '+((e&&e.message)||String(e))+' (toque para fechar)';
+  }
 }
-$('play').onclick=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull();startGame()};
+$('play').addEventListener('click',e=>{
+  e.preventDefault();
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFull();
+  startGame();
+});
 $('mpToggle').onclick=()=>{$('mpPanel').hidden=!$('mpPanel').hidden;if(!$('mpPanel').hidden&&!MULTI.role)mpList()};
 $('mpRefresh').onclick=mpList;
 $('mpSteal').onclick=()=>{
