@@ -18,21 +18,21 @@
 #gcChatToggle{position:absolute;z-index:14;left:8px;bottom:48px;height:32px;background:rgba(13,16,22,.8);color:#fff}
 @media(max-width:600px){#gcChat{width:min(260px,58vw);bottom:75px;max-height:38vh}#gcChatLog{max-height:20vh}}
 </style><style id="gc-shoot-hud-style">
-/* HUD touch em terceira pessoa: controles sobrepostos apenas a pé e com item equipado */
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl {
-  position:fixed!important;left:50%!important;bottom:max(8px,env(safe-area-inset-bottom,8px))!important;
-  transform:translateX(-50%)!important;width:min(900px,calc(100vw - 16px))!important;
-  max-width:900px!important;margin:0!important;padding:0!important;
-  grid-template-columns:126px minmax(0,1fr)!important;gap:8px!important;
-  align-items:end!important;z-index:45!important;pointer-events:none!important;
+/* HUD touch: joystick à esquerda e ações à direita, apenas a pé com item equipado */
+body.gc-shoot-hud #game:not([hidden]) #ctl {
+  position:absolute!important;left:8px!important;right:8px!important;bottom:8px!important;
+  transform:none!important;width:auto!important;max-width:none!important;
+  margin:0!important;padding:0!important;display:flex!important;
+  justify-content:space-between!important;align-items:flex-end!important;
+  z-index:8!important;pointer-events:none!important;
 }
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl > div:first-child,
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {pointer-events:auto!important}
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {
+body.gc-shoot-hud #game:not([hidden]) #ctl > div:first-child,
+body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {pointer-events:auto!important}
+body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {
   display:grid!important;grid-template-columns:repeat(2,58px)!important;
-  justify-content:end!important;align-content:end!important;gap:6px!important;
+  justify-content:end!important;align-content:end!important;gap:6px!important;width:132px!important;
 }
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 > button:not([hidden]) {
+body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 > button:not([hidden]) {
   width:58px!important;min-width:0!important;height:52px!important;padding:3px!important;
   border-radius:15px!important;background:rgba(9,15,24,.86)!important;
   border:1px solid rgba(255,255,255,.62)!important;color:#fff!important;
@@ -40,22 +40,21 @@ body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 > button:not([hidden]) {
   white-space:normal!important;text-shadow:0 1px 2px #000!important;
   box-shadow:0 2px 8px #0008!important;touch-action:none!important;
 }
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl #aim {background:rgba(20,91,157,.94)!important}
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl #shoot {background:rgba(160,35,35,.95)!important}
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl #js {
+body.gc-shoot-hud #game:not([hidden]) #ctl #aim {background:rgba(20,91,157,.94)!important}
+body.gc-shoot-hud #game:not([hidden]) #ctl #shoot {background:rgba(160,35,35,.95)!important}
+body.gc-shoot-hud #game:not([hidden]) #ctl #js {
   display:block!important;width:116px!important;height:116px!important;
   border:2px solid rgba(255,255,255,.65)!important;background:rgba(8,14,24,.48)!important;
   box-shadow:0 2px 10px #0008!important;
 }
-body.gc-shoot-hud #game:not([hidden]) ~ #ctl #kn {
+body.gc-shoot-hud #game:not([hidden]) #ctl #kn {
   background:rgba(255,255,255,.88)!important;border:2px solid #253348!important;
   box-shadow:0 2px 8px #0009!important;
 }
 @media (max-width:380px) {
-  body.gc-shoot-hud #game:not([hidden]) ~ #ctl {grid-template-columns:112px minmax(0,1fr)!important}
-  body.gc-shoot-hud #game:not([hidden]) ~ #ctl #js {width:104px!important;height:104px!important}
-  body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 {grid-template-columns:repeat(2,54px)!important}
-  body.gc-shoot-hud #game:not([hidden]) ~ #ctl > .grid2 > button:not([hidden]) {width:54px!important;height:48px!important}
+  body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 {grid-template-columns:repeat(2,54px)!important;width:124px!important}
+  body.gc-shoot-hud #game:not([hidden]) #ctl > .grid2 > button:not([hidden]) {width:54px!important;height:48px!important}
+  body.gc-shoot-hud #game:not([hidden]) #ctl #js {width:104px!important;height:104px!important}
 }
 </style>
 </head><body>
