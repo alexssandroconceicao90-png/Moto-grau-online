@@ -1,1 +1,0 @@
-Aplicar HUD mobile de tiro e mira conforme vídeo enviado.
