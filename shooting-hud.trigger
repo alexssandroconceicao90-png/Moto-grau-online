@@ -1,1 +1,1 @@
-HUD touch para os botões de mira e disparo
+HUD touch atualizado: usar o contêiner #game para mira e disparo
