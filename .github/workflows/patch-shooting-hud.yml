@@ -1,0 +1,69 @@
+name: Ajustar HUD de tiro e mira
+on:
+  push:
+    paths:
+      - 'shooting-system.trigger'
+      - '.github/workflows/patch-shooting-hud.yml'
+permissions:
+  contents: write
+jobs:
+  hud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar HUD mobile de mira e disparo
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("Moto Grau (2).html")
+          s = p.read_text(encoding="utf-8")
+          marker = 'id="gc-shooting-hud"'
+          if marker not in s:
+              required = ['id="shoot"', 'id="aim"', 'id="holster"', 'id="xh"', 'id="js"']
+              missing = [x for x in required if x not in s]
+              if missing:
+                  raise SystemExit("Estrutura de combate não encontrada: " + ", ".join(missing))
+              css = """
+<style id="gc-shooting-hud">
+/* HUD mobile inspirado na referência enviada: analógico à esquerda e ações circulares à direita. */
+@media (max-width: 800px) {
+  #game > #ctl { left: 8px; right: 8px; bottom: 10px; align-items: flex-end; }
+  #ctl > .grid2 { width: 270px; gap: 7px; }
+  #ctl > .grid2 > #shoot:not([hidden]),
+  #ctl > .grid2 > #aim:not([hidden]),
+  #ctl > .grid2 > #holster:not([hidden]) {
+    flex: 0 0 56px; width: 56px; height: 56px !important; padding: 0;
+    border-radius: 50% !important; display: grid; place-items: center;
+    font-size: 0 !important; color: #fff;
+    background: rgba(10, 18, 32, .78) !important;
+    border: 2px solid rgba(255,255,255,.62) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.08);
+  }
+  #ctl > .grid2 > #shoot:not([hidden])::before { content: "✦"; font-size: 25px; line-height: 1; }
+  #ctl > .grid2 > #aim:not([hidden])::before { content: "⊕"; font-size: 31px; line-height: 1; }
+  #ctl > .grid2 > #holster:not([hidden])::before { content: "▣"; font-size: 22px; line-height: 1; }
+  #ctl > .grid2 > #run:not([hidden]) {
+    flex: 0 0 48px; width: 48px; height: 48px !important; padding: 0;
+    border-radius: 50% !important; font-size: 0 !important;
+    background: rgba(10,18,32,.72) !important; border: 2px solid rgba(255,255,255,.5) !important;
+  }
+  #ctl > .grid2 > #run:not([hidden])::before { content: "➤"; font-size: 22px; }
+  #game #xh { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-width: 2px; }
+  #game #js { border: 2px solid rgba(255,255,255,.48); background: rgba(9,16,29,.42); box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+  #game #kn { background: rgba(255,255,255,.82) !important; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 9px rgba(0,0,0,.5); }
+}
+</style>
+"""
+              if "</head>" not in s:
+                  raise SystemExit("Não encontrei o fechamento do head; arquivo não alterado.")
+              s = s.replace("</head>", css + "</head>", 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commitar HUD
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Melhorar HUD mobile de tiro e mira"
+          git push
