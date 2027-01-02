@@ -1,0 +1,90 @@
+name: Add free aim and mobile combat controls
+on:
+  push:
+    paths:
+      - "aim-free.trigger"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add free aim mode and touch controls
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("Moto Grau (2).html")
+          s=p.read_text(encoding="utf-8")
+          if "MIRA LIVRE · CONTROLES TOUCH" in s:
+              print("Sistema de mira livre já aplicado.")
+              raise SystemExit(0)
+
+          old="map:'big',sens:1,stunt:'grau'"
+          if s.count(old)!=1: raise SystemExit("Configuração inicial não encontrada de forma única")
+          s=s.replace(old,"map:'big',sens:1,freeAim:true,stunt:'grau'",1)
+
+          anchor='<p class="mut" style="margin:0 0 6px">Sensibilidade: <span id="sv">1.0</span></p>'
+          if s.count(anchor)!=1: raise SystemExit("Área de sensibilidade não encontrada")
+          s=s.replace(anchor,'''<!-- MIRA LIVRE · CONTROLES TOUCH -->
+            <p class="mut" style="margin:0 0 6px">Mira</p>
+            <button id="aimMode" type="button" style="height:42px;width:100%;margin-bottom:14px">Mira livre: ligada</button>
+            '''+anchor,1)
+
+          anchor="seg(['cA','cB'],S.ctrl==='arrows'?0:1);seg(['kA','kB'],S.cam==='fp'?0:1);seg(['mA','mB'],S.map==='small'?0:1);seg(['sA','sB'],S.sound?0:1);"
+          if s.count(anchor)!=1: raise SystemExit("Atualização das configurações não encontrada")
+          s=s.replace(anchor,anchor+'''
+            const aimMode=$('aimMode');
+            if(aimMode){aimMode.textContent='Mira livre: '+(S.freeAim?'ligada':'desligada');aimMode.classList.toggle('on',!!S.freeAim);}
+          ''',1)
+
+          anchor="$('sB').onclick=()=>{S.sound=false;save();applySet()};"
+          if s.count(anchor)!=1: raise SystemExit("Controles de som não encontrados")
+          s=s.replace(anchor,anchor+'''
+          $('aimMode').onclick=()=>{
+            S.freeAim=!S.freeAim;
+            AIM_TARGET=null;
+            save();applySet();
+            toast(S.freeAim?'Mira livre ativada':'Mira automática ativada');
+          };
+          ''',1)
+
+          old="""function updAim(dt){
+            if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
+            if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();"""
+          new="""function updAim(dt){
+            if(!AIM||mode!=='foot'||!S.weapon){AIM_TARGET=null;return}
+            if(S.freeAim){AIM_TARGET=null;return}
+            if(!aimTargetValid(AIM_TARGET))AIM_TARGET=findAimTarget();"""
+          if s.count(old)!=1: raise SystemExit("Lógica de mira não encontrada de forma única")
+          s=s.replace(old,new,1)
+
+          anchor="const T=THREE,$=id=>document.getElementById(id);"
+          if s.count(anchor)!=1: raise SystemExit("Inicialização do jogo não encontrada")
+          dock="""
+          /* Controles de mira e disparo flutuantes, próprios para tela touch */
+          (()=>{
+            const wrap=$('wrap'),aim=$('aim'),shoot=$('shoot');
+            if(!wrap||!aim||!shoot||$('combatDock'))return;
+            const dock=document.createElement('div');dock.id='combatDock';
+            dock.style.cssText='position:absolute;right:10px;bottom:10px;z-index:8;display:flex;flex-direction:column;gap:9px;pointer-events:none';
+            [aim,shoot].forEach((b,i)=>{
+              b.style.cssText+=';width:62px;height:62px;min-width:62px;padding:4px;border-radius:50%;font-size:10px;line-height:1.1;white-space:normal;background:rgba(12,17,25,.86);color:#fff;border:2px solid rgba(255,255,255,.65);box-shadow:0 2px 10px #0008;pointer-events:auto;touch-action:none';
+              b.setAttribute('aria-label',i?'Atirar':'Mirar');
+              dock.appendChild(b);
+            });
+            wrap.appendChild(dock);
+          })();
+          """
+          s=s.replace(anchor,anchor+dock,1)
+          p.write_text(s,encoding="utf-8")
+          print("Mira livre, mira automática selecionável e botões touch adicionados.")
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "Moto Grau (2).html"
+          git diff --cached --quiet && exit 0
+          git commit -m "Add free aim and mobile shooting controls"
+          git push
